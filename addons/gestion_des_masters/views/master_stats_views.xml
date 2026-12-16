@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================
+         CANDIDALISTES - Pivot & Graph
+         ============================================ -->
+
+    <record id="view_master_candidaliste_pivot" model="ir.ui.view">
+        <field name="name">master.candidaliste.pivot</field>
+        <field name="model">master.candidaliste</field>
+        <field name="arch" type="xml">
+            <pivot string="Statistiques candidats">
+                <field name="filiere_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="score_merite" type="measure"/>
+                <field name="note_dossier_2" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_master_candidaliste_graph" model="ir.ui.view">
+        <field name="name">master.candidaliste.graph</field>
+        <field name="model">master.candidaliste</field>
+        <field name="arch" type="xml">
+            <graph string="Candidats par état" type="bar">
+                <field name="state"/>
+                <field name="filiere_id" type="row"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_master_candidaliste_graph_filiere" model="ir.ui.view">
+        <field name="name">master.candidaliste.graph.filiere</field>
+        <field name="model">master.candidaliste</field>
+        <field name="arch" type="xml">
+            <graph string="Candidats par filière" type="pie">
+                <field name="filiere_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ============================================
+         MODULES - Kanban, Graph, Pivot
+         ============================================ -->
+
+    <record id="view_master_module_kanban" model="ir.ui.view">
+        <field name="name">master.module.kanban</field>
+        <field name="model">master.module</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_small_column" default_group_by="semestre_id">
+                <field name="code_module"/>
+                <field name="nom_module"/>
+                <field name="filiere_id"/>
+                <field name="semestre_id"/>
+                <field name="credits"/>
+                <field name="vh_global"/>
+                <field name="nb_enseignants"/>
+                <field name="total_vh_attribue"/>
+                <field name="taux_realisation_vh"/>
+                <field name="seances_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex flex-column gap-2 p-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="badge bg-primary"><field name="code_module"/></span>
+                                    <strong class="d-block mt-1"><field name="nom_module"/></strong>
+                                </div>
+                                <span class="badge bg-info"><field name="credits"/> cr</span>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fa fa-university me-1" title="Filière"/> <field name="filiere_id"/>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge bg-secondary"><i class="fa fa-user me-1" title="Enseignants"/> <field name="nb_enseignants"/></span>
+                                <span class="badge bg-success"><i class="fa fa-clock-o me-1" title="VH"/> <field name="vh_global"/>h</span>
+                                <span class="badge bg-warning" t-if="record.seances_count.raw_value"><i class="fa fa-calendar me-1" title="Séances"/> <field name="seances_count"/></span>
+                            </div>
+                            <div t-if="record.vh_global.raw_value" class="text-muted small text-center">
+                                <field name="taux_realisation_vh"/>% réalisé
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_master_module_pivot" model="ir.ui.view">
+        <field name="name">master.module.pivot</field>
+        <field name="model">master.module</field>
+        <field name="arch" type="xml">
+            <pivot string="Volumes horaires par module">
+                <field name="filiere_id" type="row"/>
+                <field name="semestre_id" type="row"/>
+                <field name="vh_global" type="measure"/>
+                <field name="total_vh_attribue" type="measure"/>
+                <field name="vh_realise" type="measure"/>
+                <field name="credits" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_master_module_graph" model="ir.ui.view">
+        <field name="name">master.module.graph</field>
+        <field name="model">master.module</field>
+        <field name="arch" type="xml">
+            <graph string="VH par filière" type="bar">
+                <field name="filiere_id" type="row"/>
+                <field name="vh_global" type="measure"/>
+                <field name="total_vh_attribue" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ============================================
+         AFFECTATIONS - Graph & Kanban
+         ============================================ -->
+
+    <record id="view_master_affectation_graph" model="ir.ui.view">
+        <field name="name">master.affectation.graph</field>
+        <field name="model">master.affectation</field>
+        <field name="arch" type="xml">
+            <graph string="Heures par enseignant" type="bar">
+                <field name="enseignant_id" type="row"/>
+                <field name="volume_horaire_attribue" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_master_affectation_kanban" model="ir.ui.view">
+        <field name="name">master.affectation.kanban</field>
+        <field name="model">master.affectation</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_small_column" default_group_by="enseignant_id">
+                <field name="module_id"/>
+                <field name="enseignant_id"/>
+                <field name="filiere_id"/>
+                <field name="temps_regime"/>
+                <field name="volume_horaire_attribue"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex flex-column gap-1 p-2">
+                            <strong><field name="module_id"/></strong>
+                            <span class="text-muted small"><i class="fa fa-university me-1" title="Filière"/> <field name="filiere_id"/></span>
+                            <div class="d-flex gap-1">
+                                <span class="badge bg-success"><i class="fa fa-clock-o me-1" title="Heures"/> <field name="volume_horaire_attribue"/>h</span>
+                                <span class="badge bg-info"><field name="temps_regime"/></span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ============================================
+         ACCRÉDITATIONS - Kanban, Graph, Pivot
+         ============================================ -->
+
+    <record id="view_master_accreditation_kanban" model="ir.ui.view">
+        <field name="name">master.accreditation.kanban</field>
+        <field name="model">master.accreditation</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_small_column" default_group_by="state">
+                <field name="nom"/>
+                <field name="filiere_id"/>
+                <field name="annee_id"/>
+                <field name="state"/>
+                <field name="module_count"/>
+                <field name="document_count"/>
+                <field name="total_credits"/>
+                <field name="total_vh_global"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex flex-column gap-2 p-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <strong><field name="nom"/></strong>
+                                <span class="badge" t-attf-class="bg-#{state == 'accreditee' ? 'success' : (state == 'validee' ? 'warning' : 'secondary')}"><field name="state"/></span>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fa fa-university me-1" title="Filière"/> <field name="filiere_id"/>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fa fa-calendar me-1" title="Année"/> <field name="annee_id"/>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge bg-primary"><i class="fa fa-book me-1" title="Modules"/> <field name="module_count"/></span>
+                                <span class="badge bg-info"><i class="fa fa-file me-1" title="Documents"/> <field name="document_count"/></span>
+                                <span class="badge bg-success"><i class="fa fa-graduation-cap me-1" title="Crédits"/> <field name="total_credits"/></span>
+                                <span class="badge bg-warning"><i class="fa fa-clock-o me-1" title="VH"/> <field name="total_vh_global"/>h</span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_master_accreditation_pivot" model="ir.ui.view">
+        <field name="name">master.accreditation.pivot</field>
+        <field name="model">master.accreditation</field>
+        <field name="arch" type="xml">
+            <pivot string="Statistiques accréditations">
+                <field name="filiere_id" type="row"/>
+                <field name="annee_id" type="col"/>
+                <field name="module_count" type="measure"/>
+                <field name="total_credits" type="measure"/>
+                <field name="total_vh_global" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_master_accreditation_graph" model="ir.ui.view">
+        <field name="name">master.accreditation.graph</field>
+        <field name="model">master.accreditation</field>
+        <field name="arch" type="xml">
+            <graph string="Crédits par filière" type="bar">
+                <field name="filiere_id" type="row"/>
+                <field name="total_credits" type="measure"/>
+                <field name="total_vh_global" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- VUE FORMULAIRE DU TABLEAU DE BORD KPIS -->
+    <record id="view_ordre_paiement_dashboard_form" model="ir.ui.view">
+        <field name="name">ordre.paiement.dashboard.form</field>
+        <field name="model">ordre.paiement.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Tableau de Bord KPIs" create="false" delete="false">
+                <header>
+                    <button name="action_refresh" string="Actualiser les KPIs" type="object" class="btn-primary" icon="fa-refresh"/>
+                    <button name="action_view_all_op" string="Consulter tous les OP de la période" type="object" class="btn-secondary" icon="fa-list"/>
+                    <button name="action_view_graph_state" string="Graphique par État (Camembert)" type="object" class="btn-outline-primary" icon="fa-pie-chart"/>
+                    <button name="action_view_graph_period" string="Graphique par Période (Courbe)" type="object" class="btn-outline-info" icon="fa-line-chart"/>
+                    <button name="action_view_graph_budget" string="Graphique par Rubrique (Barres)" type="object" class="btn-outline-success" icon="fa-bar-chart"/>
+                    <button name="action_view_pivot" string="Analyse Pivot" type="object" class="btn-outline-secondary" icon="fa-table"/>
+                </header>
+                <sheet>
+                    <!-- BANDEAU INSTITUTIONNEL & TITRE -->
+                    <div class="oe_title mb-3">
+                        <span class="text-muted text-uppercase" style="font-size: 11px; letter-spacing: 1px;">
+                            Université Abdelmalek Essaâdi — FSJES Tanger
+                        </span>
+                        <h1 style="color: #1e3a8a; font-weight: bold; margin-top: 2px;">
+                            <i class="fa fa-dashboard me-2"/> Tableau de Bord des Ordres de Paiement
+                        </h1>
+                        <p class="text-muted" style="font-size: 13px;">
+                            Indicateurs clés de performance (KPIs) en temps réel, volumes par état et utilisation budgétaire.
+                        </p>
+                    </div>
+
+                    <!-- CADRE DES FILTRES DE PÉRIODE -->
+                    <div class="card mb-4 shadow-sm" style="border: 1px solid #cbd5e1; border-radius: 8px; background-color: #f8fafc;">
+                        <div class="card-header py-2" style="background-color: #e2e8f0; font-weight: bold; color: #1e293b;">
+                            <i class="fa fa-filter me-1"/> Critères de Période &amp; Filtres Actifs
+                        </div>
+                        <div class="card-body p-3">
+                            <group>
+                                <group>
+                                    <field name="periode_type" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="exercice_budgetaire" invisible="periode_type != 'exercice'"/>
+                                    <field name="date_debut" invisible="periode_type != 'custom'"/>
+                                    <field name="date_fin" invisible="periode_type != 'custom'"/>
+                                </group>
+                                <group>
+                                    <field name="type_compte"/>
+                                    <field name="beneficiaire_id" options="{'no_create': True}"/>
+                                    <field name="company_id" invisible="1"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </group>
+                            </group>
+                        </div>
+                    </div>
+
+                    <!-- BLOC 1 : SYNTHÈSE DES MONTANTS (KPIs FINANCIERS) -->
+                    <h3 style="color: #1e293b; font-size: 16px; font-weight: bold; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-bottom: 12px;">
+                        1. Montants Cumulés sur la Période
+                    </h3>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 text-center" style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-left: 5px solid #1e3a8a; border-radius: 6px;">
+                                <div class="text-muted text-uppercase" style="font-size: 11px; font-weight: bold; color: #1e3a8a;">
+                                    Montant Brut Total
+                                </div>
+                                <div style="font-size: 22px; font-weight: bold; color: #1e3a8a; margin: 6px 0;">
+                                    <field name="kpi_total_brut" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                </div>
+                                <span class="badge bg-primary" style="font-size: 11px;">
+                                    <field name="kpi_total_count"/> Ordres de Paiement
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 text-center" style="background-color: #fffbeb; border: 1px solid #fde68a; border-left: 5px solid #d97706; border-radius: 6px;">
+                                <div class="text-muted text-uppercase" style="font-size: 11px; font-weight: bold; color: #92400e;">
+                                    Retenue Source (75%) Total
+                                </div>
+                                <div style="font-size: 22px; font-weight: bold; color: #b45309; margin: 6px 0;">
+                                    <field name="kpi_total_ras" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                </div>
+                                <span class="badge bg-warning text-dark" style="font-size: 11px;">
+                                    Retenue fiscale légale
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 text-center" style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-left: 5px solid #16a34a; border-radius: 6px;">
+                                <div class="text-muted text-uppercase" style="font-size: 11px; font-weight: bold; color: #166534;">
+                                    Net à Payer Total
+                                </div>
+                                <div style="font-size: 22px; font-weight: bold; color: #15803d; margin: 6px 0;">
+                                    <field name="kpi_total_net" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                </div>
+                                <span class="badge bg-success" style="font-size: 11px;">
+                                    Montant effectif décaissable
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOC 2 : NOMBRE D'OP PAR ÉTAT (DRILL-DOWN CLIC) -->
+                    <h3 style="color: #1e293b; font-size: 16px; font-weight: bold; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-bottom: 12px;">
+                        2. Répartition des Ordres de Paiement par État (Cliquer pour filtrer)
+                    </h3>
+                    <div class="row g-2 mb-4">
+                        <!-- Brouillon -->
+                        <div class="col-md-2">
+                            <div class="card h-100 text-center p-2" style="border: 1px solid #e2e8f0; border-top: 4px solid #64748b; background-color: #ffffff;">
+                                <div style="font-size: 11px; font-weight: bold; color: #475569;">Brouillons</div>
+                                <div style="font-size: 20px; font-weight: bold; color: #334155; margin: 4px 0;">
+                                    <field name="kpi_draft_count"/>
+                                </div>
+                                <button name="action_view_draft_op" string="Voir la liste" type="object" class="btn btn-sm btn-outline-secondary mt-1"/>
+                            </div>
+                        </div>
+
+                        <!-- Soumis -->
+                        <div class="col-md-2">
+                            <div class="card h-100 text-center p-2" style="border: 1px solid #fde68a; border-top: 4px solid #d97706; background-color: #fffbeb;">
+                                <div style="font-size: 11px; font-weight: bold; color: #92400e;">Soumis</div>
+                                <div style="font-size: 20px; font-weight: bold; color: #b45309; margin: 4px 0;">
+                                    <field name="kpi_submitted_count"/>
+                                </div>
+                                <button name="action_view_submitted_op" string="Voir la liste" type="object" class="btn btn-sm btn-outline-warning mt-1"/>
+                            </div>
+                        </div>
+
+                        <!-- Validé Sous-ordonnateur -->
+                        <div class="col-md-2">
+                            <div class="card h-100 text-center p-2" style="border: 1px solid #c7d2fe; border-top: 4px solid #4f46e5; background-color: #eef2ff;">
+                                <div style="font-size: 11px; font-weight: bold; color: #3730a3;">Val. S-Ordo</div>
+                                <div style="font-size: 20px; font-weight: bold; color: #4338ca; margin: 4px 0;">
+                                    <field name="kpi_approved_1_count"/>
+                                </div>
+                                <button name="action_view_approved_1_op" string="Voir la liste" type="object" class="btn btn-sm btn-outline-primary mt-1"/>
+                            </div>
+                        </div>
+
+                        <!-- Validé Fondé de Pouvoir -->
+                        <div class="col-md-2">
+                            <div class="card h-100 text-center p-2" style="border: 1px solid #bfdbfe; border-top: 4px solid #2563eb; background-color: #eff6ff;">
+                                <div style="font-size: 11px; font-weight: bold; color: #1e40af;">Val. Fondé</div>
+                                <div style="font-size: 20px; font-weight: bold; color: #1d4ed8; margin: 4px 0;">
+                                    <field name="kpi_approved_2_count"/>
+                                </div>
+                                <button name="action_view_approved_2_op" string="Voir la liste" type="object" class="btn btn-sm btn-outline-info mt-1"/>
+                            </div>
+                        </div>
+
+                        <!-- Payés -->
+                        <div class="col-md-2">
+                            <div class="card h-100 text-center p-2" style="border: 1px solid #bbf7d0; border-top: 4px solid #16a34a; background-color: #f0fdf4;">
+                                <div style="font-size: 11px; font-weight: bold; color: #166534;">Payés</div>
+                                <div style="font-size: 20px; font-weight: bold; color: #15803d; margin: 4px 0;">
+                                    <field name="kpi_paid_count"/>
+                                </div>
+                                <button name="action_view_paid_op" string="Voir la liste" type="object" class="btn btn-sm btn-outline-success mt-1"/>
+                            </div>
+                        </div>
+
+                        <!-- Annulés -->
+                        <div class="col-md-2">
+                            <div class="card h-100 text-center p-2" style="border: 1px solid #fecaca; border-top: 4px solid #dc2626; background-color: #fef2f2;">
+                                <div style="font-size: 11px; font-weight: bold; color: #991b1b;">Annulés</div>
+                                <div style="font-size: 20px; font-weight: bold; color: #b91c1c; margin: 4px 0;">
+                                    <field name="kpi_cancel_count"/>
+                                </div>
+                                <button name="action_view_cancel_op" string="Voir la liste" type="object" class="btn btn-sm btn-outline-danger mt-1"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOC 3 : UTILISATION BUDGÉTAIRE PAR RUBRIQUE -->
+                    <h3 style="color: #1e293b; font-size: 16px; font-weight: bold; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-bottom: 12px;">
+                        3. Utilisation Budgétaire par Rubrique (<field name="kpi_rubriques_count" class="oe_inline"/> rubriques sollicitées)
+                    </h3>
+                    <div class="mb-4">
+                        <field name="rubrique_kpi_ids">
+                            <list string="Utilisation par Rubrique" create="false" delete="false" edit="false">
+                                <field name="budget_abreviation" string="Budget"/>
+                                <field name="rubrique_code" string="Code Ligne"/>
+                                <field name="intitule_rubrique" string="Intitulé de la Rubrique"/>
+                                <field name="nombre_op" string="Nombre d'OP"/>
+                                <field name="montant_brut" string="Montant Brut Total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="montant_ras" string="Retenue Source (75%)" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="montant_net" string="Net à Payer Total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <button name="action_view_rubrique_ops" string="Filtrer les OP" type="object" icon="fa-search" class="btn-sm btn-outline-primary"/>
+                            </list>
+                        </field>
+                    </div>
+
+                    <!-- BLOC 4 : VISUALISATIONS GRAPHIQUES INTERACTIVES & ANALYSES (US-DASH-002) -->
+                    <h3 style="color: #1e293b; font-size: 16px; font-weight: bold; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-bottom: 12px;">
+                        4. Graphiques Interactifs &amp; Analyses Visuelles (US-DASH-002)
+                    </h3>
+                    <div class="row g-3 mb-4">
+                        <!-- Graphique 1 : Camembert par État -->
+                        <div class="col-md-3">
+                            <div class="card h-100 shadow-sm p-3 text-center" style="border: 1px solid #bfdbfe; border-top: 4px solid #2563eb; background-color: #f8fafc; border-radius: 8px;">
+                                <div class="mb-2">
+                                    <i class="fa fa-pie-chart fa-2x" style="color: #2563eb;" title="Graphique Camembert par État"/>
+                                </div>
+                                <h5 style="font-size: 14px; font-weight: bold; color: #1e3a8a;">OP par État</h5>
+                                <p class="text-muted" style="font-size: 11px; min-height: 33px;">
+                                    Diagramme circulaire (camembert) avec infobulles détaillées et drill-down par état.
+                                </p>
+                                <button name="action_view_graph_state" string="Ouvrir le Graphique" type="object" class="btn btn-sm btn-primary w-100" icon="fa-pie-chart"/>
+                            </div>
+                        </div>
+
+                        <!-- Graphique 2 : Courbe par Période -->
+                        <div class="col-md-3">
+                            <div class="card h-100 shadow-sm p-3 text-center" style="border: 1px solid #bae6fd; border-top: 4px solid #0284c7; background-color: #f8fafc; border-radius: 8px;">
+                                <div class="mb-2">
+                                    <i class="fa fa-line-chart fa-2x" style="color: #0284c7;" title="Graphique Courbe par Période"/>
+                                </div>
+                                <h5 style="font-size: 14px; font-weight: bold; color: #0369a1;">Montants par Période</h5>
+                                <p class="text-muted" style="font-size: 11px; min-height: 33px;">
+                                    Courbe chronologique d'évolution des montants bruts et nets à payer dans le temps.
+                                </p>
+                                <button name="action_view_graph_period" string="Ouvrir le Graphique" type="object" class="btn btn-sm btn-info text-white w-100" icon="fa-line-chart"/>
+                            </div>
+                        </div>
+
+                        <!-- Graphique 3 : Barres par Rubrique -->
+                        <div class="col-md-3">
+                            <div class="card h-100 shadow-sm p-3 text-center" style="border: 1px solid #bbf7d0; border-top: 4px solid #16a34a; background-color: #f8fafc; border-radius: 8px;">
+                                <div class="mb-2">
+                                    <i class="fa fa-bar-chart fa-2x" style="color: #16a34a;" title="Graphique Barres par Rubrique"/>
+                                </div>
+                                <h5 style="font-size: 14px; font-weight: bold; color: #15803d;">Utilisation Budgétaire</h5>
+                                <p class="text-muted" style="font-size: 11px; min-height: 33px;">
+                                    Histogramme en barres comparant les montants mandatés par rubrique budgétaire.
+                                </p>
+                                <button name="action_view_graph_budget" string="Ouvrir le Graphique" type="object" class="btn btn-sm btn-success w-100" icon="fa-bar-chart"/>
+                            </div>
+                        </div>
+
+                        <!-- Graphique 4 : Tableau Pivot / Analyse Croisée -->
+                        <div class="col-md-3">
+                            <div class="card h-100 shadow-sm p-3 text-center" style="border: 1px solid #e2e8f0; border-top: 4px solid #64748b; background-color: #f8fafc; border-radius: 8px;">
+                                <div class="mb-2">
+                                    <i class="fa fa-table fa-2x" style="color: #475569;" title="Tableau Pivot Analyse Multidimensionnelle"/>
+                                </div>
+                                <h5 style="font-size: 14px; font-weight: bold; color: #334155;">Analyse Pivot</h5>
+                                <p class="text-muted" style="font-size: 11px; min-height: 33px;">
+                                    Tableau croisé dynamique multidimensionnel (Rubriques x États x Périodes).
+                                </p>
+                                <button name="action_view_pivot" string="Ouvrir l'Analyse" type="object" class="btn btn-sm btn-secondary w-100" icon="fa-table"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOC 5 : INFORMATIONS MÉTIER & KPIS EN ATTENTE DE CLARIFICATION -->
+                    <div class="card p-3 mb-2" style="background-color: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; border-radius: 6px;">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-info-circle fa-2x me-3 text-info" title="Informations KPIs"/>
+                            <div>
+                                <h5 class="mb-1" style="font-weight: bold; color: #0369a1;">Statut des Indicateurs Avancés (US-DASH-001)</h5>
+                                <ul class="mb-0 ps-3" style="font-size: 12px; color: #334155;">
+                                    <li><strong>Délai moyen de validation :</strong> <field name="kpi_delai_validation_status" class="oe_inline"/></li>
+                                    <li><strong>Taux de rejet :</strong> <field name="kpi_taux_rejet_status" class="oe_inline"/></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION POUR OUVRIR LE DASHBOARD -->
+    <record id="action_ordre_paiement_dashboard" model="ir.actions.act_window">
+        <field name="name">Tableau de Bord</field>
+        <field name="res_model">ordre.paiement.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+</odoo>

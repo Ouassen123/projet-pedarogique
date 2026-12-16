@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- RAPPORT 1: Liste des candidats par filiere -->
+    <template id="report_liste_candidats_template">
+        <t t-call="web.html_container">
+            <t t-set="company" t-value="env.company"/>
+            <style type="text/css">
+                @page { size: A4 landscape; margin: 10mm; }
+                body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 9px; color: #1f2937; }
+                .header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1e3a5f; padding-bottom: 8px; margin-bottom: 10px; }
+                .header-bar .logo img { max-height: 40px; max-width: 150px; }
+                .header-bar .title h1 { font-size: 14px; color: #1e3a5f; margin: 0; }
+                .header-bar .title p { font-size: 9px; color: #64748b; margin: 2px 0 0; }
+                .header-bar .date { text-align: right; font-size: 8px; color: #64748b; }
+                table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                th { background: #1e3a5f; color: white; padding: 5px 6px; font-size: 8px; text-align: left; }
+                td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; font-size: 8px; }
+                tr:nth-child(even) { background: #f8fafc; }
+                .section-title { font-size: 11px; font-weight: 700; color: #1e3a5f; margin: 10px 0 5px; }
+                .summary { display: flex; gap: 15px; margin: 8px 0; }
+                .summary .stat { padding: 6px 12px; background: #f1f5f9; border-radius: 6px; border-left: 3px solid #1e3a5f; }
+                .summary .stat-value { font-size: 16px; font-weight: 700; color: #1e3a5f; }
+                .summary .stat-label { font-size: 8px; color: #64748b; text-transform: uppercase; }
+                .badge { display: inline-block; padding: 2px 6px; border-radius: 8px; font-size: 7px; font-weight: 700; }
+                .badge-success { background: #d1fae5; color: #065f46; }
+                .badge-warning { background: #fef3c7; color: #92400e; }
+                .badge-danger { background: #fee2e2; color: #991b1b; }
+                .badge-info { background: #dbeafe; color: #1e40af; }
+                .badge-secondary { background: #e5e7eb; color: #374151; }
+                .footer { margin-top: 15px; border-top: 1px solid #cbd5e1; padding-top: 5px; font-size: 7px; color: #94a3b8; text-align: center; }
+            </style>
+
+            <t t-foreach="docs" t-as="filiere">
+                <div class="page">
+                    <div class="header-bar">
+                        <div class="logo">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                        </div>
+                        <div class="title">
+                            <h1>Liste des candidats</h1>
+                            <p><span t-esc="filiere.nom_filiere_fr or ''"/> (<span t-esc="filiere.code_filiere or ''"/>)</p>
+                        </div>
+                        <div class="date">
+                            <p>Édité le : <span t-esc="context_timestamp(datetime.now()).strftime('%d/%m/%Y')"/></p>
+                        </div>
+                    </div>
+
+                    <t t-set="candidats" t-value="env['master.candidaliste'].search([('filiere_id', '=', filiere.id)], order='num_dossier')"/>
+                    <t t-set="nb_admis" t-value="len([c for c in candidats if c.state == 'admis'])"/>
+                    <t t-set="nb_valide" t-value="len([c for c in candidats if c.valide_diplome])"/>
+                    <t t-set="nb_incomplet" t-value="len([c for c in candidats if c.dossier_incomplet])"/>
+
+                    <div class="summary">
+                        <div class="stat">
+                            <div class="stat-value" t-esc="len(candidats)"/>
+                            <div class="stat-label">Total candidats</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" t-esc="nb_admis"/>
+                            <div class="stat-label">Admis</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" t-esc="nb_valide"/>
+                            <div class="stat-label">Diplôme validé</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" t-esc="nb_incomplet"/>
+                            <div class="stat-label">Dossier incomplet</div>
+                        </div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>N° Dossier</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>CNE</th>
+                                <th>CIN</th>
+                                <th>Régime</th>
+                                <th>Note /125</th>
+                                <th>Score</th>
+                                <th>État</th>
+                                <th>Diplôme</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="candidats" t-as="c">
+                                <td t-esc="c.num_dossier or '—'"/>
+                                <td t-esc="c.nom or '—'"/>
+                                <td t-esc="c.prenom or '—'"/>
+                                <td t-esc="c.cne or '—'"/>
+                                <td t-esc="c.cin or '—'"/>
+                                <td t-esc="c.temps_regime or '—'"/>
+                                <td t-esc="c.note_dossier_2 or 0"/>
+                                <td t-esc="c.score_merite or 0"/>
+                                <td><span class="badge" t-att-class="'badge-' + ('success' if c.state == 'admis' else 'info' if c.state == 'présélectionné' else 'warning' if c.state == 'sélectionné' else 'danger' if c.state == 'refusé' else 'secondary')" t-esc="c.state"/></td>
+                                <td><span t-if="c.valide_diplome" class="badge badge-success">Validé</span><span t-else="" class="badge badge-warning">Non validé</span></td>
+                            </tr>
+                            <tr t-if="not candidats">
+                                <td colspan="10" style="text-align: center; color: #94a3b8;">Aucun candidat dans cette filière</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="footer">
+                        <p>Document généré automatiquement — <span t-esc="company.name"/></p>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_liste_candidats" model="ir.actions.report">
+        <field name="name">Liste des candidats par filière</field>
+        <field name="model">master.filiere</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_liste_candidats</field>
+        <field name="report_file">gestion_des_masters.report_liste_candidats_template</field>
+        <field name="print_report_name">'Liste_candidats_%s' % (o.nom_filiere_fr or o.code_filiere or '')</field>
+        <field name="binding_model_id" ref="model_master_filiere"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- RAPPORT 2: Affectations par enseignant -->
+    <template id="report_affectations_enseignant_template">
+        <t t-call="web.html_container">
+            <t t-set="company" t-value="env.company"/>
+            <style type="text/css">
+                @page { size: A4; margin: 12mm; }
+                body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 10px; color: #1f2937; }
+                .header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1e3a5f; padding-bottom: 8px; margin-bottom: 12px; }
+                .header-bar .logo img { max-height: 40px; max-width: 150px; }
+                .header-bar .title h1 { font-size: 14px; color: #1e3a5f; margin: 0; }
+                .header-bar .title p { font-size: 9px; color: #64748b; margin: 2px 0 0; }
+                .header-bar .date { text-align: right; font-size: 8px; color: #64748b; }
+                .profile { display: flex; gap: 15px; margin-bottom: 12px; }
+                .profile-info h2 { font-size: 16px; color: #1e3a5f; margin: 0; }
+                .profile-info p { font-size: 9px; color: #64748b; margin: 2px 0; }
+                table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                th { background: #1e3a5f; color: white; padding: 5px 8px; font-size: 9px; text-align: left; }
+                td { padding: 4px 8px; border-bottom: 1px solid #e2e8f0; font-size: 9px; }
+                tr:nth-child(even) { background: #f8fafc; }
+                .section-title { font-size: 12px; font-weight: 700; color: #1e3a5f; margin: 12px 0 5px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+                .summary { display: flex; gap: 12px; margin: 8px 0; }
+                .summary .stat { padding: 6px 12px; background: #f1f5f9; border-radius: 6px; border-left: 3px solid #1e3a5f; }
+                .summary .stat-value { font-size: 16px; font-weight: 700; color: #1e3a5f; }
+                .summary .stat-label { font-size: 8px; color: #64748b; text-transform: uppercase; }
+                .footer { margin-top: 15px; border-top: 1px solid #cbd5e1; padding-top: 5px; font-size: 8px; color: #94a3b8; text-align: center; }
+            </style>
+
+            <t t-foreach="docs" t-as="ens">
+                <div class="page">
+                    <div class="header-bar">
+                        <div class="logo">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                        </div>
+                        <div class="title">
+                            <h1>Affectations par enseignant</h1>
+                            <p>Synthèse des modules et volumes horaires</p>
+                        </div>
+                        <div class="date">
+                            <p>Édité le : <span t-esc="context_timestamp(datetime.now()).strftime('%d/%m/%Y')"/></p>
+                        </div>
+                    </div>
+
+                    <div class="profile">
+                        <div class="profile-info">
+                            <h2><span t-esc="ens.prenom or ''"/> <span t-esc="ens.nom or ''"/></h2>
+                            <p>Grade: <span t-esc="ens.grade_nom or '—'"/> | Spécialité: <span t-esc="ens.specialite_nom or '—'"/> | Département: <span t-esc="ens.departement_nom or '—'"/></p>
+                            <p>Statut: <span t-esc="ens.statut or '—'"/> | Email: <span t-esc="ens.email or '—'"/></p>
+                        </div>
+                    </div>
+
+                    <t t-set="affectations" t-value="ens.affectation_ids"/>
+                    <t t-set="total_vh" t-value="sum(a.volume_horaire_attribue for a in affectations)"/>
+
+                    <div class="summary">
+                        <div class="stat">
+                            <div class="stat-value" t-esc="len(affectations)"/>
+                            <div class="stat-label">Modules</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" t-esc="total_vh"/>
+                            <div class="stat-label">Heures affectées</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" t-esc="ens.seances_planifiees"/>
+                            <div class="stat-label">Séances planifiées</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" t-esc="ens.taux_realisation"/>
+                            <div class="stat-label">% réalisation</div>
+                        </div>
+                    </div>
+
+                    <div class="section-title">Modules enseignés</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Module</th>
+                                <th>Filière</th>
+                                <th>Année</th>
+                                <th>Élément</th>
+                                <th>Régime</th>
+                                <th style="text-align: right;">VH attribuée</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="affectations" t-as="a">
+                                <td t-esc="a.module_id.display_name or '—'"/>
+                                <td t-esc="a.filiere_id.display_name or '—'"/>
+                                <td t-esc="a.annee_id.display_name or '—'"/>
+                                <td t-esc="a.element_module_id.display_name or '—'"/>
+                                <td t-esc="a.temps_regime or '—'"/>
+                                <td style="text-align: right;" t-esc="a.volume_horaire_attribue or 0"/>
+                            </tr>
+                            <tr t-if="not affectations">
+                                <td colspan="6" style="text-align: center; color: #94a3b8;">Aucune affectation</td>
+                            </tr>
+                            <tr t-if="affectations">
+                                <td colspan="5" style="text-align: right; font-weight: 700;">Total</td>
+                                <td style="text-align: right; font-weight: 700;" t-esc="total_vh"/>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="section-title">Séances récentes</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Module</th>
+                                <th>Filière</th>
+                                <th>Salle</th>
+                                <th>Type</th>
+                                <th>État</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="ens.emploi_temps_ids.sorted(key=lambda r: r.date, reverse=True)[:10]" t-as="s">
+                                <td t-esc="s.date.strftime('%d/%m/%Y') if s.date else '—'"/>
+                                <td t-esc="s.module_nom or '—'"/>
+                                <td t-esc="s.filiere_nom or '—'"/>
+                                <td t-esc="s.salle_nom or '—'"/>
+                                <td t-esc="s.type_seance or '—'"/>
+                                <td t-esc="s.state or '—'"/>
+                            </tr>
+                            <tr t-if="not ens.emploi_temps_ids">
+                                <td colspan="6" style="text-align: center; color: #94a3b8;">Aucune séance</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="footer">
+                        <p>Document généré automatiquement — <span t-esc="company.name"/></p>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_affectations_enseignant" model="ir.actions.report">
+        <field name="name">Affectations par enseignant</field>
+        <field name="model">master.enseignant</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_affectations_enseignant</field>
+        <field name="report_file">gestion_des_masters.report_affectations_enseignant_template</field>
+        <field name="print_report_name">'Affectations_%s_%s' % (o.nom or '', o.prenom or '')</field>
+        <field name="binding_model_id" ref="model_master_enseignant"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- RAPPORT 3: Synthèse accréditation -->
+    <template id="report_synthese_accreditation_template">
+        <t t-call="web.html_container">
+            <t t-set="company" t-value="env.company"/>
+            <style type="text/css">
+                @page { size: A4; margin: 12mm; }
+                body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 10px; color: #1f2937; }
+                .header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1e3a5f; padding-bottom: 8px; margin-bottom: 12px; }
+                .header-bar .logo img { max-height: 40px; max-width: 150px; }
+                .header-bar .title h1 { font-size: 14px; color: #1e3a5f; margin: 0; }
+                .header-bar .title p { font-size: 9px; color: #64748b; margin: 2px 0 0; }
+                .header-bar .date { text-align: right; font-size: 8px; color: #64748b; }
+                .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+                .info-item { padding: 6px 10px; background: #f8fafc; border-radius: 6px; border-left: 3px solid #1e3a5f; }
+                .info-label { font-size: 8px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+                .info-value { font-size: 11px; font-weight: 600; color: #111827; margin-top: 2px; }
+                .summary { display: flex; gap: 12px; margin: 10px 0; }
+                .summary .stat { padding: 8px 14px; background: #f1f5f9; border-radius: 6px; border-left: 3px solid #1e3a5f; text-align: center; }
+                .summary .stat-value { font-size: 18px; font-weight: 700; color: #1e3a5f; }
+                .summary .stat-label { font-size: 8px; color: #64748b; text-transform: uppercase; }
+                table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                th { background: #1e3a5f; color: white; padding: 5px 8px; font-size: 9px; text-align: left; }
+                td { padding: 4px 8px; border-bottom: 1px solid #e2e8f0; font-size: 9px; }
+                tr:nth-child(even) { background: #f8fafc; }
+                .section-title { font-size: 12px; font-weight: 700; color: #1e3a5f; margin: 12px 0 5px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+                .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 8px; font-weight: 700; }
+                .badge-success { background: #d1fae5; color: #065f46; }
+                .badge-warning { background: #fef3c7; color: #92400e; }
+                .badge-secondary { background: #e5e7eb; color: #374151; }
+                .footer { margin-top: 15px; border-top: 1px solid #cbd5e1; padding-top: 5px; font-size: 8px; color: #94a3b8; text-align: center; }
+            </style>
+
+            <t t-foreach="docs" t-as="accr">
+                <div class="page">
+                    <div class="header-bar">
+                        <div class="logo">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                        </div>
+                        <div class="title">
+                            <h1>Synthèse accréditation</h1>
+                            <p><span t-esc="accr.nom or ''"/></p>
+                        </div>
+                        <div class="date">
+                            <p>Édité le : <span t-esc="context_timestamp(datetime.now()).strftime('%d/%m/%Y')"/></p>
+                        </div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Filière</div>
+                            <div class="info-value" t-esc="accr.filiere_id.display_name or '—'"/>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Année</div>
+                            <div class="info-value" t-esc="accr.annee_id.display_name or '—'"/>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Département</div>
+                            <div class="info-value" t-esc="accr.departement_id.display_name or '—'"/>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Coordonnateur</div>
+                            <div class="info-value" t-esc="accr.responsable_id.display_name or '—'"/>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">État</div>
+                            <div class="info-value">
+                                <span class="badge" t-att-class="'badge-' + ('success' if accr.state == 'accreditee' else 'warning' if accr.state == 'validee' else 'secondary')" t-esc="accr.state or ''"/>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Partenaires</div>
+                            <div class="info-value" t-esc="', '.join(accr.partenaire_ids.mapped('display_name')) or '—'"/>
+                        </div>
+                    </div>
+
+                    <div class="summary">
+                        <div class="stat">
+                            <div class="stat-value" t-esc="accr.module_count"/>
+                            <div class="stat-label">Modules</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" t-esc="accr.total_credits"/>
+                            <div class="stat-label">Crédits</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" t-esc="accr.total_vh_global"/>
+                            <div class="stat-label">VH globale</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" t-esc="accr.document_count"/>
+                            <div class="stat-label">Documents</div>
+                        </div>
+                    </div>
+
+                    <div class="section-title">Modules accrédités</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Module</th>
+                                <th>Semestre</th>
+                                <th style="text-align: right;">Crédits</th>
+                                <th style="text-align: right;">VH Cours</th>
+                                <th style="text-align: right;">VH TD</th>
+                                <th style="text-align: right;">VH TP</th>
+                                <th style="text-align: right;">VH Global</th>
+                                <th>Enseignants</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="accr.module_ids" t-as="m">
+                                <td t-esc="m.code_module or '—'"/>
+                                <td t-esc="m.nom_module or '—'"/>
+                                <td t-esc="m.semestre_id.display_name or '—'"/>
+                                <td style="text-align: right;" t-esc="m.credits or 0"/>
+                                <td style="text-align: right;" t-esc="m.vh_cours or 0"/>
+                                <td style="text-align: right;" t-esc="m.vh_td or 0"/>
+                                <td style="text-align: right;" t-esc="m.vh_tp or 0"/>
+                                <td style="text-align: right;" t-esc="m.vh_global or 0"/>
+                                <td t-esc="m.nb_enseignants"/>
+                            </tr>
+                            <tr t-if="not accr.module_ids">
+                                <td colspan="9" style="text-align: center; color: #94a3b8;">Aucun module</td>
+                            </tr>
+                            <tr t-if="accr.module_ids">
+                                <td colspan="3" style="text-align: right; font-weight: 700;">Total</td>
+                                <td style="text-align: right; font-weight: 700;" t-esc="accr.total_credits"/>
+                                <td colspan="3"/>
+                                <td style="text-align: right; font-weight: 700;" t-esc="accr.total_vh_global"/>
+                                <td/>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="section-title">Documents</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Type</th>
+                                <th>Année</th>
+                                <th>Fichier</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="accr.document_ids" t-as="d">
+                                <td t-esc="d.nom_document or '—'"/>
+                                <td t-esc="d.type_document or '—'"/>
+                                <td t-esc="d.annee_id.display_name or '—'"/>
+                                <td t-esc="d.fichier_nom or '—'"/>
+                            </tr>
+                            <tr t-if="not accr.document_ids">
+                                <td colspan="4" style="text-align: center; color: #94a3b8;">Aucun document</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="footer">
+                        <p>Document généré automatiquement — <span t-esc="company.name"/></p>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_synthese_accreditation" model="ir.actions.report">
+        <field name="name">Synthèse accréditation</field>
+        <field name="model">master.accreditation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_synthese_accreditation</field>
+        <field name="report_file">gestion_des_masters.report_synthese_accreditation_template</field>
+        <field name="print_report_name">'Synthese_accreditation_%s' % (o.nom or '')</field>
+        <field name="binding_model_id" ref="model_master_accreditation"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

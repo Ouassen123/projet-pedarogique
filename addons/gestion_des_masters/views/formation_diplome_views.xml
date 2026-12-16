@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_formation_diplome_list" model="ir.ui.view">
+        <field name="name">formation.diplome.list</field>
+        <field name="model">formation.diplome</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button name="action_print_diplome" type="object" string="Imprimer PDF" class="btn-primary"/>
+                    <button name="action_print_diplome_word" type="object" string="Imprimer Word" class="btn-info"/>
+                    <button name="%(action_formation_diplome_delete_wizard)d" type="action" string="Supprimer les diplômes sélectionnés" class="btn-danger"/>
+                </header>
+                <field name="numero"/>
+                <field name="cycle"/>
+                <field name="filiere_id"/>
+                <field name="etudiant_id"/>
+                <field name="annee_universitaire"/>
+                <field name="mention"/>
+                <field name="date_delivrance"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_formation_diplome_list_dca" model="ir.ui.view">
+        <field name="name">formation.diplome.list.dca</field>
+        <field name="model">formation.diplome</field>
+        <field name="inherit_id" ref="view_formation_diplome_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/header" position="replace">
+                <header>
+                    <button name="action_print_diplomes_dca" type="object" string="Imprimer PDF (DCA)" class="btn-primary"/>
+                    <button name="action_print_diplome_word" type="object" string="Imprimer Word" class="btn-info"/>
+                    <button name="%(action_formation_diplome_delete_wizard)d" type="action" string="Supprimer les diplômes sélectionnés" class="btn-danger"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_formation_diplome_search" model="ir.ui.view">
+        <field name="name">formation.diplome.search</field>
+        <field name="model">formation.diplome</field>
+        <field name="arch" type="xml">
+            <search string="Diplômes">
+                <field name="numero"/>
+                <field name="etudiant_id"/>
+                <field name="filiere_id"/>
+                <field name="cycle"/>
+                <field name="annee_universitaire"/>
+                <field name="state"/>
+
+                <filter string="Imprimés" name="state_imprime" domain="[('state','=','imprime')]"/>
+                <filter string="Brouillons" name="state_brouillon" domain="[('state','=','brouillon')]"/>
+                <separator/>
+                <filter string="Master" name="cycle_master" domain="[('cycle','=','master')]"/>
+                <filter string="DCA" name="cycle_dca" domain="[('cycle','=','dca')]"/>
+                <filter string="DCESS" name="cycle_dcess" domain="[('cycle','=','dcess')]"/>
+                <separator/>
+                <filter string="Cycle" name="group_by_cycle" context="{'group_by':'cycle'}"/>
+                <filter string="Filière" name="group_by_filiere" context="{'group_by':'filiere_id'}"/>
+                <filter string="Année" name="group_by_annee" context="{'group_by':'annee_universitaire'}"/>
+                <filter string="État" name="group_by_state" context="{'group_by':'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_formation_diplome_form" model="ir.ui.view">
+        <field name="name">formation.diplome.form</field>
+        <field name="model">formation.diplome</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print_diplome" string="Imprimer PDF" type="object" class="btn-primary"/>
+                    <button name="action_print_diplome_word" string="Imprimer Word" type="object" class="btn-info"/>
+                    <button name="%(action_formation_diplome_style_wizard)d" string="Styliser" type="action" class="btn-secondary"/>
+                    <button name="%(action_formation_diplome_delete_wizard)d" string="Supprimer" type="action" class="btn-danger"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,imprime"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Diplôme">
+                            <field name="company_id" invisible="1"/>
+                            <field name="cycle"/>
+                            <field name="numero"/>
+                            <field name="annee_universitaire"/>
+                            <field name="mention"/>
+                        </group>
+                        <group string="Étudiant">
+                            <field name="filiere_id" domain="[('cycle', '=', cycle)]"/>
+                            <field name="etudiant_id" domain="[('filiere_id', '!=', False), ('filiere_id', '=', filiere_id), ('valide_diplome', '=', True)]"/>
+                            <field name="lieu_signature"/>
+                            <field name="date_delivrance"/>
+                        </group>
+                    </group>
+                    <group string="Accréditation et Jury">
+                        <group>
+                            <field name="accreditation_numero"/>
+                            <field name="date_conseil_universite"/>
+                        </group>
+                        <group>
+                            <field name="date_jury"/>
+                        </group>
+                    </group>
+                    <group string="Traductions Arabe">
+                        <group>
+                            <field name="nom_ar" placeholder="Nom complet en arabe" style="direction: rtl; text-align: right;"/>
+                            <field name="prenom_ar" placeholder="Prénom en arabe" style="direction: rtl; text-align: right;"/>
+                            <field name="filiere_ar" placeholder="Filière en arabe" style="direction: rtl; text-align: right;"/>
+                        </group>
+                        <group>
+                            <field name="lieu_signature_ar" placeholder="Lieu en arabe" style="direction: rtl; text-align: right;"/>
+                        </group>
+                    </group>
+                    <group string="Style">
+                        <field name="style_theme"/>
+                        <field name="style_background" filename="style_background_filename"/>
+                        <field name="style_background_filename" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_formation_diplome_lieux_naissance_list" model="ir.ui.view">
+        <field name="name">formation.diplome.lieux.naissance.list</field>
+        <field name="model">formation.diplome</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="false" delete="false" string="Saisie des lieux de naissance">
+                <field name="numero" readonly="1"/>
+                <field name="etudiant_id" readonly="1"/>
+                <field name="filiere_id" readonly="1" optional="hide"/>
+                <field name="mention"/>
+                <field name="date_naissance"/>
+                <field name="lieu_naissance" placeholder="Tanger"/>
+                <field name="lieu_naissance_ar" placeholder="طنجة"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dca_lieux_naissance" model="ir.actions.act_window">
+        <field name="name">Lieux de naissance (DCA)</field>
+        <field name="res_model">formation.diplome</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_formation_diplome_lieux_naissance_list"/>
+        <field name="domain">[("cycle", "=", "dca")]</field>
+    </record>
+
+    <record id="action_dcess_lieux_naissance" model="ir.actions.act_window">
+        <field name="name">Lieux de naissance (DCESS)</field>
+        <field name="res_model">formation.diplome</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_formation_diplome_lieux_naissance_list"/>
+        <field name="domain">[("cycle", "=", "dcess")]</field>
+    </record>
+
+    <record id="action_formation_diplome" model="ir.actions.act_window">
+        <field name="name">Diplômes</field>
+        <field name="res_model">formation.diplome</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_dca_diplome" model="ir.actions.act_window">
+        <field name="name">Diplômes (DCA)</field>
+        <field name="res_model">formation.diplome</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("cycle", "=", "dca")]</field>
+        <field name="context">{"default_cycle": "dca"}</field>
+    </record>
+
+    <record id="action_dca_diplome_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_formation_diplome_list_dca"/>
+        <field name="act_window_id" ref="action_dca_diplome"/>
+    </record>
+
+    <record id="action_dca_diplome_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_formation_diplome_form"/>
+        <field name="act_window_id" ref="action_dca_diplome"/>
+    </record>
+
+    <record id="action_dcess_diplome" model="ir.actions.act_window">
+        <field name="name">Diplômes (DCESS)</field>
+        <field name="res_model">formation.diplome</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("cycle", "=", "dcess")]</field>
+        <field name="context">{"default_cycle": "dcess"}</field>
+    </record>
+</odoo>

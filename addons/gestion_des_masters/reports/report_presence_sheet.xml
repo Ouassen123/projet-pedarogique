@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="report_presence_sheet_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="env.company"/>
+                <style type="text/css">
+                    @page { size: A4; margin: 10mm; }
+                    body { font-family: DejaVu Sans, Arial, sans-serif; color: #1f2937; }
+                    .sheet-wrap { border: 1px solid #cfd8e3; border-radius: 12px; padding: 6px 8px 7px; background: #ffffff; }
+                    .topbar-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 4px; border-bottom: 1px solid #cbd5e1; }
+                    .topbar-table td { vertical-align: middle; padding-bottom: 2px; }
+                    .top-logo { width: 40px; text-align: center; overflow: hidden; }
+                    .top-logo .logo-frame { width: 24px; height: 24px; overflow: hidden; margin: 0 auto; }
+                    .top-logo img { width: 24px !important; height: 24px !important; max-width: 24px !important; max-height: 24px !important; display: block; margin: 0 auto; object-fit: contain; }
+                    .brand-title { font-size: 9.5px; font-weight: 900; margin: 0; line-height: 1.0; color: #1e3a5f; text-align: center; }
+                    .brand-subtitle { font-size: 6.8px; color: #64748b; margin-top: 1px; text-align: center; line-height: 1.0; }
+                    .report-title { margin-top: 2px; font-size: 8px; font-weight: 900; color: #7b3f61; text-align: center; letter-spacing: .12em; text-transform: uppercase; }
+                    .report-line { width: 64px; height: 1px; background: #7b3f61; margin: 2px auto 0; }
+                    .meta-table { width: 100%; border-collapse: separate; border-spacing: 4px 0; margin: 5px 0 6px; }
+                    .meta-box { background: #fbfdff; border: 1px solid #dbe3ee; border-radius: 9px; padding: 4px 6px; vertical-align: top; border-left: 3px solid #1e3a5f; }
+                    .meta-label { font-size: 6.8px; color: #64748b; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+                    .meta-value { font-size: 9px; font-weight: 700; margin-top: 1px; color: #111827; line-height: 1.04; }
+                    .summary-table { width: 100%; border-collapse: separate; border-spacing: 4px 0; margin-bottom: 6px; }
+                    .stat { border-radius: 9px; padding: 5px 6px; background: #ffffff; border: 1px solid #dbe3ee; min-height: 34px; vertical-align: top; }
+                    .bg-primary-soft { border-left: 3px solid #1e3a5f; }
+                    .bg-success-soft { border-left: 3px solid #16a34a; }
+                    .bg-warning-soft { border-left: 3px solid #d97706; }
+                    .bg-danger-soft { border-left: 3px solid #dc2626; }
+                    .stat .label { font-size: 6.6px; color: #64748b; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+                    .stat .value { font-size: 10.5px; font-weight: 900; margin-top: 1px; color: #111827; }
+                    .group-title { margin: 6px 0 3px; font-size: 8.5px; font-weight: 900; color: #1e3a5f; text-transform: uppercase; letter-spacing: .05em; }
+                    table.att-table { width: 100%; border-collapse: collapse; font-size: 7.4px; }
+                    table.att-table thead { display: table-header-group; }
+                    table.att-table th, table.att-table td { border: 1px solid #d9e1ee; padding: 2px 2px; vertical-align: middle; }
+                    table.att-table th { background: #1e3a5f; font-size: 6.6px; text-transform: uppercase; letter-spacing: .04em; color: #ffffff; }
+                    tr.present { background: #effaf4; }
+                    tr.absent { background: #fff1f2; }
+                    tr.excuse { background: #fffbeb; }
+                    tr.attente { background: #f8fafc; }
+                    .badge { display: inline-block; padding: 1px 5px; border-radius: 999px; font-size: 6.6px; font-weight: 800; border: 1px solid transparent; }
+                    .badge.present { background: #e9f8ef; color: #166534; border-color: #bbf7d0; }
+                    .badge.absent { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+                    .badge.excuse { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+                    .badge.attente { background: #f8fafc; color: #475569; border-color: #dbe3ee; }
+                    .attendance-legend { margin-top: 4px; font-size: 6.6px; color: #64748b; }
+                    .signature-table { width: 100%; border-collapse: separate; border-spacing: 4px 0; margin-top: 5px; }
+                    .signature-box { border: 1px solid #dbe3ee; border-radius: 9px; padding: 5px 6px; min-height: 42px; vertical-align: top; background: #ffffff; }
+                    .signature-title { font-size: 7.8px; font-weight: 900; color: #1e3a5f; margin-bottom: 7px; text-transform: uppercase; letter-spacing: .05em; }
+                    .signature-line { border-top: 1px solid #94a3b8; padding-top: 3px; font-size: 6.8px; color: #64748b; }
+                    .footer { margin-top: 5px; padding-top: 4px; border-top: 1px solid #dbe3ee; font-size: 6.6px; color: #64748b; display: table; width: 100%; }
+                    .footer .left { display: table-cell; text-align: left; }
+                    .footer .right { display: table-cell; text-align: right; }
+                </style>
+                <div class="sheet-wrap page">
+                    <table class="topbar-table">
+                        <tr>
+                            <td class="top-logo">
+                                <div class="logo-frame">
+                                    <img t-if="company.report_logo_left or company.logo" t-att-src="image_data_uri(company.report_logo_left or company.logo)" alt="Logo gauche"/>
+                                </div>
+                            </td>
+                            <td>
+                                <p class="brand-title"><t t-esc="company.name"/></p>
+                                <div class="brand-subtitle">
+                                    <span t-if="company.street"><t t-esc="company.street"/></span>
+                                    <span t-if="company.city"> - <t t-esc="company.city"/></span>
+                                </div>
+                                <div class="report-title">Feuille de présence</div>
+                            </td>
+                            <td class="top-logo" style="text-align:right;">
+                                <div class="logo-frame">
+                                    <img t-if="company.report_logo_right or company.logo" t-att-src="image_data_uri(company.report_logo_right or company.logo)" alt="Logo droit"/>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div style="text-align:center; margin-bottom: 4px;">
+                        <div style="font-size: 10.5px; font-weight: 900; color:#1f2937; line-height: 1.0;">
+                            <t t-esc="o.calendar_display or o.display_name or 'Séance'"/>
+                        </div>
+                        <div style="font-size: 6.8px; color:#64748b; margin-top: 1px;">
+                            Séance du <t t-esc="o.date.strftime('%d/%m/%Y') if o.date else ''"/> -
+                            <t t-esc="o._float_to_time_string(o.heure_debut)"/> à <t t-esc="o._float_to_time_string(o.heure_fin)"/>
+                        </div>
+                    </div>
+
+                    <table class="meta-table">
+                        <tr>
+                            <td class="meta-box">
+                                <div class="meta-label">Filière</div>
+                                <div class="meta-value"><t t-esc="o.filiere_nom or ''"/></div>
+                            </td>
+                            <td class="meta-box">
+                                <div class="meta-label">Enseignant</div>
+                                <div class="meta-value"><t t-esc="((o.enseignant_prenom or '') + ' ' + (o.enseignant_nom or '')).strip()"/></div>
+                            </td>
+                            <td class="meta-box">
+                                <div class="meta-label">Salle</div>
+                                <div class="meta-value"><t t-esc="o.salle_nom or ''"/> <t t-if="o.salle_type">(<t t-esc="o.salle_type"/>)</t></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="summary-table">
+                        <tr>
+                            <td class="stat bg-primary-soft">
+                                <div class="label">Admis</div>
+                                <div class="value"><t t-esc="o.effectif_admis"/></div>
+                            </td>
+                            <td class="stat bg-success-soft">
+                                <div class="label">Présents</div>
+                                <div class="value"><t t-esc="o.effectif_present"/></div>
+                            </td>
+                            <td class="stat bg-warning-soft">
+                                <div class="label">Absents</div>
+                                <div class="value"><t t-esc="o.effectif_absent"/></div>
+                            </td>
+                            <td class="stat bg-danger-soft">
+                                <div class="label">Taux présence</div>
+                                <div class="value"><t t-esc="'{:.1f}%'.format(o.taux_presence or 0.0)"/></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <t t-if="not o.presence_ids">
+                        <div style="padding: 20px; text-align:center; color:#64748b; border: 1px dashed #cbd5e1; border-radius: 12px;">
+                            Aucune ligne de présence n’est encore générée pour cette séance.
+                        </div>
+                    </t>
+
+                    <t t-foreach="o.get_presence_groups()" t-as="group_data">
+                        <t t-set="group_name" t-value="group_data[0]"/>
+                        <t t-set="group_lines" t-value="group_data[1]"/>
+                        <div class="group-title">Groupe / Section : <t t-esc="group_name"/></div>
+                        <table class="att-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 8%;">N°</th>
+                                    <th style="width: 6%;">Cocher</th>
+                                    <th style="width: 23%;">Nom complet</th>
+                                    <th style="width: 14%;">CNE</th>
+                                    <th style="width: 13%;">Groupe</th>
+                                    <th style="width: 12%;">Régime</th>
+                                    <th style="width: 15%;">Statut</th>
+                                    <th style="width: 9%;">Signature</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="group_lines" t-as="line" t-att-class="line.state or 'attente'">
+                                    <td><t t-esc="line.candidat_num_dossier or ''"/></td>
+                                    <td style="text-align:center; font-size: 13px; line-height: 1;"><t t-esc="'☑' if line.state == 'present' else '☐'"/></td>
+                                    <td><t t-esc="((line.candidat_nom or '') + ' ' + (line.candidat_prenom or '')).strip()"/></td>
+                                    <td><t t-esc="line.candidaliste_id.cne or ''"/></td>
+                                    <td><t t-esc="line.groupe_etude or '—'"/></td>
+                                    <td>
+                                        <t t-if="line.candidat_temps_regime == 'normal'">Temps normal</t>
+                                        <t t-elif="line.candidat_temps_regime == 'amenage'">Temps aménagé</t>
+                                    </td>
+                                    <td>
+                                        <span t-att-class="'badge ' + (line.state or 'attente')">
+                                            <t t-if="line.state == 'present'">Présent</t>
+                                            <t t-elif="line.state == 'absent'">Absent</t>
+                                            <t t-elif="line.state == 'excuse'">Excusé</t>
+                                            <t t-else="">En attente</t>
+                                        </span>
+                                    </td>
+                                    <td> </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <div class="attendance-legend">
+                        Légende : ☑ présent — ☐ à cocher manuellement — les autres statuts sont consultables dans la colonne Statut.
+                    </div>
+
+                    <table class="signature-table">
+                        <tr>
+                            <td class="signature-box" style="width: 50%;">
+                                <div class="signature-title">Signature du professeur</div>
+                                <div class="signature-line">
+                                    <t t-esc="((o.enseignant_prenom or '') + ' ' + (o.enseignant_nom or '')).strip() or 'Nom et signature'"/>
+                                </div>
+                            </td>
+                            <td class="signature-box" style="width: 50%;">
+                                <div class="signature-title">Signature du responsable</div>
+                                <div class="signature-line">
+                                    <t t-esc="(o.filiere_id.responsable_id and ((o.filiere_id.responsable_id.prenom or '') + ' ' + (o.filiere_id.responsable_id.nom or '')).strip()) or 'Nom et signature'"/>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="footer">
+                        <div class="left">
+                            Feuille de présence — <t t-esc="o.display_name or ''"/>
+                        </div>
+                        <div class="right">
+                            Page <span class="page"/> / <span class="topage"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_presence_sheet" model="ir.actions.report">
+        <field name="name">Feuille de présence</field>
+        <field name="model">master.emploi.temps</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_presence_sheet_template</field>
+        <field name="report_file">gestion_des_masters.report_presence_sheet_template</field>
+        <field name="print_report_name">('Feuille_Presence_%s' % ((object.module_nom or object.display_name or object.id) or 'presence')).replace('/', '-').replace('\\', '-')</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_master_emploi_temps"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

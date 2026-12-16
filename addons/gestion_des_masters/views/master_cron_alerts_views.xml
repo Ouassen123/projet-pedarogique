@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_master_cron_alerts_form" model="ir.ui.view">
+        <field name="name">master.cron.alerts.form</field>
+        <field name="model">master.cron.alerts</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name" readonly="1"/>
+                        <field name="last_run" readonly="1"/>
+                        <field name="alerts_generated" readonly="1"/>
+                    </group>
+                    <group>
+                        <button name="action_run_alerts" type="object" string="Générer les alertes maintenant" class="btn-primary"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_cron_alerts" model="ir.actions.act_window">
+        <field name="name">Alertes automatiques</field>
+        <field name="res_model">master.cron.alerts</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <!-- Enregistrement par défaut -->
+    <record id="default_cron_alerts" model="master.cron.alerts">
+        <field name="name">Alertes automatiques</field>
+    </record>
+
+    <!-- Cron job planifié: exécute les alertes tous les jours à 8h00 -->
+    <record id="cron_run_master_alerts" model="ir.cron">
+        <field name="name">Master: Générer les alertes automatiques</field>
+        <field name="model_id" ref="model_master_cron_alerts"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_run_alerts()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,809 @@
+/* ============================================
+   THEME GESTION DES MASTERS - PROFESSIONAL
+   ============================================ */
+
+// Variables de couleurs - Thème violet/bleu professionnel
+$master-primary: #714B67;      // Violet Odoo
+$master-secondary: #5B9BD5;    // Bleu professionnel
+$master-success: #28a745;      // Vert validation
+$master-warning: #FFC107;      // Jaune alerte
+$master-danger: #DC3545;       // Rouge erreur
+$master-info: #17a2b8;         // Bleu info
+$master-dark: #343a40;         // Gris foncé
+$master-light: #f8f9fa;        // Gris clair
+$master-gradient-start: #667eea;
+$master-gradient-end: #764ba2;
+
+// ============================================
+// STYLES GLOBAUX
+// ============================================
+.o_master_theme {
+    font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    
+    // Titres stylisés
+    h1, h2, h3, h4, h5, h6 {
+        font-weight: 700;
+        color: $master-primary;
+        letter-spacing: -0.3px;
+    }
+    
+    h1 {
+        font-size: 2.2rem;
+        border-bottom: 3px solid $master-primary;
+        padding-bottom: 10px;
+        margin-bottom: 25px;
+    }
+    
+    h2 {
+        font-size: 1.8rem;
+        color: $master-secondary;
+    }
+    
+    h3 {
+        font-size: 1.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    // Labels de groupes
+    .o_group_label {
+        font-weight: 600;
+        color: $master-primary;
+        font-size: 1.1rem;
+    }
+    
+    // Champs requis
+    .o_required_field {
+        label {
+            font-weight: 700;
+            color: $master-primary;
+            
+            &::after {
+                content: " *";
+                color: $master-danger;
+            }
+        }
+    }
+    
+    // Badges et états
+    .o_status_badge {
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .badge-brouillon {
+        background: linear-gradient(135deg, #6c757d, #adb5bd);
+        color: white;
+    }
+    
+    .badge-validee {
+        background: linear-gradient(135deg, $master-warning, #ffdb7d);
+        color: $master-dark;
+    }
+    
+    .badge-accreditee {
+        background: linear-gradient(135deg, $master-success, #48c76a);
+        color: white;
+    }
+    
+    .badge-renouvelee {
+        background: linear-gradient(135deg, $master-info, #5bc0de);
+        color: white;
+    }
+}
+
+// ============================================
+// DASHBOARD STYLES
+// ============================================
+.o_master_dashboard {
+    background: linear-gradient(135deg, $master-light 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 20px;
+    
+    .dashboard-header {
+        background: linear-gradient(135deg, $master-gradient-start, $master-gradient-end);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        
+        h1 {
+            color: white;
+            border-bottom: none;
+            margin: 0;
+            font-size: 2.5rem;
+        }
+        
+        .dashboard-subtitle {
+            opacity: 0.9;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+    }
+    
+    // Cartes statistiques
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        border-left: 5px solid $master-primary;
+
+        &.btn,
+        &[type="button"],
+        &[type="submit"] {
+            width: 100%;
+            text-align: left;
+            border: none;
+            outline: none;
+        }
+
+        &:focus,
+        &:focus-visible {
+            outline: none;
+        }
+        
+        &:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: $master-primary;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .stat-action {
+            margin-top: 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            opacity: 0.85;
+        }
+    }
+
+    @keyframes master_alert_pulse {
+        0% { box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        50% { box-shadow: 0 10px 30px rgba(220, 53, 69, 0.18); }
+        100% { box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+    }
+
+    .stat-card-alert {
+        animation: master_alert_pulse 1.8s ease-in-out infinite;
+    }
+
+    .stat-card-ok {
+        opacity: 0.75;
+        cursor: default;
+
+        &:hover {
+            transform: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+    }
+    
+    .stat-card-primary .stat-icon { background: rgba($master-primary, 0.1); color: $master-primary; }
+    .stat-card-success .stat-icon { background: rgba($master-success, 0.1); color: $master-success; }
+    .stat-card-warning .stat-icon { background: rgba($master-warning, 0.1); color: $master-warning; }
+    .stat-card-info .stat-icon { background: rgba($master-info, 0.1); color: $master-info; }
+    
+    // Section workflow
+    .workflow-section {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        margin-top: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: $master-primary;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            
+            i {
+                font-size: 1.6rem;
+            }
+        }
+    }
+
+    .master-mini-card {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+        transition: all 0.2s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+        }
+
+        &__title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+
+            strong {
+                color: $master-primary;
+            }
+        }
+
+        &__meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-bottom: 8px;
+        }
+
+        &__date {
+            border-top: 1px dashed #e9ecef;
+            padding-top: 8px;
+        }
+
+        &__preview {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 92px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, rgba(111, 66, 193, 0.10), rgba(13, 202, 240, 0.10));
+        }
+
+        &__bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        &__frame {
+            position: absolute;
+            inset: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            border-radius: 8px;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.10);
+            pointer-events: none;
+        }
+
+        &__preview_text {
+            position: absolute;
+            inset: 0;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(180deg, rgba(0,0,0,0.10), rgba(0,0,0,0.45));
+            color: #fff;
+            pointer-events: none;
+        }
+
+        &__actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+
+            .btn {
+                padding: 4px 10px;
+                border-radius: 10px;
+                font-weight: 600;
+            }
+        }
+
+        &__numero {
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.35);
+        }
+
+        &__student {
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0.95;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.35);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+}
+
+// ============================================
+// STEPPER / WORKFLOW VISUEL
+// ============================================
+.o_master_stepper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 30px 0;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        flex: 1;
+        
+        &::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            width: 100%;
+            height: 3px;
+            background: #dee2e6;
+            z-index: 0;
+        }
+        
+        &:last-child::after {
+            display: none;
+        }
+        
+        &.completed::after {
+            background: $master-success;
+        }
+        
+        .step-number {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #dee2e6;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            z-index: 1;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        &.active .step-number {
+            background: $master-primary;
+            color: white;
+            box-shadow: 0 0 0 4px rgba($master-primary, 0.2);
+        }
+        
+        &.completed .step-number {
+            background: $master-success;
+            color: white;
+        }
+        
+        .step-label {
+            margin-top: 10px;
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        &.active .step-label {
+            color: $master-primary;
+        }
+        
+        &.completed .step-label {
+            color: $master-success;
+        }
+    }
+}
+
+// ============================================
+// KANBAN CARDS AMÉLIORÉES
+// ============================================
+.o_master_kanban {
+    .o_kanban_record {
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        border: none;
+        
+        &:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+        
+        .o_kanban_card_header {
+            background: linear-gradient(135deg, $master-primary, $master-gradient-end);
+            color: white;
+            padding: 15px;
+            border-radius: 12px 12px 0 0;
+            
+            h5 {
+                color: white;
+                font-weight: 700;
+                margin: 0;
+            }
+        }
+        
+        .o_kanban_card_content {
+            padding: 20px;
+            
+            .kanban-field {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 10px;
+                
+                i {
+                    color: $master-secondary;
+                    width: 20px;
+                }
+                
+                span {
+                    font-weight: 500;
+                    color: $master-dark;
+                }
+            }
+        }
+    }
+}
+
+// ============================================
+// FORM STYLES AMÉLIORÉS
+// ============================================
+.o_form_view.o_master_form {
+    .o_form_sheet {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        padding: 30px;
+        
+        .o_notebook {
+            .nav-tabs {
+                border-bottom: 2px solid $master-primary;
+                
+                .nav-link {
+                    font-weight: 600;
+                    color: #6c757d;
+                    border: none;
+                    padding: 12px 20px;
+                    
+                    &.active {
+                        color: $master-primary;
+                        border-bottom: 3px solid $master-primary;
+                        background: transparent;
+                    }
+                    
+                    &:hover {
+                        color: $master-primary;
+                    }
+                }
+            }
+            
+            .tab-content {
+                padding: 25px 0;
+            }
+        }
+    }
+    
+    .o_form_statusbar {
+        background: transparent;
+        border: none;
+        padding: 0;
+        
+        .o_statusbar_status {
+            .btn {
+                border-radius: 20px;
+                padding: 8px 20px;
+                font-weight: 600;
+                margin-right: 8px;
+                
+                &.o_arrow_button {
+                    border-radius: 20px;
+                    
+                    &.btn-primary {
+                        background: $master-primary;
+                        border-color: $master-primary;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ============================================
+// LIST VIEW AMÉLIORÉE
+// ============================================
+.o_list_view.o_master_list {
+    thead {
+        th {
+            background: linear-gradient(135deg, $master-primary, $master-gradient-end);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.85rem;
+            padding: 15px;
+            border: none;
+            
+            &:first-child {
+                border-radius: 8px 0 0 0;
+            }
+            
+            &:last-child {
+                border-radius: 0 8px 0 0;
+            }
+        }
+    }
+    
+    tbody {
+        tr {
+            transition: background 0.2s ease;
+            
+            &:hover {
+                background: rgba($master-primary, 0.05);
+            }
+            
+            td {
+                padding: 15px;
+                vertical-align: middle;
+                font-weight: 500;
+            }
+        }
+    }
+}
+
+// ============================================
+// BUTTONS STYLISÉS
+// ============================================
+.o_master_btn {
+    border-radius: 25px;
+    padding: 10px 25px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    
+    &.btn-primary {
+        background: linear-gradient(135deg, $master-primary, $master-gradient-end);
+        border: none;
+        box-shadow: 0 4px 15px rgba($master-primary, 0.3);
+        
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba($master-primary, 0.4);
+        }
+    }
+    
+    &.btn-success {
+        background: linear-gradient(135deg, $master-success, #48c76a);
+        border: none;
+        box-shadow: 0 4px 15px rgba($master-success, 0.3);
+    }
+}
+
+// ============================================
+// ALERTES ET NOTIFICATIONS
+// ============================================
+.o_master_alert {
+    border-radius: 10px;
+    border: none;
+    padding: 15px 20px;
+    font-weight: 500;
+    
+    &.alert-info {
+        background: linear-gradient(135deg, rgba($master-info, 0.1), rgba($master-info, 0.05));
+        border-left: 4px solid $master-info;
+        color: darken($master-info, 20%);
+    }
+    
+    &.alert-warning {
+        background: linear-gradient(135deg, rgba($master-warning, 0.1), rgba($master-warning, 0.05));
+        border-left: 4px solid $master-warning;
+        color: darken($master-warning, 20%);
+    }
+}
+
+// ============================================
+// PROGRESS BARS
+// ============================================
+.o_master_progress {
+    height: 12px;
+    border-radius: 10px;
+    background: #e9ecef;
+    overflow: hidden;
+    
+    .progress-bar {
+        border-radius: 10px;
+        background: linear-gradient(90deg, $master-primary, $master-gradient-end);
+        font-weight: 600;
+        line-height: 12px;
+    }
+}
+
+// ============================================
+// RTL SUPPORT (ARABE)
+// ============================================
+.o_rtl, [dir="rtl"] {
+    .o_master_stepper {
+        flex-direction: row-reverse;
+        
+        .step::after {
+            left: auto;
+            right: 50%;
+        }
+    }
+    
+    .o_master_kanban .o_kanban_record {
+        .o_kanban_card_content .kanban-field {
+            flex-direction: row-reverse;
+        }
+    }
+    
+    .o_form_view.o_master_form .o_notebook .nav-tabs {
+        .nav-link {
+            margin-right: 0;
+            margin-left: 5px;
+        }
+    }
+    
+    .stat-card {
+        border-left: none;
+        border-right: 5px solid $master-primary;
+    }
+    
+    .o_list_view.o_master_list {
+        thead {
+            th:first-child { border-radius: 0 8px 0 0; }
+            th:last-child { border-radius: 8px 0 0 0; }
+        }
+    }
+    
+    .o_form_sheet {
+        text-align: right;
+    }
+    
+    h1, h2, h3, h4, h5, h6 {
+        text-align: right;
+    }
+    
+    .o_group {
+        text-align: right;
+    }
+}
+
+// ============================================
+// SYSTRAY - Année courante dans la navbar
+// ============================================
+.o_academic_year_systray {
+    background: linear-gradient(135deg, $master-primary, lighten($master-primary, 15%));
+    border-radius: 8px;
+    margin: 4px 2px;
+    padding: 4px 12px;
+    color: white;
+    font-size: 0.9rem;
+    white-space: nowrap;
+
+    i {
+        color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    span {
+        color: white !important;
+        font-weight: 600;
+    }
+}
+
+// ============================================
+// CALENDAR - EMPLOI DU TEMPS
+// ============================================
+.o_calendar_view {
+    .o_calendar_widget {
+        .fc-toolbar {
+            margin-bottom: 14px;
+        }
+
+        .fc-view-harness {
+            border-radius: 16px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .fc-scrollgrid,
+        .fc-scrollgrid table,
+        .fc-scrollgrid td,
+        .fc-scrollgrid th {
+            border-color: rgba(113, 75, 103, 0.08);
+        }
+
+        .fc-col-header-cell {
+            background: linear-gradient(135deg, rgba($master-primary, 0.06), rgba($master-gradient-end, 0.06));
+            font-weight: 700;
+        }
+
+        .fc-time-grid .fc-slats {
+            td.fc-minor {
+                border-top-style: dotted;
+            }
+        }
+
+        .fc-event,
+        .fc-timegrid-event,
+        .fc-daygrid-event {
+            border: none !important;
+            border-radius: 14px !important;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .fc-event:hover,
+        .fc-timegrid-event:hover,
+        .fc-daygrid-event:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+        }
+
+        .fc-event-main,
+        .fc-timegrid-event .fc-event-main,
+        .fc-daygrid-event .fc-event-main {
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #fff;
+        }
+
+        .fc-event-title {
+            white-space: normal;
+        }
+
+        .fc-timegrid-event .fc-event-time {
+            font-weight: 800;
+            font-size: 11px;
+            opacity: 0.95;
+        }
+
+        .fc-daygrid-event .fc-event-title,
+        .fc-timegrid-event .fc-event-title {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .fc-day-header[data-weekday="0"] {
+            background: rgba($master-primary, 0.05);
+        }
+    }
+}

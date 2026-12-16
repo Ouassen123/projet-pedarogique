@@ -1,0 +1,736 @@
+<odoo noupdate="1">
+
+    <!-- ========================= -->
+    <!-- FOURNITURES -->
+    <!-- ========================= -->
+    <!-- ===================================================== -->
+<!-- ANNEXE 4 : FOURNITURES -->
+<!-- ===================================================== -->
+
+    <record id="nature_fourn_001" model="nature.depense">
+        <field name="name">achat d’affiches et d’articles publicitaires</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_002" model="nature.depense">
+        <field name="name">achat d’animaux</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_003" model="nature.depense">
+        <field name="name">achat d’articles de correction de la vue et articles pour personnes à besoins spécifiques</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_004" model="nature.depense">
+        <field name="name">achat d’articles de droguerie, de quincaillerie, d’électricité, de menuiserie et de plomberie sanitaire</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_005" model="nature.depense">
+        <field name="name">achat d’habillement</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_006" model="nature.depense">
+        <field name="name">achat de badges, de médailles, d’effigies, de fanions, de drapeaux et de portraits</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_007" model="nature.depense">
+        <field name="name">achat de carburants et de lubrifiants</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_008" model="nature.depense">
+        <field name="name">achat de cartables, de livres, de manuels, et de fournitures scolaires et de matériel d’enseignement</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_009" model="nature.depense">
+        <field name="name">achat de cartes géographiques, topographiques, géologiques et de photographies aériennes</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_010" model="nature.depense">
+        <field name="name">achat de fournitures de bureau et de documentation</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_011" model="nature.depense">
+        <field name="name">achat de matériaux de construction</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_012" model="nature.depense">
+        <field name="name">achat de matériel audiovisuel, sonore et de mise en lumière</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_013" model="nature.depense">
+        <field name="name">achat de matériel d’éclairage public</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_014" model="nature.depense">
+        <field name="name">achat de matériel de diagnostic, de recherche, de détection, de signalisation de défaut et de matériel de mesure</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_015" model="nature.depense">
+        <field name="name">achat de matériel de navigation et de transmission</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_016" model="nature.depense">
+        <field name="name">achat de matériel de sécurité et de lutte contre l’incendie</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_017" model="nature.depense">
+        <field name="name">achat de matériel de transport, de citernes et d’engins</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_018" model="nature.depense">
+        <field name="name">achat de matériel électrique, de groupes électrogènes, d’électropompes et de motopompes de chantier</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_019" model="nature.depense">
+        <field name="name">achat de matériel et d’équipement de plongée sous-marine</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_020" model="nature.depense">
+        <field name="name">achat de matériel et de mobilier de bureau</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_021" model="nature.depense">
+        <field name="name">achat de matériel technique, de logiciels et de matériel informatique</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_022" model="nature.depense">
+        <field name="name">achat de matériel, de câbles, coffrets de distribution, de poteaux et autres accessoires de branchements moyenne tension et basse tension</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_023" model="nature.depense">
+        <field name="name">achat de matériels et articles de sport, de literie, de linge, de couchage, de cuisine et de buanderie</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_024" model="nature.depense">
+        <field name="name">achat de matières premières pour laboratoire et enseignement</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_025" model="nature.depense">
+        <field name="name">achat de matières premières pour le textile, le cuir, la reliure des documents et autres</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_026" model="nature.depense">
+        <field name="name">achat de médicaments</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_027" model="nature.depense">
+        <field name="name">achat de mobilier, d’enseignement, de laboratoire et d’exposition</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_028" model="nature.depense">
+        <field name="name">achat de papeteries et d’imprimés</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_029" model="nature.depense">
+        <field name="name">achat de pièces de rechange et pneumatiques pour véhicules et engins</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_030" model="nature.depense">
+        <field name="name">achat de pièces de rechange pour les équipements médicotechniques</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_031" model="nature.depense">
+        <field name="name">achat de pièces de rechange pour matériel technique et informatique</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_032" model="nature.depense">
+        <field name="name">achat de produits alimentaires pour usage animal</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_033" model="nature.depense">
+        <field name="name">achat de produits alimentaires pour usage humain</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_034" model="nature.depense">
+        <field name="name">achat de produits chimiques et de laboratoire, pesticides et insecticides</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_035" model="nature.depense">
+        <field name="name">achat de produits d’impression, de reproduction et de photographie</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_036" model="nature.depense">
+        <field name="name">achat de produits pharmaceutiques non-médicamenteux, de gaz médicaux et de réactifs de laboratoires</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_037" model="nature.depense">
+        <field name="name">achat de produits pour traitement d’eau potable</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_038" model="nature.depense">
+        <field name="name">achat de produits vétérinaires et de produits d’élevage aquacole</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_039" model="nature.depense">
+        <field name="name">fourniture d’alevins, de naissains, de boutures d’algues, d’animaux marins et poissons</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_040" model="nature.depense">
+        <field name="name">fourniture d’engrais, de graines, de plantes, de plants et de portoirs</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_041" model="nature.depense">
+        <field name="name">fourniture d’équipements médico-techniques et de pièces de rechange y afférentes</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_042" model="nature.depense">
+        <field name="name">fourniture de combustibles et de produits de chauffage</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_043" model="nature.depense">
+        <field name="name">fourniture de films et de produits radiologiques</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_044" model="nature.depense">
+        <field name="name">fourniture de fongibles médicaux et de fils chirurgicaux</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_045" model="nature.depense">
+        <field name="name">fourniture de l’instrumentation médicotechnique</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_046" model="nature.depense">
+        <field name="name">fourniture de prothèses et orthèses</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_047" model="nature.depense">
+        <field name="name">fourniture de sacs et produits d’emballage</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_048" model="nature.depense">
+        <field name="name">fourniture de verrerie, petit matériel et outillage de laboratoire</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_049" model="nature.depense">
+        <field name="name">fourniture des consommables dentaires</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_050" model="nature.depense">
+        <field name="name">fournitures et pièces de rechange pour matériel technique et informatique</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_051" model="nature.depense">
+        <field name="name">fournitures et produits d’entretien et de nettoyage</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_052" model="nature.depense">
+        <field name="name">fournitures pour inauguration et pose de premières pierres</field>
+        <field name="categorie">fournitures</field>
+    </record>
+
+    <record id="nature_fourn_053" model="nature.depense">
+        <field name="name">fournitures pour le traitement et la conservation préventive des archives</field>
+        <field name="categorie">fournitures</field>
+    </record>
+    
+
+    <!-- ========================= -->
+    <!-- SERVICES -->
+    <!-- ========================= -->
+    <!-- ===================================================== -->
+<!-- ANNEXE 4 : SERVICES -->
+<!-- ===================================================== -->
+
+    <record id="nature_serv_001" model="nature.depense">
+        <field name="name">achat de piges</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_002" model="nature.depense">
+        <field name="name">achat, développement, production ou coproduction de programmes ou de films destinés à la diffusion par des organismes de radiodiffusion et de télévision et dans les sites électroniques et du temps de diffusion</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_003" model="nature.depense">
+        <field name="name">collecte des produits biologiques et sanguins</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_004" model="nature.depense">
+        <field name="name">contrôle et expertise techniques</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_005" model="nature.depense">
+        <field name="name">direction, animation et participation des artistes, intellectuels, conférenciers et techniciens aux manifestations et activités culturelles</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_006" model="nature.depense">
+        <field name="name">entretien et maintenance de logiciels et de progiciels</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_007" model="nature.depense">
+        <field name="name">entretien et maintenance des équipements informatique</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_008" model="nature.depense">
+        <field name="name">entretien et réparation de matériel technique, de mobilier et des installations techniques</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_009" model="nature.depense">
+        <field name="name">entretien, dépoussiérage et traitement chimique des archives et des livres</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_010" model="nature.depense">
+        <field name="name">études, conseil et formation</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_011" model="nature.depense">
+        <field name="name">location d’engins et de moyens de transport de matériels et matériaux et d’engins</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_012" model="nature.depense">
+        <field name="name">location de camions citernes</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_013" model="nature.depense">
+        <field name="name">location de matériel et de mobilier</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_014" model="nature.depense">
+        <field name="name">location de moyens de transport des personnes (voitures et cars autocars)</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_015" model="nature.depense">
+        <field name="name">location de salles, de stands et de mobilier d’exposition</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_016" model="nature.depense">
+        <field name="name">montage et démontage du matériel hydraulique et électromécanique</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_017" model="nature.depense">
+        <field name="name">organisation de manifestations culturelles, scientifiques et sportives</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_018" model="nature.depense">
+        <field name="name">prestation de jardinage, de gardiennage et de nettoyage</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_019" model="nature.depense">
+        <field name="name">prestations d’assistance et de conseil technique, juridique et comptable</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_020" model="nature.depense">
+        <field name="name">prestations d’entretien des véhicules et engins</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_021" model="nature.depense">
+        <field name="name">prestations d’entretien, de rééquilibrage, d’étalonnage et de réparation des équipements de laboratoires</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_022" model="nature.depense">
+        <field name="name">prestations d’impression, de tirage, de reproduction et de photographie</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_023" model="nature.depense">
+        <field name="name">prestations de centres d’appels, de télémarketing et de télé-service</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_024" model="nature.depense">
+        <field name="name">prestations de collecte et de traitement de déchets hospitaliers</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_025" model="nature.depense">
+        <field name="name">prestations de collecte, de traitement et de blanchissage du linge</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_026" model="nature.depense">
+        <field name="name">prestations de contrôle des points de comptage</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_027" model="nature.depense">
+        <field name="name">prestations de contrôle et d’analyse des échantillons prélevés sur les produits, matériel et matériaux soumis à des normes obligatoires</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_028" model="nature.depense">
+        <field name="name">prestations de déménagement</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_029" model="nature.depense">
+        <field name="name">prestations de désinsectisation, de dératisation et prestations de lutte contre les animaux errants</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_030" model="nature.depense">
+        <field name="name">prestations de mise en place des outils de gestion technique et de détection de fuites</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_031" model="nature.depense">
+        <field name="name">prestations de publicité, de sensibilisation et supports multimédia</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_032" model="nature.depense">
+        <field name="name">prestations de remise en état et de recharge des extincteurs</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_033" model="nature.depense">
+        <field name="name">prestations d'hôtellerie, d'hébergement, de réception et de restauration</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_034" model="nature.depense">
+        <field name="name">prestations géotechniques et de laboratoire</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_035" model="nature.depense">
+        <field name="name">prestations médicales, hospitalières, radiologiques, d’analyse médicale et de brancardage</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_036" model="nature.depense">
+        <field name="name">prestations topographiques et océanographiques</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_037" model="nature.depense">
+        <field name="name">traduction simultanée et traduction des documents et des oeuvres littéraires, scientifiques, culturelles ou juridiques</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <record id="nature_serv_038" model="nature.depense">
+        <field name="name">transport, acconage, magasinage et transit</field>
+        <field name="categorie">services</field>
+    </record>
+
+    <!-- ========================= -->
+    <!-- TRAVAUX -->
+    <!-- ========================= -->
+    <!-- ===================================================== -->
+<!-- ANNEXE 4 : TRAVAUX -->
+<!-- ===================================================== -->
+
+    <record id="nature_trav_001" model="nature.depense">
+        <field name="name">travaux d’aménagement des espaces verts avec ou sans fourniture de graines et plantes</field>
+        <field name="categorie">travaux</field>
+    </record>
+
+    <record id="nature_trav_002" model="nature.depense">
+        <field name="name">travaux d’aménagement et d’entretien des installations militaires</field>
+        <field name="categorie">travaux</field>
+    </record>
+
+    <record id="nature_trav_003" model="nature.depense">
+        <field name="name">travaux d’aménagement, d’entretien et de réparation des bâtiments administratifs</field>
+        <field name="categorie">travaux</field>
+    </record>
+
+    <record id="nature_trav_004" model="nature.depense">
+        <field name="name">travaux d’aménagement, d’entretien et de réparation des logements militaires</field>
+        <field name="categorie">travaux</field>
+    </record>
+
+    <record id="nature_trav_005" model="nature.depense">
+        <field name="name">travaux d’aménagement, d’entretien et de réparation des ouvrages, voies et réseaux</field>
+        <field name="categorie">travaux</field>
+    </record>
+
+    <record id="nature_trav_006" model="nature.depense">
+        <field name="name">travaux d’équipement et de renforcement des postes MT/BT du réseau d’électricité</field>
+        <field name="categorie">travaux</field>
+    </record>
+
+    <record id="nature_trav_007" model="nature.depense">
+        <field name="name">travaux d’installation de matériels divers</field>
+        <field name="categorie">travaux</field>
+    </record>
+
+    <record id="nature_trav_008" model="nature.depense">
+        <field name="name">travaux de branchement et d’extension du réseau d’eau potable et d’électricité</field>
+        <field name="categorie">travaux</field>
+    </record>
+
+    <record id="nature_trav_009" model="nature.depense">
+        <field name="name">travaux de raccordement au réseau d’assainissement et de curage</field>
+        <field name="categorie">travaux</field>
+    </record>
+
+    <!-- ========================= -->
+    <!-- SERVICES CONVENTIONS -->
+    <!-- ========================= -->
+    <!-- ===================================================== -->
+    <!-- ANNEXE 1 : SERVICES CONVENTIONS -->
+    <!-- ===================================================== -->
+
+    <record id="nature_conv_001" model="nature.depense">
+        <field name="name">achat d’espaces d’annonces publicitaires et insertions publicitaires</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_002" model="nature.depense">
+        <field name="name">achat d’objets d’art, d’antiquité ou de collection, de droit d’auteurs, de droit à l’image, de droit audio, de composition musicale, d’illustrations, photos, images et vidéo</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_003" model="nature.depense">
+        <field name="name">achat de chiens et chevaux pour les besoins de la défense nationale et de la sécurité publique</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_004" model="nature.depense">
+        <field name="name">achat de journaux, revues et publications diverses et prestations d’abonnements</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_005" model="nature.depense">
+        <field name="name">achat de noms de domaine, de mots clés en ligne et autres supports ainsi que le référencement de sites web et acquisition de bases de données</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_006" model="nature.depense">
+        <field name="name">achat de produits sanguins labiles et prestations de fractionnement du plasma</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_007" model="nature.depense">
+        <field name="name">achat de spectacles ou acquisition d'oeuvres littéraires, scientifiques, culturelles, artistiques ou juridiques</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_008" model="nature.depense">
+        <field name="name">achat de véhicules et d’engins pour les besoins de la défense nationale et de la sécurité publique</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_009" model="nature.depense">
+        <field name="name">achat ou location d’immeubles ou de terrains</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_010" model="nature.depense">
+        <field name="name">acquisition de données climatiques et de données relatives à la météorologie</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_011" model="nature.depense">
+        <field name="name">acquisition de vignettes ou de cartes pour l’achat de carburant, lubrifiant et réparation du parc automobile y compris les motocycles et les cartes pour le péage d’autoroute</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_012" model="nature.depense">
+        <field name="name">acquisition de vignettes pour le règlement des redevances d’eau, d’électricité et de téléphone</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_013" model="nature.depense">
+        <field name="name">acquisition de vignettes pour le transport des valises diplomatiques</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_014" model="nature.depense">
+        <field name="name">acquisition des vignettes pour transport terrestre ou aérien des personnes à l’intérieur du Royaume du Maroc et à l’étranger et achat de billets d’avions</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_015" model="nature.depense">
+        <field name="name">adhésion aux organismes nationaux et internationaux</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_016" model="nature.depense">
+        <field name="name">consultations médicales</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_017" model="nature.depense">
+        <field name="name">consultations ou recherches juridiques, scientifiques, techniques ou littéraires ou expertise d’archives privées, de manuscrits et d’objets rares ou restauration des oeuvres et objets d’art</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_018" model="nature.depense">
+        <field name="name">contrats conclus entre le fonds de solidarité contre les évènements catastrophiques d’une part, et la Caisse nationale de retraites et d’assurances, les organismes spécialisés pour l’achat des couvertures des engagements financiers et les services y afférents et la banque d’affaires pour des contrats d’externalisation de la gestion de l’actif du fonds, d’autres part</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_019" model="nature.depense">
+        <field name="name">contrats ou conventions de partenariat conclus entre l’Agence nationale pour la promotion des petites et moyennes entreprises et les personnes physiques ou morales publiques ou privées, nationales ou étrangères, dans le cadre d’appui et d’assistance aux entreprises</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_020" model="nature.depense">
+        <field name="name">convention de partenariat avec les compagnies aériennes et les tours opérateurs pour la réalisation et le financement de prestations rentrant dans le cadre de l'exercice des missions imparties à l’Office national marocain de tourisme</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_021" model="nature.depense">
+        <field name="name">frais de transit, d’emmagasinage et frais y afférents relatifs aux dons ou à l’importation de greffons ainsi que pour les marchandises dont la valeur n’est pas définie à l’avance</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_022" model="nature.depense">
+        <field name="name">gestion du paiement multicanal</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_023" model="nature.depense">
+        <field name="name">mandats légaux (huissiers de justice, notaires, avocats et médecins)</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_024" model="nature.depense">
+        <field name="name">organisation d'expositions muséales par la Fondation nationale des musées y compris les autres prestations connexes</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_025" model="nature.depense">
+        <field name="name">prestation de démarchage commercial assurée par les banques d’affaires, les agents commerciaux ou les avocats d’affaires afin d’attirer des investisseurs potentiels ou des donneurs d’ordre faisant partie de leur portefeuille clients</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_026" model="nature.depense">
+        <field name="name">prestation de transport héliportée des malades</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_027" model="nature.depense">
+        <field name="name">prestation effectuée entre Barid Al Maghrib et l’agence nationale de la sécurité routière</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_028" model="nature.depense">
+        <field name="name">prestations d’assurances</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_029" model="nature.depense">
+        <field name="name">prestations de branchement d’électricité, d’eau potable et d’assainissement effectuées par l’Office national de l’électricité et de l’eau potable, les régies de distribution d’eau et de l’électricité et les sociétés délégataires du service public relatif aux prestations précitées</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_030" model="nature.depense">
+        <field name="name">prestations de formation continue obligatoire et de formation de qualification initiale minimale obligatoire dispensées par les organismes agréés par le ministère chargé l’équipement et par l’agence nationale de la sécurité routière</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_031" model="nature.depense">
+        <field name="name">prestations de formation donnant lieu à un diplôme assurées par les établissements d’enseignement public ou par les universités</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_032" model="nature.depense">
+        <field name="name">prestations de formation nécessitant, pour les besoins de la défense nationale et de la sécurité publique, des compétences ou expertises particulières</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_033" model="nature.depense">
+        <field name="name">prestations de recours à des experts pour l’évaluation des dommages résultant d’événements exceptionnels</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_034" model="nature.depense">
+        <field name="name">prestations de transport des délégations marocaines d’encadrement des pèlerins marocains au Hajj par voie aérienne</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_035" model="nature.depense">
+        <field name="name">prestations de transport des invités à l’intérieur du Royaume du Maroc, du Maroc vers l’étranger ou de l’étranger vers le Maroc</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_036" model="nature.depense">
+        <field name="name">prestations de transports, pour les besoins de la défense nationale et de la sécurité publique, de matériels et engins, à l'intérieur du Royaume du Maroc</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_037" model="nature.depense">
+        <field name="name">prestations d'hôtellerie, d'hébergement, de réception et de restauration pour les besoins de la défense nationale et de la sécurité publique</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_038" model="nature.depense">
+        <field name="name">prestations d'interprétariat pour les besoins de la défense nationale et de la sécurité publique</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_039" model="nature.depense">
+        <field name="name">prestations effectuées entre services de l’Etat gérés de manière autonome et administrations publiques, les établissements publics et les collectivités territoriales</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_040" model="nature.depense">
+        <field name="name">prestations postales et frais d’affranchissement</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+
+    <record id="nature_conv_041" model="nature.depense">
+        <field name="name">produits pharmaceutiques spécifiques, matériels de prothèses, prothèses, y compris dentaires et dispositifs implantables</field>
+        <field name="categorie">services_conventions</field>
+    </record>
+</odoo>

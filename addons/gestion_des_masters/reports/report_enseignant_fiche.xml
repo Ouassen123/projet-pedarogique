@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="report_enseignant_fiche_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="env.company"/>
+                <style type="text/css">
+                    @page { size: A4; margin: 15mm; }
+                    body { font-family: DejaVu Sans, Arial, sans-serif; color: #1f2937; font-size: 11px; }
+                    .header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1e3a5f; padding-bottom: 10px; margin-bottom: 15px; }
+                    .header-bar .logo img { max-height: 50px; max-width: 180px; }
+                    .header-bar .title { text-align: center; }
+                    .header-bar .title h1 { font-size: 16px; color: #1e3a5f; margin: 0; }
+                    .header-bar .title p { font-size: 10px; color: #64748b; margin: 2px 0 0; }
+                    .header-bar .date { text-align: right; font-size: 9px; color: #64748b; }
+                    .profile-section { display: flex; gap: 20px; margin-bottom: 20px; }
+                    .profile-photo { width: 90px; height: 90px; border-radius: 8px; overflow: hidden; border: 2px solid #dbe3ee; }
+                    .profile-photo img { width: 100%; height: 100%; object-fit: cover; }
+                    .profile-info { flex: 1; }
+                    .profile-info h2 { font-size: 18px; color: #1e3a5f; margin: 0 0 5px; }
+                    .profile-info .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 9px; font-weight: 700; }
+                    .badge-titulaire { background: #d1fae5; color: #065f46; }
+                    .badge-vacataire { background: #fef3c7; color: #92400e; }
+                    .badge-associe { background: #dbeafe; color: #1e40af; }
+                    .badge-visiteur { background: #e5e7eb; color: #374151; }
+                    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+                    .info-item { padding: 6px 10px; background: #f8fafc; border-radius: 6px; border-left: 3px solid #1e3a5f; }
+                    .info-label { font-size: 8px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+                    .info-value { font-size: 11px; font-weight: 600; color: #111827; margin-top: 2px; }
+                    .section-title { font-size: 13px; font-weight: 700; color: #1e3a5f; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin: 20px 0 10px; }
+                    .stats-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+                    .stats-table td { padding: 8px 12px; border: 1px solid #e2e8f0; text-align: center; }
+                    .stats-table .stat-value { font-size: 18px; font-weight: 700; color: #1e3a5f; }
+                    .stats-table .stat-label { font-size: 9px; color: #64748b; text-transform: uppercase; }
+                    table.data-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+                    table.data-table th { background: #1e3a5f; color: white; padding: 6px 8px; font-size: 10px; text-align: left; }
+                    table.data-table td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; font-size: 10px; }
+                    table.data-table tr:nth-child(even) { background: #f8fafc; }
+                    .progress-bar { width: 100%; height: 20px; background: #e5e7eb; border-radius: 10px; overflow: hidden; }
+                    .progress-fill { height: 100%; background: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 9px; color: white; font-weight: 700; }
+                    .footer { margin-top: 30px; border-top: 1px solid #cbd5e1; padding-top: 8px; font-size: 8px; color: #94a3b8; text-align: center; }
+                </style>
+
+                <div class="page">
+                    <!-- Header -->
+                    <div class="header-bar">
+                        <div class="logo">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                        </div>
+                        <div class="title">
+                            <h1>Fiche Enseignant</h1>
+                            <p t-esc="company.name"/>
+                        </div>
+                        <div class="date">
+                            <p>Édité le : <span t-esc="context_timestamp(datetime.now()).strftime('%d/%m/%Y')"/></p>
+                        </div>
+                    </div>
+
+                    <!-- Profile -->
+                    <div class="profile-section">
+                        <div class="profile-photo">
+                            <img t-if="o.image" t-att-src="image_data_uri(o.image)" alt="Photo"/>
+                        </div>
+                        <div class="profile-info">
+                            <h2><span t-esc="o.prenom or ''"/> <span t-esc="o.nom or ''"/></h2>
+                            <span class="badge" t-att-class="'badge-' + (o.statut or 'titulaire')" t-esc="o.statut and o.statut.title() or ''"/>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <div class="info-label">Grade</div>
+                                    <div class="info-value" t-esc="o.grade_nom or '—'"/>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Spécialité</div>
+                                    <div class="info-value" t-esc="o.specialite_nom or '—'"/>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Département</div>
+                                    <div class="info-value" t-esc="o.departement_nom or '—'"/>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Établissement</div>
+                                    <div class="info-value" t-esc="o.etablissement_attache or '—'"/>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Email</div>
+                                    <div class="info-value" t-esc="o.email or '—'"/>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Téléphone</div>
+                                    <div class="info-value" t-esc="o.telephone or '—'"/>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">CIN</div>
+                                    <div class="info-value" t-esc="o.cin or '—'"/>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Date de recrutement</div>
+                                    <div class="info-value" t-esc="o.date_recrutement.strftime('%d/%m/%Y') if o.date_recrutement else '—'"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="section-title">Charge de travail</div>
+                    <table class="stats-table">
+                        <tr>
+                            <td>
+                                <div class="stat-value" t-esc="o.affectation_count"/>
+                                <div class="stat-label">Modules</div>
+                            </td>
+                            <td>
+                                <div class="stat-value" t-esc="o.total_heures"/>
+                                <div class="stat-label">Heures affectées</div>
+                            </td>
+                            <td>
+                                <div class="stat-value" t-esc="o.seances_planifiees"/>
+                                <div class="stat-label">Séances planifiées</div>
+                            </td>
+                            <td>
+                                <div class="stat-value" t-esc="o.seances_realisees"/>
+                                <div class="stat-label">Séances réalisées</div>
+                            </td>
+                            <td>
+                                <div class="stat-value" t-esc="o.heures_planifiees"/>
+                                <div class="stat-label">Heures planifiées</div>
+                            </td>
+                            <td>
+                                <div class="stat-value" t-esc="o.charge_hebdo_moyenne"/>
+                                <div class="stat-label">Charge hebdo. moy.</div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Taux de réalisation -->
+                    <div class="section-title">Taux de réalisation</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" t-att-style="'width: ' + str(int(o.taux_realisation)) + '%'">
+                            <span t-esc="str(o.taux_realisation) + '%'"/>
+                        </div>
+                    </div>
+
+                    <!-- Modules enseignés -->
+                    <div class="section-title">Modules enseignés</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Module</th>
+                                <th>Filière</th>
+                                <th>Année</th>
+                                <th>Élément</th>
+                                <th style="text-align: right;">Heures</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="o.affectation_ids" t-as="aff">
+                                <td t-esc="aff.module_id.display_name or '—'"/>
+                                <td t-esc="aff.filiere_id.display_name or '—'"/>
+                                <td t-esc="aff.annee_id.display_name or '—'"/>
+                                <td t-esc="aff.element_module_id.display_name or '—'"/>
+                                <td style="text-align: right;" t-esc="aff.volume_horaire_attribue or 0"/>
+                            </tr>
+                            <tr t-if="not o.affectation_ids">
+                                <td colspan="5" style="text-align: center; color: #94a3b8;">Aucun module assigné</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Emploi du temps -->
+                    <div class="section-title">Emploi du temps (séances récentes)</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Heure</th>
+                                <th>Module</th>
+                                <th>Filière</th>
+                                <th>Salle</th>
+                                <th>Type</th>
+                                <th>État</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="o.emploi_temps_ids.sorted(key=lambda r: r.date, reverse=True)[:15]" t-as="seance">
+                                <td t-esc="seance.date.strftime('%d/%m/%Y') if seance.date else '—'"/>
+                                <td><span t-esc="'%02d' % int(seance.heure_debut)"/>h<span t-if="seance.heure_debut % 1">30</span> - <span t-esc="'%02d' % int(seance.heure_fin)"/>h<span t-if="seance.heure_fin % 1">30</span></td>
+                                <td t-esc="seance.module_nom or '—'"/>
+                                <td t-esc="seance.filiere_nom or '—'"/>
+                                <td t-esc="seance.salle_nom or '—'"/>
+                                <td t-esc="seance.type_seance or '—'"/>
+                                <td t-esc="seance.state or '—'"/>
+                            </tr>
+                            <tr t-if="not o.emploi_temps_ids">
+                                <td colspan="7" style="text-align: center; color: #94a3b8;">Aucune séance planifiée</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="footer">
+                        <p>Document généré automatiquement par le système de gestion des masters — <span t-esc="company.name"/></p>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_enseignant_fiche" model="ir.actions.report">
+        <field name="name">Fiche enseignant</field>
+        <field name="model">master.enseignant</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_enseignant_fiche_template</field>
+        <field name="report_file">gestion_des_masters.report_enseignant_fiche_template</field>
+        <field name="print_report_name">'Fiche_%s_%s' % (o.nom or '', o.prenom or '')</field>
+        <field name="binding_model_id" ref="model_master_enseignant"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

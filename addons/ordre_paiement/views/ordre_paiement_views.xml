@@ -1,0 +1,442 @@
+<odoo>
+
+    <!-- ========================= -->
+    <!-- list VIEW -->
+    <!-- ========================= -->
+    <record id="view_ordre_paiement_list" model="ir.ui.view">
+        <field name="name">ordre.paiement.list</field>
+        <field name="model">ordre.paiement</field>
+        <field name="arch" type="xml">
+            <list string="Ordres de Paiement">
+                <header>
+                    <button name="%(action_ordre_paiement_export_wizard)d" string="Exporter (Excel / CSV)" type="action" class="btn-secondary"/>
+                </header>
+                <field name="numero_op"/>
+                <field name="date_op"/>
+                <field name="beneficiaire_id"/>
+                <field name="budget_type"/>
+                <field name="montant_chiffre"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- ========================= -->
+    <!-- FORM VIEW -->
+    <!-- ========================= -->
+    <record id="view_ordre_paiement_form" model="ir.ui.view">
+        <field name="name">ordre.paiement.form</field>
+        <field name="model">ordre.paiement</field>
+        <field name="arch" type="xml">
+            <form string="Ordre de Paiement">
+
+                <header>
+                    <button name="action_submit" string="Soumettre" type="object"
+                            invisible="state != 'draft'" class="btn-primary"/>
+
+                    <button name="action_approve_1" string="Validation Sous-ordonnateur"
+                            type="object" invisible="state != 'submitted'" class="btn-warning"/>
+
+                    <button name="action_approve_2" string="Validation Fondé de Pouvoir"
+                            type="object" invisible="state != 'approved_1'" class="btn-info"/>
+
+                    <button name="action_mark_paid" string="Marquer Payé"
+                            type="object" invisible="state != 'approved_2'" class="btn-success"/>
+
+                    <button name="action_cancel" string="Annuler"
+                            type="object" invisible="state not in ['draft','submitted','approved_1','approved_2']"
+                            class="btn-danger"/>
+
+                    <button name="action_reset_draft" string="Remettre Brouillon"
+                            type="object" invisible="state != 'cancel'"/>
+                    
+                    <button name="%(action_report_ordre_paiement)d"
+                            string="Imprimer OP"
+                            type="action"
+                            class="btn-primary"/>
+
+                    <button name="%(action_ordre_paiement_export_wizard)d"
+                            string="Exporter OP"
+                            type="action"
+                            class="btn-secondary"/>
+
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="draft,submitted,approved_1,approved_2,paid,cancel"/>
+                </header>
+
+                <sheet>
+
+                    <!-- Titre -->
+                    <div class="oe_title">
+                        <h1>
+                            <field name="numero_op" readonly="1"/>
+                        </h1>
+                    </div>
+
+                   <!-- HEADER STYLE EXCEL -->
+                    <group col="2">
+
+                        <!-- LEFT -->
+                        <group string="FSJES DE TANGER">
+                            <field name="type_compte"/>
+                            <field name="compte_bancaire" readonly="1"/>
+                        </group>
+
+                        <!-- RIGHT -->
+                        <group string="Informations OP">
+                            <field name="exercice_origine"/>
+                            <field name="exercice_budgetaire"/>
+                            <field name="numero_op"/>
+                            <field name="date_op"/>
+                        </group>
+
+                    </group>
+
+                    <!-- CLASSIFICATION BUDGETAIRE -->
+                    <group string="Classification Budgétaire" col="2">
+
+                        <group>
+                            <field name="budget_affichage" readonly="1"/>
+                            <field name="chapitre" readonly="1"/>
+                            <field name="article" readonly="1"/>
+                            <field name="paragraphe" readonly="1"/>
+                            <field name="intitule_rubrique" readonly="1"/>
+                            <field name="code_cgnc_principal" readonly="1"/>
+                        </group>
+
+                        <group>
+                            <field name="budget_modificatif"/>
+                            <field name="budget_abreviation"/>
+                            <field name="article_code"/>
+                            <field name="paragraphe_code"/>
+                            <field name="rubrique_code"/>
+                        </group>
+
+                    </group>
+
+                    <separator string="Programme d'Emploi"/>
+
+                    <div class="row">
+                        <div class="col-3">
+                            <label for="programme_emploi" string="N°"/>
+                            <field name="programme_emploi" nolabel="1"/>
+                        </div>
+
+                        <div class="col-6">
+                            <label for="denomination" string="Dénomination"/>
+                            <field name="denomination" nolabel="1"/>
+                        </div>
+
+                        <div class="col-3">
+                            <label for="duree" string="Durée"/>
+                            <field name="duree" nolabel="1"/>
+                        </div>
+                    </div>
+
+                    <!-- BENEFICIAIRE ET SOURCE D'ENGAGEMENT -->
+                    <group string="Bénéficiaire et Source d'Engagement" col="2">
+                        <group>
+                            <field name="beneficiaire_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="avis_achat_id" readonly="state != 'draft'"/>
+                            <field name="convention_id" readonly="state != 'draft'"
+                                   domain="[('active', '=', True)]"
+                                   options="{'no_create': True}"/>
+                            <field name="marche_id" readonly="state != 'draft'"
+                                   domain="[('active', '=', True)]"
+                                   options="{'no_create': True}"/>
+                            <field name="marche_echeance_id" readonly="state != 'draft'"
+                                   domain="[('marche_id', '=', marche_id)]"
+                                   options="{'no_create': True}"
+                                   invisible="not marche_id"/>
+                        </group>
+                    </group>
+
+                    <!-- Objet / Pièces justificatives / Montant -->
+                    <separator string="Objet / Pièces / Montant"/>
+
+                    <group col="3">
+                        <group string="Objet / Nature de la dépense et Référence d'engagement, le cas échéant">
+                            <field name="categorie_depense"/>
+                            <field name="nature_depense_id"/>
+                            <field name="objet_prestation"/>                           
+                        </group>
+
+                        <group string="Pièces Justificatives jointes au Dossier">
+                            <field name="piece_op"/>
+                            <field name="piece_ov"/>
+                            <field name="avis_achat_numero"/>
+                            <field name="piece_decision_nomination"/>
+                            <field name="piece_pv_ouverture"/>
+                            <field name="piece_lettre_confirmation"/>
+                            <field name="bc_numero"/>
+                            <field name="facture_numero"/>
+                            <field name="bi_numero"/>
+                            <field name="attestation_type"/>
+                            <field name="piece_jeton_signature"/>
+                            <field name="piece_decharge"/>
+                            <field name="pieces_autres"/>
+                        </group>
+
+                        <group string="Montant en Chiffre">
+                            <field name="montant_chiffre"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <field name="montant_lettres" readonly="1"/>
+                    </group>
+
+                    <!-- Contrôle budgétaire -->
+                    <separator string="Contrôle Budgétaire"/>
+
+                    <div class="row">
+                        <div class="col-3">
+                            <strong>Contrôle Budgétaire</strong>
+                        </div>
+
+                        <div class="col-2">
+                            <label for="rap" string="Crédit / RAP"/>
+                            <field name="rap" nolabel="1"/>
+                        </div>
+
+                        <div class="col-2">
+                            <label for="depenses_anterieures" string="Dépenses Antérieures"/>
+                            <field name="depenses_anterieures" nolabel="1"/>
+                        </div>
+
+                        <div class="col-2">
+                            <label for="imputation_actuelle" string="Imputation Actuelle"/>
+                            <field name="imputation_actuelle" nolabel="1" readonly="1"/>
+                        </div>
+
+                        <div class="col-2">
+                            <label for="disponible" string="Disponible"/>
+                            <field name="disponible" nolabel="1" readonly="1"/>
+                        </div>
+                    </div>
+
+                    <!-- Imputation comptable -->
+                    <notebook>
+
+                        <page string="Imputation Comptable">
+                            <button name="action_generate_imputation"
+                                    string="Générer imputation comptable"
+                                    type="object"
+                                    class="btn-primary"/>
+
+                            <field name="ligne_ids">
+                                <list editable="bottom">
+                                    <field name="code_cgnc"/>
+                                    <field name="intitule"/>
+                                    <field name="debit"/>
+                                    <field name="credit"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- <page string="Pièces Justificatives">
+                            <field name="document_ids">
+                                <list editable="bottom">
+                                    <field name="type_document"/>
+                                    <field name="numero_document"/>
+                                    <field name="date_document"/>
+                                    <field name="obligatoire"/>
+                                    <field name="fourni"/>
+                                </list>
+                            </field>
+                        </page> -->
+
+                        <page string="Références Paiement">
+                            <group>
+                                <field name="date_paiement"/>
+                                <field name="cheque_numero"/>
+                                <field name="cheque_date"/>
+
+                                <field name="ov_numero"/>
+                                <field name="ov_date"/>
+
+                                <field name="pvr_numero"/>
+                                <field name="pvr_date"/>
+                            </group>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+                
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ========================= -->
+    <!-- SEARCH VIEW -->
+    <!-- ========================= -->
+    <record id="view_ordre_paiement_search" model="ir.ui.view">
+        <field name="name">ordre.paiement.search</field>
+        <field name="model">ordre.paiement</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Ordres de Paiement">
+                <field name="numero_op"/>
+                <field name="beneficiaire_id"/>
+                <field name="budget_rubrique_id"/>
+                <field name="categorie_depense"/>
+                <field name="state"/>
+                <field name="date_op"/>
+                <field name="montant_chiffre"/>
+                
+                <filter name="filter_draft" string="Brouillon" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_submitted" string="Soumis" domain="[('state', '=', 'submitted')]"/>
+                <filter name="filter_approved_1" string="Validé Niveau 1" domain="[('state', '=', 'approved_1')]"/>
+                <filter name="filter_approved_2" string="Validé Niveau 2" domain="[('state', '=', 'approved_2')]"/>
+                <filter name="filter_paid" string="Payé" domain="[('state', '=', 'paid')]"/>
+                <filter name="filter_cancel" string="Annulé" domain="[('state', '=', 'cancel')]"/>
+                
+                <separator/>
+                
+                <filter name="filter_fournitures" string="Fournitures" domain="[('categorie_depense', '=', 'fournitures')]"/>
+                <filter name="filter_services" string="Services" domain="[('categorie_depense', '=', 'services')]"/>
+                <filter name="filter_travaux" string="Travaux" domain="[('categorie_depense', '=', 'travaux')]"/>
+                <filter name="filter_services_conventions" string="Services Conventions" domain="[('categorie_depense', '=', 'services_conventions')]"/>
+                
+                <separator/>
+                
+                <filter name="filter_today" string="Aujourd'hui" domain="[('date_op', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="filter_this_week" string="Cette semaine" domain="[('date_op', '>=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter name="filter_this_month" string="Ce mois" domain="[('date_op', '>=', context_today().replace(day=1).strftime('%Y-%m-%d'))]"/>
+                <filter name="filter_this_year" string="Cette année" domain="[('date_op', '>=', context_today().replace(month=1, day=1).strftime('%Y-%m-%d'))]"/>
+                
+                <group>
+                    <filter name="group_by_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_beneficiaire" string="Bénéficiaire" context="{'group_by': 'beneficiaire_id'}"/>
+                    <filter name="group_by_budget" string="Budget" context="{'group_by': 'budget_rubrique_id'}"/>
+                    <filter name="group_by_categorie" string="Catégorie" context="{'group_by': 'categorie_depense'}"/>
+                    <filter name="group_by_date" string="Date" context="{'group_by': 'date_op'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ========================= -->
+    <!-- GRAPH VIEWS (US-DASH-002) -->
+    <!-- ========================= -->
+
+    <!-- VUE GRAPHIQUE PAR DÉFAUT (MULTI-MODES) -->
+    <record id="view_ordre_paiement_graph" model="ir.ui.view">
+        <field name="name">ordre.paiement.graph</field>
+        <field name="model">ordre.paiement</field>
+        <field name="arch" type="xml">
+            <graph string="Analyse des Ordres de Paiement" sample="1">
+                <field name="budget_rubrique_id"/>
+                <field name="montant_chiffre" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- GRAPHIQUE 1 : OP PAR ÉTAT (CAMEMBERT / PIE CHART) -->
+    <record id="view_ordre_paiement_graph_state" model="ir.ui.view">
+        <field name="name">ordre.paiement.graph.state</field>
+        <field name="model">ordre.paiement</field>
+        <field name="arch" type="xml">
+            <graph string="Répartition des Ordres de Paiement par État" type="pie" sample="1">
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- GRAPHIQUE 2 : MONTANTS PAR PÉRIODE (COURBE / LINE CHART) -->
+    <record id="view_ordre_paiement_graph_period" model="ir.ui.view">
+        <field name="name">ordre.paiement.graph.period</field>
+        <field name="model">ordre.paiement</field>
+        <field name="arch" type="xml">
+            <graph string="Évolution des Montants par Période" type="line" sample="1">
+                <field name="date_op" interval="month"/>
+                <field name="montant_chiffre" type="measure"/>
+                <field name="montant_a_payer" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- GRAPHIQUE 3 : UTILISATION BUDGÉTAIRE PAR RUBRIQUE (BARRES / BAR CHART) -->
+    <record id="view_ordre_paiement_graph_budget" model="ir.ui.view">
+        <field name="name">ordre.paiement.graph.budget</field>
+        <field name="model">ordre.paiement</field>
+        <field name="arch" type="xml">
+            <graph string="Utilisation Budgétaire par Rubrique" type="bar" sample="1">
+                <field name="budget_rubrique_id"/>
+                <field name="montant_chiffre" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ========================= -->
+    <!-- PIVOT VIEW (US-DASH-002) -->
+    <!-- ========================= -->
+    <record id="view_ordre_paiement_pivot" model="ir.ui.view">
+        <field name="name">ordre.paiement.pivot</field>
+        <field name="model">ordre.paiement</field>
+        <field name="arch" type="xml">
+            <pivot string="Analyse Multidimensionnelle des Ordres de Paiement" sample="1">
+                <field name="budget_rubrique_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="montant_chiffre" type="measure"/>
+                <field name="ras_75" type="measure"/>
+                <field name="montant_a_payer" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ========================= -->
+    <!-- ACTIONS DE FENÊTRE -->
+    <!-- ========================= -->
+
+    <!-- ACTION PRINCIPALE AVEC GRAPH ET PIVOT -->
+    <record id="action_ordre_paiement" model="ir.actions.act_window">
+        <field name="name">Ordres de Paiement</field>
+        <field name="res_model">ordre.paiement</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_ordre_paiement_search"/>
+        <field name="context">{"search_default_filter_draft": 1}</field>
+    </record>
+
+    <!-- ACTION DÉDIÉE : GRAPHIQUE PAR ÉTAT (PIE) -->
+    <record id="action_ordre_paiement_graph_state" model="ir.actions.act_window">
+        <field name="name">Graphique - OP par État</field>
+        <field name="res_model">ordre.paiement</field>
+        <field name="view_mode">graph,list,form</field>
+        <field name="view_id" ref="view_ordre_paiement_graph_state"/>
+        <field name="search_view_id" ref="view_ordre_paiement_search"/>
+    </record>
+
+    <!-- ACTION DÉDIÉE : GRAPHIQUE PAR PÉRIODE (LINE) -->
+    <record id="action_ordre_paiement_graph_period" model="ir.actions.act_window">
+        <field name="name">Graphique - Montants par Période</field>
+        <field name="res_model">ordre.paiement</field>
+        <field name="view_mode">graph,list,form</field>
+        <field name="view_id" ref="view_ordre_paiement_graph_period"/>
+        <field name="search_view_id" ref="view_ordre_paiement_search"/>
+    </record>
+
+    <!-- ACTION DÉDIÉE : GRAPHIQUE UTILISATION BUDGÉTAIRE (BAR) -->
+    <record id="action_ordre_paiement_graph_budget" model="ir.actions.act_window">
+        <field name="name">Graphique - Utilisation Budgétaire</field>
+        <field name="res_model">ordre.paiement</field>
+        <field name="view_mode">graph,list,form</field>
+        <field name="view_id" ref="view_ordre_paiement_graph_budget"/>
+        <field name="search_view_id" ref="view_ordre_paiement_search"/>
+    </record>
+
+    <!-- ACTION DÉDIÉE : ANALYSE PIVOT -->
+    <record id="action_ordre_paiement_pivot" model="ir.actions.act_window">
+        <field name="name">Analyse Multidimensionnelle (Pivot)</field>
+        <field name="res_model">ordre.paiement</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="view_id" ref="view_ordre_paiement_pivot"/>
+        <field name="search_view_id" ref="view_ordre_paiement_search"/>
+    </record>
+
+</odoo>

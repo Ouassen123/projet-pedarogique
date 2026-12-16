@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ============================================
+         ASSETS - Chargement du thème CSS
+         ============================================ -->
+    <template id="assets_backend" name="Master Theme Assets" inherit_id="web.assets_backend">
+        <xpath expr="." position="inside">
+            <link rel="stylesheet" href="/gestion_des_masters/static/src/scss/master_theme.scss"/>
+        </xpath>
+    </template>
+</odoo>

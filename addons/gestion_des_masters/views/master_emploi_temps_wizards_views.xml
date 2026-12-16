@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================
+         PLANNING HEBDOMADAIRE - VUE GRILLE
+         ============================================ -->
+
+    <record id="view_master_emploi_temps_weekly_form" model="ir.ui.view">
+        <field name="name">master.emploi.temps.weekly.form</field>
+        <field name="model">master.emploi.temps.weekly</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="o_form_header">
+                        <div class="oe_title">
+                            <h1>Planning hebdomadaire</h1>
+                            <h3><field name="week_label" readonly="1"/></h3>
+                        </div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="week_start"/>
+                            <field name="domaine_filter" widget="radio"/>
+                            <field name="filiere_id" options="{'no_create': True}" domain="domaine_filter in ('droit', 'economie') and [('domaine', '=', domaine_filter)] or []"/>
+                        </group>
+                        <group>
+                            <field name="available_enseignant_ids" invisible="1"/>
+                            <field name="enseignant_id" options="{'no_create': True}" domain="[('id','in',available_enseignant_ids)]"/>
+                            <field name="salle_id" options="{'no_create': True}"/>
+                            <field name="regime_filter" widget="radio"/>
+                        </group>
+                    </group>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_prev_week" type="object" string="Semaine précédente" class="btn-secondary" icon="fa-arrow-left"/>
+                        <button name="action_today" type="object" string="Aujourd'hui" class="btn-info" icon="fa-home"/>
+                        <button name="action_next_week" type="object" string="Semaine suivante" class="btn-secondary" icon="fa-arrow-right"/>
+                        <button name="action_apply_filters" type="object" string="Appliquer les filtres" class="btn-primary" icon="fa-filter"/>
+                        <button name="action_print_pdf" type="object" string="PDF emploi du temps (site)" class="btn-success" icon="fa-file-pdf-o"/>
+                        <button name="action_deplacer_seance" type="object" string="Déplacer une séance" class="btn-warning" icon="fa-exchange"/>
+                    </div>
+                    <div class="alert alert-light border mb-3" role="status">
+                        <strong>Légende :</strong>
+                        <span class="badge bg-secondary me-2">Temps normal</span>
+                        <span class="badge bg-warning text-dark me-2">Temps aménagé ★</span>
+                        <span class="text-muted">Le mode <strong>Voir tous</strong> affiche les deux types, tandis que les autres filtres ne montrent qu’un seul régime.</span>
+                    </div>
+                    <separator string="Grille horaire"/>
+                    <field name="grid_data" nolabel="1" widget="html" readonly="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_emploi_temps_weekly" model="ir.actions.act_window">
+        <field name="name">Planning hebdomadaire</field>
+        <field name="res_model">master.emploi.temps.weekly</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ============================================
+         DÉPLACER UNE SÉANCE - WIZARD
+         ============================================ -->
+
+    <record id="view_master_emploi_temps_deplacer_wizard_form" model="ir.ui.view">
+        <field name="name">master.emploi.temps.deplacer.wizard.form</field>
+        <field name="model">master.emploi.temps.deplacer.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-info" role="alert">
+                    Choisissez une séance de la semaine (les séances déclarées « fixes » ne sont pas proposées),
+                    puis un créneau où l'enseignant ET une salle sont libres. L'ancien créneau sera libéré pour cette semaine.
+                </div>
+                <group>
+                    <field name="week_start" readonly="1"/>
+                    <field name="filiere_id" readonly="1" invisible="not filiere_id"/>
+                    <field name="available_session_ids" invisible="1"/>
+                    <field name="session_id" options="{'no_create': True}" domain="[('id','in',available_session_ids)]"/>
+                </group>
+                <group string="Séance actuelle" invisible="not session_id">
+                    <field name="session_info" nolabel="1" readonly="1"/>
+                </group>
+                <div invisible="not session_id" class="mb-2">
+                    <button name="action_chercher_creneaux" type="object" string="Chercher les créneaux libres" class="btn-info" icon="fa-search"/>
+                </div>
+                <group string="Nouveau créneau libre" invisible="not session_id">
+                    <field name="creneau_ids" invisible="1"/>
+                    <field name="creneau_id" options="{'no_create': True}" domain="[('id','in',creneau_ids)]"/>
+                    <field name="creneau_salle_ids" invisible="1"/>
+                    <field name="salle_id" options="{'no_create': True}" domain="[('id','in',creneau_salle_ids)]" invisible="not creneau_id"/>
+                </group>
+                <footer>
+                    <button name="action_deplacer" type="object" string="Déplacer la séance" class="btn-primary" invisible="not (creneau_id and salle_id)"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================
+         SÉANCES RÉCURRENTES - WIZARD
+         ============================================ -->
+
+    <record id="view_master_emploi_temps_recurring_wizard_form" model="ir.ui.view">
+        <field name="name">master.emploi.temps.recurring.wizard.form</field>
+        <field name="model">master.emploi.temps.recurring.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="alert alert-info mb-3" role="alert">
+                        Créez automatiquement plusieurs séances récurrentes (ex: tous les lundis pendant 10 semaines).
+                        Les conflits horaires sont détectés et les séances conflictuelles sont ignorées.
+                    </div>
+                    <group>
+                        <group string="Cours">
+                            <field name="filiere_id" required="1"/>
+                            <field name="module_id" required="1" domain="[('filiere_id','=',filiere_id)]"/>
+                            <field name="element_module_id" invisible="not available_element_ids" options="{'no_create': True}"/>
+                            <field name="enseignant_id" required="1"/>
+                            <field name="type_seance" widget="radio"/>
+                            <field name="temps_regime" widget="radio"/>
+                        </group>
+                        <group string="Planification">
+                            <field name="date_start" required="1"/>
+                            <field name="date_end" required="1"/>
+                            <field name="jour_semaine" required="1"/>
+                            <field name="heure_debut" widget="float_time" required="1"/>
+                            <field name="heure_fin" widget="float_time" required="1"/>
+                            <field name="recurrence_pattern" widget="radio"/>
+                            <field name="skip_holidays"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Lieu &amp; Contexte">
+                            <field name="salle_id" options="{'no_create': True}"/>
+                            <field name="semestre_id"/>
+                            <field name="annee_id"/>
+                        </group>
+                        <group string="Résultat">
+                            <field name="created_count" readonly="1"/>
+                            <field name="skipped_count" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_generate" type="object" string="Générer les séances" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_emploi_temps_recurring_wizard" model="ir.actions.act_window">
+        <field name="name">Séances récurrentes</field>
+        <field name="res_model">master.emploi.temps.recurring.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ============================================
+         DISPONIBILITÉ DES SALLES - WIZARD
+         ============================================ -->
+
+    <record id="view_master_salle_availability_wizard_form" model="ir.ui.view">
+        <field name="name">master.salle.availability.wizard.form</field>
+        <field name="model">master.salle.availability.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="alert alert-info mb-3" role="alert">
+                        Vérifiez la disponibilité des salles pour un créneau horaire donné.
+                        Les salles en conflit sont affichées avec le détail des séances en conflit.
+                    </div>
+                    <group>
+                        <group string="Créneau à vérifier">
+                            <field name="date" required="1"/>
+                            <field name="heure_debut" widget="float_time" required="1"/>
+                            <field name="heure_fin" widget="float_time" required="1"/>
+                        </group>
+                        <group string="Filtres optionnels">
+                            <field name="type_salle"/>
+                            <field name="capacite_min"/>
+                        </group>
+                    </group>
+                    <separator string="Résultats"/>
+                    <field name="available_salle_ids" nolabel="1" readonly="1">
+                        <list>
+                            <field name="salle_nom"/>
+                            <field name="salle_code"/>
+                            <field name="salle_type" widget="badge"/>
+                            <field name="capacite"/>
+                            <field name="batiment" optional="show"/>
+                            <field name="is_available" widget="boolean_toggle" decoration-success="is_available == True" decoration-danger="is_available == False"/>
+                            <field name="conflict_count" decoration-danger="conflict_count > 0"/>
+                            <field name="occupancy_rate" widget="progressbar"/>
+                            <field name="conflict_info" optional="show"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button name="action_check" type="object" string="Vérifier la disponibilité" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_salle_availability_wizard" model="ir.actions.act_window">
+        <field name="name">Disponibilité des salles</field>
+        <field name="res_model">master.salle.availability.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+</odoo>

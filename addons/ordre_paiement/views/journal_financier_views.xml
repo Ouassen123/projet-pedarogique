@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- VUE LISTE : 19 COLONNES OFFICIELLES DU JOURNAL FINANCIER -->
+    <record id="view_journal_financier_ligne_tree" model="ir.ui.view">
+        <field name="name">journal.financier.ligne.list</field>
+        <field name="model">journal.financier.ligne</field>
+        <field name="arch" type="xml">
+            <list string="Journal Financier Chronologique" default_order="date_operation asc, sequence asc, id asc">
+                <field name="sequence" widget="handle"/>
+                <field name="date_operation" string="Date Opération"/>
+                <field name="numero_op" string="N° OP / Réf."/>
+                <field name="compte_numero" string="N° Compte"/>
+                <field name="nature_rubrique" string="Nature Rubrique" optional="show"/>
+                <field name="annee_origine" string="Année Origine" optional="show"/>
+                <field name="colonne_libre" string="Colonne 1" optional="hide"/>
+                <field name="libelle" string="Bénéficiaire / Désignation"/>
+                <field name="avis_achat_numero" string="N° Avis Achat" optional="hide"/>
+                <field name="avis_achat_date" string="Date Avis" optional="hide"/>
+                <field name="date_pv_nomination" string="Date PV Nom." optional="hide"/>
+                <field name="date_pv_ouverture" string="Date PV Ouv." optional="hide"/>
+                <field name="date_bc" string="Date BC" optional="hide"/>
+                <field name="numero_bc" string="N° BC / Marché / Conv." optional="show"/>
+                <field name="numero_facture" string="N° Facture" optional="show"/>
+                <field name="reference_paiement" string="Réf. Paiement" optional="show"/>
+                <field name="compte_financier" string="Compte"
+                       widget="badge"
+                       decoration-info="compte_financier == 'subvention_exploitation'"
+                       decoration-success="compte_financier == 'fonds_propres'"/>
+                <field name="montant_recette" string="Recettes (DH)" widget="monetary" options="{'currency_field': 'currency_id'}" sum="Total Recettes"/>
+                <field name="montant_depense" string="Dépenses (DH)" widget="monetary" options="{'currency_field': 'currency_id'}" sum="Total Dépenses"/>
+                <field name="solde_cumule" string="Solde Cumulé (DH)" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="date_decaissement" string="Date Décaissement" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="type_ecriture" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- VUE FORMULAIRE DU JOURNAL FINANCIER -->
+    <record id="view_journal_financier_ligne_form" model="ir.ui.view">
+        <field name="name">journal.financier.ligne.form</field>
+        <field name="model">journal.financier.ligne</field>
+        <field name="arch" type="xml">
+            <form string="Écriture de Journal Financier">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="numero_op" string="Référence / N° OP"/>
+                        <h1>
+                            <field name="numero_op" placeholder="Ex: OP-2026-001, OR. 01, 01/T..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="1. Classification &amp; Compte">
+                            <field name="date_operation"/>
+                            <field name="compte_financier" widget="radio"/>
+                            <field name="type_ecriture"/>
+                            <field name="libelle"/>
+                            <field name="op_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="2. Flux Financiers &amp; Solde">
+                            <field name="montant_recette" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="montant_depense" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="solde_cumule" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="date_decaissement"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="3. Imputation &amp; Références">
+                            <field name="compte_numero"/>
+                            <field name="nature_rubrique"/>
+                            <field name="annee_origine"/>
+                            <field name="numero_facture"/>
+                            <field name="reference_paiement"/>
+                        </group>
+                        <group string="4. Engagements &amp; PV">
+                            <field name="numero_bc"/>
+                            <field name="date_bc"/>
+                            <field name="avis_achat_numero"/>
+                            <field name="avis_achat_date"/>
+                            <field name="date_pv_nomination"/>
+                            <field name="date_pv_ouverture"/>
+                            <field name="colonne_libre"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- VUE RECHERCHE DU JOURNAL FINANCIER -->
+    <record id="view_journal_financier_ligne_search" model="ir.ui.view">
+        <field name="name">journal.financier.ligne.search</field>
+        <field name="model">journal.financier.ligne</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Journal Financier">
+                <field name="numero_op" string="N° OP / Réf."/>
+                <field name="libelle" string="Bénéficiaire / Désignation"/>
+                <field name="reference_paiement" string="Réf. Paiement"/>
+                <field name="numero_bc" string="N° BC / Marché / Convention"/>
+                <field name="numero_facture" string="N° Facture"/>
+                <field name="date_operation" string="Période personnalisée (Date opération)"/>
+                <field name="annee_origine" string="Année Origine"/>
+
+                <!-- 1. Filtres par Compte Financier -->
+                <separator/>
+                <filter name="filter_subventions" string="Subventions d'exploitation" domain="[('compte_financier', '=', 'subvention_exploitation')]"/>
+                <filter name="filter_fonds_propres" string="Fonds propres" domain="[('compte_financier', '=', 'fonds_propres')]"/>
+
+                <!-- 2. Filtres par Type d'écriture -->
+                <separator/>
+                <filter name="filter_type_ouverture" string="Solde d'ouverture N-1" domain="[('type_ecriture', '=', 'ouverture')]"/>
+                <filter name="filter_type_depense_op" string="Dépenses OP" domain="[('type_ecriture', '=', 'depense_op')]"/>
+                <filter name="filter_type_recette" string="Recettes" domain="[('type_ecriture', '=', 'recette')]"/>
+                <filter name="filter_type_virement" string="Virements internes" domain="[('type_ecriture', '=', 'virement_interne')]"/>
+                <filter name="filter_type_divers" string="Opérations diverses" domain="[('type_ecriture', '=', 'divers')]"/>
+
+                <!-- 3. Filtres Chronologiques (date_operation) -->
+                <separator/>
+                <filter name="filter_current_year" string="Exercice en cours"
+                        domain="[('date_operation', '&gt;=', (context_today()).strftime('%Y-01-01')), ('date_operation', '&lt;=', (context_today()).strftime('%Y-12-31'))]"/>
+                <filter name="filter_current_month" string="Mois en cours"
+                        domain="[('date_operation', '&gt;=', (context_today()).strftime('%Y-%m-01')), ('date_operation', '&lt;=', (context_today()).strftime('%Y-%m-31'))]"/>
+                <separator/>
+                <filter name="filter_trimestre_t1" string="Trimestre T1 (Jan - Mar)"
+                        domain="[('date_operation', '&gt;=', (context_today()).strftime('%Y-01-01')), ('date_operation', '&lt;=', (context_today()).strftime('%Y-03-31'))]"/>
+                <filter name="filter_trimestre_t2" string="Trimestre T2 (Avr - Jun)"
+                        domain="[('date_operation', '&gt;=', (context_today()).strftime('%Y-04-01')), ('date_operation', '&lt;=', (context_today()).strftime('%Y-06-30'))]"/>
+                <filter name="filter_trimestre_t3" string="Trimestre T3 (Juil - Sep)"
+                        domain="[('date_operation', '&gt;=', (context_today()).strftime('%Y-07-01')), ('date_operation', '&lt;=', (context_today()).strftime('%Y-09-30'))]"/>
+                <filter name="filter_trimestre_t4" string="Trimestre T4 (Oct - Déc)"
+                        domain="[('date_operation', '&gt;=', (context_today()).strftime('%Y-10-01')), ('date_operation', '&lt;=', (context_today()).strftime('%Y-12-31'))]"/>
+
+                <!-- 4. Filtres Flux -->
+                <separator/>
+                <filter name="filter_recettes" string="Recettes uniquement (> 0)" domain="[('montant_recette', '>', 0)]"/>
+                <filter name="filter_depenses" string="Dépenses uniquement (> 0)" domain="[('montant_depense', '>', 0)]"/>
+
+                <group>
+                    <filter name="group_by_compte" string="Compte Financier" context="{'group_by': 'compte_financier'}"/>
+                    <filter name="group_by_type" string="Type d'écriture" context="{'group_by': 'type_ecriture'}"/>
+                    <filter name="group_by_annee_op" string="Exercice (Date Opération)" context="{'group_by': 'date_operation:year'}"/>
+                    <filter name="group_by_mois_op" string="Mois (Date Opération)" context="{'group_by': 'date_operation:month'}"/>
+                    <filter name="group_by_annee" string="Année Origine" context="{'group_by': 'annee_origine'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION DU JOURNAL FINANCIER -->
+    <record id="action_journal_financier_ligne" model="ir.actions.act_window">
+        <field name="name">Journal Financier</field>
+        <field name="res_model">journal.financier.ligne</field>
+        <field name="view_mode">list,form,search</field>
+        <field name="search_view_id" ref="view_journal_financier_ligne_search"/>
+        <field name="context">{'search_default_filter_subventions': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Enregistrez une nouvelle écriture dans le Journal Financier
+            </p>
+            <p>
+                Consignez chronologiquement toutes les opérations financières avec calcul continu du solde de trésorerie.
+            </p>
+        </field>
+    </record>
+
+</odoo>

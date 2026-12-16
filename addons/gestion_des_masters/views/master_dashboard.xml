@@ -1,0 +1,968 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ============================================
+         DASHBOARD - FORM VIEW AVEC STATISTIQUES
+         ============================================ -->
+    <record id="view_master_dashboard_form" model="ir.ui.view">
+        <field name="name">master.dashboard.form</field>
+        <field name="model">master.dashboard</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false" class="o_master_dashboard">
+                <sheet>
+                    <!-- HEADER -->
+                    <div class="dashboard-header">
+                        <h1><i class="fa fa-graduation-cap me-3" title="Gestion des Masters"/> Gestion des Masters</h1>
+                        <div class="dashboard-subtitle">
+                            <i class="fa fa-chart-line me-2" title="Tableau de bord"/> Tableau de bord et statistiques
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="d-flex flex-wrap align-items-end gap-3 p-3" style="background: #ffffff; border: 1px solid #e9ecef; border-radius: 12px;">
+                                <div class="d-flex flex-column" style="min-width: 260px;">
+                                    <span class="form-label mb-1 fw-bold text-primary">Année courante :</span>
+                                    <div class="fs-5 fw-bold text-dark"><field name="annee_courante_label" readonly="1"/></div>
+                                    <field name="filter_annee_id" string="Changer l'année" options="{'no_create': True}"/>
+                                </div>
+                                <div style="min-width: 320px;">
+                                    <label for="filter_departement_id" string="Département" class="form-label mb-1"/>
+                                    <field name="filter_departement_id" options="{'no_create': True}"/>
+                                </div>
+                                <div style="min-width: 320px;">
+                                    <label for="filter_filiere_id" string="Filière" class="form-label mb-1"/>
+                                    <field name="filter_filiere_id" options="{'no_create': True}" domain="filter_departement_id and [('departement_id','=',filter_departement_id)] or []"/>
+                                </div>
+                                <div class="ms-auto" style="min-width: 220px;">
+                                    <button name="action_reset_filters" type="object" string="Réinitialiser" class="btn btn-outline-secondary" invisible="filter_annee_id == False and filter_filiere_id == False and filter_departement_id == False"/>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                                <span class="text-muted"><strong>Périmètre:</strong> <field name="scope_label" readonly="1"/></span>
+                                <span class="badge rounded-pill text-bg-light" invisible="filter_annee_id == False and filter_filiere_id == False and filter_departement_id == False">Filtré</span>
+                                <div class="ms-auto d-flex flex-wrap gap-2">
+                                    <button name="action_quick_modules_scope" type="object" string="Modules" class="btn btn-sm btn-outline-warning"/>
+                                    <button name="action_quick_candidalistes_scope" type="object" string="Candidalistes" class="btn btn-sm btn-outline-success"/>
+                                    <button name="action_quick_passations_scope" type="object" string="Passations" class="btn btn-sm btn-outline-primary"/>
+                                    <button name="action_quick_conflits_scope" type="object" string="Conflits" class="btn btn-sm btn-outline-danger"/>
+                                    <button name="action_quick_economie_scope" type="object" string="Conflits éco 2022-2024" class="btn btn-sm btn-dark"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- STEPPER WORKFLOW -->
+                    <div class="workflow-section">
+                        <button name="action_workflow_step" type="object" class="section-title btn btn-link text-start w-100 p-0 border-0" title="Cliquer pour ouvrir l'étape active">
+                            <i class="fa fa-tasks" title="Guide"/> Guide de création - <field name="workflow_message" readonly="1" class="fw-bold text-primary"/>
+                            <i class="fa fa-external-link ms-2 text-muted" title="Ouvrir l'étape active"/>
+                        </button>
+                        
+                        <div class="o_master_stepper">
+                            <div class="step active">
+                                <div class="step-number">1</div>
+                                <div class="step-label">Filière</div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">2</div>
+                                <div class="step-label">Accréditation</div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">3</div>
+                                <div class="step-label">Modules</div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">4</div>
+                                <div class="step-label">Enseignants</div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">5</div>
+                                <div class="step-label">Documents</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <button name="action_prev_step" type="object" string="⬅ Étape précédente" class="oe_stat_button btn-secondary"/>
+                            <div class="d-flex gap-2">
+                                <button name="action_creer_filiere" type="object" string="📝 Nouvelle Filière" class="oe_stat_button btn-primary"/>
+                                <button name="action_creer_accreditation" type="object" string="📋 Nouvelle Accréditation" class="oe_stat_button btn-info"/>
+                                <button name="action_creer_module" type="object" string="📚 Nouveau Module" class="oe_stat_button btn-success"/>
+                                <button name="action_creer_enseignant" type="object" string="👨‍🏫 Nouvel Enseignant" class="oe_stat_button btn-warning"/>
+                                <button name="action_ajouter_document" type="object" string="📄 Nouveau Document" class="oe_stat_button btn-secondary"/>
+                            </div>
+                            <button name="action_next_step" type="object" string="Étape suivante ➡" class="oe_stat_button btn-secondary"/>
+                        </div>
+                    </div>
+                    
+                    <!-- STATISTIQUES GLOBALES -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-chart-bar" title="Statistiques"/> Statistiques globales
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-2 col-sm-4 col-6">
+                            <button name="action_voir_filieres" type="object" class="stat-card stat-card-primary">
+                                <div class="stat-icon"><i class="fa fa-university" title="Filières"/></div>
+                                <div class="stat-value"><field name="total_filieres"/></div>
+                                <div class="stat-label">Filières</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-2 col-sm-4 col-6">
+                            <button name="action_voir_accreditations" type="object" class="stat-card stat-card-success">
+                                <div class="stat-icon"><i class="fa fa-certificate" title="Accréditations"/></div>
+                                <div class="stat-value"><field name="total_accreditations"/></div>
+                                <div class="stat-label">Accréditations</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-2 col-sm-4 col-6">
+                            <button name="action_voir_modules" type="object" class="stat-card stat-card-warning">
+                                <div class="stat-icon"><i class="fa fa-book" title="Modules"/></div>
+                                <div class="stat-value"><field name="total_modules"/></div>
+                                <div class="stat-label">Modules</div>
+                            </button>
+                        </div>
+
+                        <div class="col-md-2 col-sm-4 col-6">
+                            <button name="action_voir_candidalistes" type="object" class="stat-card" style="border-left-color: #20c997;">
+                                <div class="stat-icon" style="background: rgba(32, 201, 151, 0.1); color: #20c997;"><i class="fa fa-users" title="Candidalistes"/></div>
+                                <div class="stat-value" style="color: #20c997;"><field name="total_candidalistes"/></div>
+                                <div class="stat-label">Candidalistes</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-2 col-sm-4 col-6">
+                            <button name="action_voir_enseignants" type="object" class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="fa fa-user" title="Enseignants"/></div>
+                                <div class="stat-value"><field name="total_enseignants"/></div>
+                                <div class="stat-label">Enseignants</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-2 col-sm-4 col-6">
+                            <button name="action_voir_documents" type="object" class="stat-card" style="border-left-color: #e74c3c;">
+                                <div class="stat-icon" style="background: rgba(231, 76, 60, 0.1); color: #e74c3c;"><i class="fa fa-file-text-o" title="Documents"/></div>
+                                <div class="stat-value" style="color: #e74c3c;"><field name="total_documents"/></div>
+                                <div class="stat-label">Documents</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-2 col-sm-4 col-6">
+                            <button name="action_voir_heures" type="object" class="stat-card" style="border-left-color: #9b59b6;">
+                                <div class="stat-icon" style="background: rgba(155, 89, 182, 0.1); color: #9b59b6;"><i class="fa fa-clock-o" title="Heures"/></div>
+                                <div class="stat-value" style="color: #9b59b6;"><field name="total_heures"/></div>
+                                <div class="stat-label">Heures</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-user-check" title="Suivi"/> Candidalistes &amp; suivi
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_valides" type="object" class="stat-card stat-card-success">
+                                <div class="stat-icon"><i class="fa fa-check" title="Validés"/></div>
+                                <div class="stat-value"><field name="total_candidalistes_valides"/></div>
+                                <div class="stat-label">Validés</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_amenage" type="object" class="stat-card stat-card-warning">
+                                <div class="stat-icon"><i class="fa fa-universal-access" title="Temps aménagé"/></div>
+                                <div class="stat-value"><field name="total_candidalistes_amenage"/></div>
+                                <div class="stat-label">Temps aménagé</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_normal" type="object" class="stat-card" style="border-left-color: #0dcaf0;">
+                                <div class="stat-icon" style="background: rgba(13, 202, 240, 0.1); color: #0dcaf0;"><i class="fa fa-user" title="Temps normal"/></div>
+                                <div class="stat-value" style="color: #0dcaf0;"><field name="total_candidalistes_normal"/></div>
+                                <div class="stat-label">Temps normal</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_master" type="object" class="stat-card stat-card-primary">
+                                <div class="stat-icon"><i class="fa fa-graduation-cap" title="Master"/></div>
+                                <div class="stat-value"><field name="candidalistes_master"/></div>
+                                <div class="stat-label">Master</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_dca_dcess" type="object" class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="fa fa-th-large" title="DCA / DCESS"/></div>
+                                <div class="stat-value"><field name="candidalistes_dca"/> / <field name="candidalistes_dcess"/></div>
+                                <div class="stat-label">DCA / DCESS</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-university" title="Économie"/> Département économique 2022-2024
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6 col-md-6 col-sm-12">
+                            <button name="action_voir_seances_economiques_2022_2024" type="object" class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="fa fa-calendar" title="Séances économiques"/></div>
+                                <div class="stat-value"><field name="total_seances_economiques_2022_2024"/></div>
+                                <div class="stat-label">Séances 2022-2024</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-6 col-md-6 col-sm-12">
+                            <button name="action_voir_conflits_economiques_2022_2024" type="object" class="stat-card stat-card-danger">
+                                <div class="stat-icon"><i class="fa fa-exchange" title="Conflits économiques"/></div>
+                                <div class="stat-value"><field name="total_conflits_economiques_2022_2024"/></div>
+                                <div class="stat-label">Conflits 2022-2024</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-columns" title="Pipeline"/> Pipeline des candidalistes
+                                <span class="badge rounded-pill text-bg-info ms-2" invisible="filter_annee_id == False and filter_filiere_id == False">Filtré</span>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_state_candidat" type="object" class="stat-card" style="border-left-color: #6c757d;">
+                                <div class="stat-icon" style="background: rgba(108, 117, 125, 0.1); color: #6c757d;"><i class="fa fa-user" title="Candidat"/></div>
+                                <div class="stat-value" style="color: #6c757d;"><field name="candidalistes_state_candidat"/></div>
+                                <div class="stat-label">Candidats</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_state_preselectionne" type="object" class="stat-card" style="border-left-color: #0d6efd;">
+                                <div class="stat-icon" style="background: rgba(13, 110, 253, 0.1); color: #0d6efd;"><i class="fa fa-filter" title="Présélectionné"/></div>
+                                <div class="stat-value" style="color: #0d6efd;"><field name="candidalistes_state_preselectionne"/></div>
+                                <div class="stat-label">Présélectionnés</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_state_selectionne" type="object" class="stat-card" style="border-left-color: #20c997;">
+                                <div class="stat-icon" style="background: rgba(32, 201, 151, 0.1); color: #20c997;"><i class="fa fa-check-circle" title="Sélectionné"/></div>
+                                <div class="stat-value" style="color: #20c997;"><field name="candidalistes_state_selectionne"/></div>
+                                <div class="stat-label">Sélectionnés</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_state_admis" type="object" class="stat-card stat-card-success">
+                                <div class="stat-icon"><i class="fa fa-graduation-cap" title="Admis"/></div>
+                                <div class="stat-value"><field name="candidalistes_state_admis"/></div>
+                                <div class="stat-label">Admis</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_state_attente" type="object" class="stat-card" style="border-left-color: #fd7e14;">
+                                <div class="stat-icon" style="background: rgba(253, 126, 20, 0.1); color: #fd7e14;"><i class="fa fa-hourglass-half" title="Attente"/></div>
+                                <div class="stat-value" style="color: #fd7e14;"><field name="candidalistes_state_attente"/></div>
+                                <div class="stat-label">Attente</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_candidalistes_state_refuse" type="object" class="stat-card" style="border-left-color: #dc3545;">
+                                <div class="stat-icon" style="background: rgba(220, 53, 69, 0.1); color: #dc3545;"><i class="fa fa-times-circle" title="Refusé"/></div>
+                                <div class="stat-value" style="color: #dc3545;"><field name="candidalistes_state_refuse"/></div>
+                                <div class="stat-label">Refusés</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="workflow-section">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="section-title">
+                                        <i class="fa fa-trophy" title="Classement"/> Classement (Top 10 mérite)
+                                    </div>
+                                    <button name="action_voir_candidalistes_top_merite" type="object" string="Voir Top 20" class="btn btn-sm btn-outline-dark"/>
+                                </div>
+                                <field name="top_candidaliste_ids" context="{'no_create': True, 'no_edit': True}">
+                                    <list create="false" edit="false" delete="false"
+                                          decoration-success="state == 'admis'"
+                                          decoration-warning="state == 'attente'"
+                                          decoration-danger="state == 'refusé'"
+                                          decoration-info="state == 'sélectionné'"
+                                          decoration-primary="state == 'présélectionné'">
+                                        <field name="score_merite" string="Score"/>
+                                        <field name="name" string="Candidat"/>
+                                        <field name="valide_diplome_status" widget="badge" string="Diplôme"/>
+                                        <field name="dossier_status" widget="badge" string="Dossier"/>
+                                        <field name="filiere_id"/>
+                                        <field name="state" widget="badge" string="État"/>
+                                    </list>
+                                </field>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-user" title="Enseignement"/> Enseignement
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-sm-12">
+                            <button name="action_voir_affectations" type="object" class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="fa fa-id-card" title="Affectations"/></div>
+                                <div class="stat-value"><field name="total_affectations"/></div>
+                                <div class="stat-label">Affectations</div>
+                            </button>
+                        </div>
+
+                        <div class="col-md-6 col-sm-12">
+                            <button name="action_voir_passations" type="object" class="stat-card" style="border-left-color: #fd7e14;">
+                                <div class="stat-icon" style="background: rgba(253, 126, 20, 0.1); color: #fd7e14;"><i class="fa fa-exchange" title="Passations"/></div>
+                                <div class="stat-value" style="color: #fd7e14;"><field name="total_passations"/></div>
+                                <div class="stat-label">Passations</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-certificate" title="Diplômes"/> Diplômes
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-sm-12">
+                            <button name="action_voir_diplomes" type="object" class="stat-card" style="border-left-color: #6f42c1;">
+                                <div class="stat-icon" style="background: rgba(111, 66, 193, 0.1); color: #6f42c1;"><i class="fa fa-file-text-o" title="Diplômes"/></div>
+                                <div class="stat-value" style="color: #6f42c1;"><field name="total_diplomes"/></div>
+                                <div class="stat-label">Tous les diplômes</div>
+                            </button>
+                        </div>
+
+                        <div class="col-md-6 col-sm-12">
+                            <button name="action_voir_diplomes_imprimes" type="object" class="stat-card stat-card-success">
+                                <div class="stat-icon"><i class="fa fa-check-circle" title="Imprimés"/></div>
+                                <div class="stat-value"><field name="total_diplomes_imprimes"/></div>
+                                <div class="stat-label">Déjà imprimés</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-6 mt-3">
+                            <button name="action_voir_diplomes_imprimes_master" type="object" class="stat-card" style="border-left-color: #6f42c1;">
+                                <div class="stat-icon" style="background: rgba(111, 66, 193, 0.1); color: #6f42c1;"><i class="fa fa-graduation-cap" title="Master"/></div>
+                                <div class="stat-value" style="color: #6f42c1;"><field name="total_diplomes_imprimes_master"/></div>
+                                <div class="stat-label">Imprimés Master</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-6 mt-3">
+                            <button name="action_voir_diplomes_imprimes_dca" type="object" class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="fa fa-th-large" title="DCA"/></div>
+                                <div class="stat-value"><field name="total_diplomes_imprimes_dca"/></div>
+                                <div class="stat-label">Imprimés DCA</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-4 col-md-4 col-sm-6 mt-3">
+                            <button name="action_voir_diplomes_imprimes_dcess" type="object" class="stat-card stat-card-warning">
+                                <div class="stat-icon"><i class="fa fa-th-large" title="DCESS"/></div>
+                                <div class="stat-value"><field name="total_diplomes_imprimes_dcess"/></div>
+                                <div class="stat-label">Imprimés DCESS</div>
+                            </button>
+                        </div>
+
+                        <div class="col-12 mt-3" invisible="total_diplomes_imprimes == 0">
+                            <div class="workflow-section">
+                                <div class="section-title">
+                                    <i class="fa fa-list" title="Derniers"/> Derniers diplômes imprimés
+                                </div>
+                                <field name="last_diplome_ids" mode="kanban" context="{'no_create': True, 'no_edit': True}">
+                                    <kanban class="o_kanban_small_column">
+                                        <field name="numero"/>
+                                        <field name="cycle"/>
+                                        <field name="filiere_id"/>
+                                        <field name="etudiant_id"/>
+                                        <field name="date_delivrance"/>
+                                        <templates>
+                                            <t t-name="card">
+                                                <div class="oe_kanban_global_click master-mini-card">
+                                                    <div class="master-mini-card__title">
+                                                        <strong><field name="numero"/></strong>
+                                                        <span class="badge rounded-pill text-bg-light"><field name="cycle"/></span>
+                                                    </div>
+                                                    <div class="master-mini-card__meta">
+                                                        <div class="text-muted"><field name="filiere_id"/></div>
+                                                        <div class="text-muted"><field name="etudiant_id"/></div>
+                                                    </div>
+                                                    <div class="master-mini-card__date">
+                                                        <span class="text-muted small"><field name="date_delivrance"/></span>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                        </templates>
+                                    </kanban>
+                                </field>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- ÉTAT DES ACCRÉDITATIONS -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-tasks"/> État des accréditations
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_accreditations_brouillon" type="object" class="stat-card" style="border-left-color: #6c757d;">
+                                <div class="stat-icon" style="background: rgba(108, 117, 125, 0.1); color: #6c757d;"><i class="fa fa-edit" title="Brouillon"/></div>
+                                <div class="stat-value" style="color: #6c757d;"><field name="accr_brouillon"/></div>
+                                <div class="stat-label">Brouillon</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_accreditations_validees" type="object" class="stat-card stat-card-warning">
+                                <div class="stat-icon"><i class="fa fa-check-circle" title="Validée"/></div>
+                                <div class="stat-value"><field name="accr_validee"/></div>
+                                <div class="stat-label">Validées</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_accreditations_accreditees" type="object" class="stat-card stat-card-success">
+                                <div class="stat-icon"><i class="fa fa-trophy" title="Accréditée"/></div>
+                                <div class="stat-value"><field name="accr_accreditee"/></div>
+                                <div class="stat-label">Accréditées</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_accreditations_renouvelees" type="object" class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="fa fa-refresh" title="Renouvelée"/></div>
+                                <div class="stat-value"><field name="accr_renouvelee"/></div>
+                                <div class="stat-label">Renouvelées</div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- ÉTAT DES FILIÈRES -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-university"/> État des filières
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_filieres_brouillon" type="object" class="stat-card" style="border-left-color: #6c757d;">
+                                <div class="stat-icon" style="background: rgba(108, 117, 125, 0.1); color: #6c757d;"><i class="fa fa-edit" title="Brouillon"/></div>
+                                <div class="stat-value" style="color: #6c757d;"><field name="fil_brouillon"/></div>
+                                <div class="stat-label">Brouillon</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_filieres_validees" type="object" class="stat-card stat-card-warning">
+                                <div class="stat-icon"><i class="fa fa-check-circle" title="Validée"/></div>
+                                <div class="stat-value"><field name="fil_validee"/></div>
+                                <div class="stat-label">Validées</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_filieres_accreditees" type="object" class="stat-card stat-card-success">
+                                <div class="stat-icon"><i class="fa fa-trophy" title="Accréditée"/></div>
+                                <div class="stat-value"><field name="fil_accreditee"/></div>
+                                <div class="stat-label">Accréditées</div>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_filieres_renouvelees" type="object" class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="fa fa-refresh" title="Renouvelée"/></div>
+                                <div class="stat-value"><field name="fil_renouvelee"/></div>
+                                <div class="stat-label">Renouvelées</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ALERTES & ANOMALIES -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-exclamation-triangle"/> Alertes &amp; anomalies
+                                <span class="badge rounded-pill text-bg-info ms-2" invisible="filter_annee_id == False and filter_filiere_id == False">Filtré</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_modules_sans_affectation" type="object" class="stat-card stat-card-alert" style="border-left-color: #dc3545;" invisible="alert_modules_sans_affectation == 0">
+                                <div class="stat-icon" style="background: rgba(220, 53, 69, 0.1); color: #dc3545;"><i class="fa fa-book" title="Modules"/></div>
+                                <div class="stat-value" style="color: #dc3545;"><field name="alert_modules_sans_affectation"/></div>
+                                <div class="stat-label">Modules sans affectation</div>
+                                <div class="stat-action">Corriger</div>
+                            </button>
+
+                            <div class="stat-card stat-card-ok" style="border-left-color: #28a745;" invisible="alert_modules_sans_affectation != 0">
+                                <div class="stat-icon" style="background: rgba(40, 167, 69, 0.1); color: #28a745;"><i class="fa fa-check" title="OK"/></div>
+                                <div class="stat-value" style="color: #28a745;"><field name="alert_modules_sans_affectation"/></div>
+                                <div class="stat-label">Modules sans affectation</div>
+                                <div class="stat-action">OK</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_affectations_sans_documents" type="object" class="stat-card stat-card-alert" style="border-left-color: #fd7e14;" invisible="alert_affectations_sans_documents == 0">
+                                <div class="stat-icon" style="background: rgba(253, 126, 20, 0.1); color: #fd7e14;"><i class="fa fa-folder-open-o" title="Affectations"/></div>
+                                <div class="stat-value" style="color: #fd7e14;"><field name="alert_affectations_sans_documents"/></div>
+                                <div class="stat-label">Affectations sans documents</div>
+                                <div class="stat-action">Corriger</div>
+                            </button>
+
+                            <div class="stat-card stat-card-ok" style="border-left-color: #28a745;" invisible="alert_affectations_sans_documents != 0">
+                                <div class="stat-icon" style="background: rgba(40, 167, 69, 0.1); color: #28a745;"><i class="fa fa-check" title="OK"/></div>
+                                <div class="stat-value" style="color: #28a745;"><field name="alert_affectations_sans_documents"/></div>
+                                <div class="stat-label">Affectations sans documents</div>
+                                <div class="stat-action">OK</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_passations_incompletes" type="object" class="stat-card stat-card-alert" style="border-left-color: #6f42c1;" invisible="alert_passations_incompletes == 0">
+                                <div class="stat-icon" style="background: rgba(111, 66, 193, 0.1); color: #6f42c1;"><i class="fa fa-exchange" title="Passations"/></div>
+                                <div class="stat-value" style="color: #6f42c1;"><field name="alert_passations_incompletes"/></div>
+                                <div class="stat-label">Passations incomplètes</div>
+                                <div class="stat-action">Corriger</div>
+                            </button>
+
+                            <div class="stat-card stat-card-ok" style="border-left-color: #28a745;" invisible="alert_passations_incompletes != 0">
+                                <div class="stat-icon" style="background: rgba(40, 167, 69, 0.1); color: #28a745;"><i class="fa fa-check" title="OK"/></div>
+                                <div class="stat-value" style="color: #28a745;"><field name="alert_passations_incompletes"/></div>
+                                <div class="stat-label">Passations incomplètes</div>
+                                <div class="stat-action">OK</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_candidalistes_non_valides" type="object" class="stat-card stat-card-alert" style="border-left-color: #0d6efd;" invisible="alert_candidalistes_non_valides == 0">
+                                <div class="stat-icon" style="background: rgba(13, 110, 253, 0.1); color: #0d6efd;"><i class="fa fa-exclamation-circle" title="Attention"/></div>
+                                <div class="stat-value" style="color: #0d6efd;"><field name="alert_candidalistes_non_valides"/></div>
+                                <div class="stat-label">Candidalistes non validés</div>
+                                <div class="stat-action">Corriger</div>
+                            </button>
+
+                            <div class="stat-card stat-card-ok" style="border-left-color: #28a745;" invisible="alert_candidalistes_non_valides != 0">
+                                <div class="stat-icon" style="background: rgba(40, 167, 69, 0.1); color: #28a745;"><i class="fa fa-check" title="OK"/></div>
+                                <div class="stat-value" style="color: #28a745;"><field name="alert_candidalistes_non_valides"/></div>
+                                <div class="stat-label">Candidalistes non validés</div>
+                                <div class="stat-action">OK</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_candidalistes_dossier_incomplet" type="object" class="stat-card stat-card-alert" style="border-left-color: #dc3545;" invisible="alert_candidalistes_dossier_incomplet == 0">
+                                <div class="stat-icon" style="background: rgba(220, 53, 69, 0.1); color: #dc3545;"><i class="fa fa-folder-open-o" title="Dossier"/></div>
+                                <div class="stat-value" style="color: #dc3545;"><field name="alert_candidalistes_dossier_incomplet"/></div>
+                                <div class="stat-label">Dossiers incomplets</div>
+                                <div class="stat-action">Corriger</div>
+                            </button>
+
+                            <div class="stat-card stat-card-ok" style="border-left-color: #28a745;" invisible="alert_candidalistes_dossier_incomplet != 0">
+                                <div class="stat-icon" style="background: rgba(40, 167, 69, 0.1); color: #28a745;"><i class="fa fa-check" title="OK"/></div>
+                                <div class="stat-value" style="color: #28a745;"><field name="alert_candidalistes_dossier_incomplet"/></div>
+                                <div class="stat-label">Dossiers incomplets</div>
+                                <div class="stat-action">OK</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_candidalistes_filiere_manquante" type="object" class="stat-card stat-card-alert" style="border-left-color: #fd7e14;" invisible="alert_candidalistes_filiere_manquante == 0">
+                                <div class="stat-icon" style="background: rgba(253, 126, 20, 0.1); color: #fd7e14;"><i class="fa fa-graduation-cap" title="Filière"/></div>
+                                <div class="stat-value" style="color: #fd7e14;"><field name="alert_candidalistes_filiere_manquante"/></div>
+                                <div class="stat-label">Filière manquante</div>
+                                <div class="stat-action">Corriger</div>
+                            </button>
+
+                            <div class="stat-card stat-card-ok" style="border-left-color: #28a745;" invisible="alert_candidalistes_filiere_manquante != 0">
+                                <div class="stat-icon" style="background: rgba(40, 167, 69, 0.1); color: #28a745;"><i class="fa fa-check" title="OK"/></div>
+                                <div class="stat-value" style="color: #28a745;"><field name="alert_candidalistes_filiere_manquante"/></div>
+                                <div class="stat-label">Filière manquante</div>
+                                <div class="stat-action">OK</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_candidalistes_doublons_cne" type="object" class="stat-card stat-card-alert" style="border-left-color: #6f42c1;" invisible="alert_candidalistes_doublons_cne == 0">
+                                <div class="stat-icon" style="background: rgba(111, 66, 193, 0.1); color: #6f42c1;"><i class="fa fa-id-card-o" title="CNE"/></div>
+                                <div class="stat-value" style="color: #6f42c1;"><field name="alert_candidalistes_doublons_cne"/></div>
+                                <div class="stat-label">Doublons CNE</div>
+                                <div class="stat-action">Corriger</div>
+                            </button>
+
+                            <div class="stat-card stat-card-ok" style="border-left-color: #28a745;" invisible="alert_candidalistes_doublons_cne != 0">
+                                <div class="stat-icon" style="background: rgba(40, 167, 69, 0.1); color: #28a745;"><i class="fa fa-check" title="OK"/></div>
+                                <div class="stat-value" style="color: #28a745;"><field name="alert_candidalistes_doublons_cne"/></div>
+                                <div class="stat-label">Doublons CNE</div>
+                                <div class="stat-action">OK</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_candidalistes_doublons_cin" type="object" class="stat-card stat-card-alert" style="border-left-color: #0dcaf0;" invisible="alert_candidalistes_doublons_cin == 0">
+                                <div class="stat-icon" style="background: rgba(13, 202, 240, 0.1); color: #0dcaf0;"><i class="fa fa-id-card" title="CIN"/></div>
+                                <div class="stat-value" style="color: #0dcaf0;"><field name="alert_candidalistes_doublons_cin"/></div>
+                                <div class="stat-label">Doublons CIN</div>
+                                <div class="stat-action">Corriger</div>
+                            </button>
+
+                            <div class="stat-card stat-card-ok" style="border-left-color: #28a745;" invisible="alert_candidalistes_doublons_cin != 0">
+                                <div class="stat-icon" style="background: rgba(40, 167, 69, 0.1); color: #28a745;"><i class="fa fa-check" title="OK"/></div>
+                                <div class="stat-value" style="color: #28a745;"><field name="alert_candidalistes_doublons_cin"/></div>
+                                <div class="stat-label">Doublons CIN</div>
+                                <div class="stat-action">OK</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <button name="action_voir_candidalistes_doublons_identite" type="object" class="stat-card stat-card-alert" style="border-left-color: #6c757d;" invisible="alert_candidalistes_doublons_identite == 0">
+                                <div class="stat-icon" style="background: rgba(108, 117, 125, 0.1); color: #6c757d;"><i class="fa fa-user-o" title="Identité"/></div>
+                                <div class="stat-value" style="color: #6c757d;"><field name="alert_candidalistes_doublons_identite"/></div>
+                                <div class="stat-label">Doublons identité</div>
+                                <div class="stat-action">Corriger</div>
+                            </button>
+
+                            <div class="stat-card stat-card-ok" style="border-left-color: #28a745;" invisible="alert_candidalistes_doublons_identite != 0">
+                                <div class="stat-icon" style="background: rgba(40, 167, 69, 0.1); color: #28a745;"><i class="fa fa-check" title="OK"/></div>
+                                <div class="stat-value" style="color: #28a745;"><field name="alert_candidalistes_doublons_identite"/></div>
+                                <div class="stat-label">Doublons identité</div>
+                                <div class="stat-action">OK</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EMPLOI DU TEMPS & SALLES -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-calendar-alt" title="Emploi du temps"/> Emploi du temps &amp; Salles
+                            </div>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_seances" type="object" class="stat-card stat-card-primary">
+                                <div class="stat-icon"><i class="fa fa-calendar" title="Séances"/></div>
+                                <div class="stat-value"><field name="total_seances"/></div>
+                                <div class="stat-label">Total séances</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_seances_planifiees" type="object" class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="fa fa-clock" title="Planifiées"/></div>
+                                <div class="stat-value"><field name="seances_planifiees"/></div>
+                                <div class="stat-label">Planifiées</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_seances_realisees" type="object" class="stat-card stat-card-success">
+                                <div class="stat-icon"><i class="fa fa-check-circle" title="Réalisées"/></div>
+                                <div class="stat-value"><field name="seances_realisees"/></div>
+                                <div class="stat-label">Réalisées</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_seances" type="object" class="stat-card stat-card-danger" invisible="seances_annulees == 0">
+                                <div class="stat-icon"><i class="fa fa-times-circle" title="Annulées"/></div>
+                                <div class="stat-value"><field name="seances_annulees"/></div>
+                                <div class="stat-label">Annulées</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_seances" type="object" class="stat-card" style="border-left-color: #9b59b6;">
+                                <div class="stat-icon" style="background: rgba(155, 89, 182, 0.1); color: #9b59b6;"><i class="fa fa-hourglass-half" title="Heures"/></div>
+                                <div class="stat-value" style="color: #9b59b6;"><field name="total_heures_seances" widget="float_time"/></div>
+                                <div class="stat-label">Heures planifiées</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_salles" type="object" class="stat-card" style="border-left-color: #17a2b8;">
+                                <div class="stat-icon" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8;"><i class="fa fa-building" title="Salles"/></div>
+                                <div class="stat-value" style="color: #17a2b8;"><field name="total_salles"/></div>
+                                <div class="stat-label">Salles</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_salles" type="object" class="stat-card stat-card-success">
+                                <div class="stat-icon"><i class="fa fa-door-open" title="Actives"/></div>
+                                <div class="stat-value"><field name="salles_actives"/></div>
+                                <div class="stat-label">Salles actives</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-2 col-md-4 col-sm-6">
+                            <button name="action_voir_salles" type="object" class="stat-card" style="border-left-color: #fd7e14;">
+                                <div class="stat-icon" style="background: rgba(253, 126, 20, 0.1); color: #fd7e14;"><i class="fa fa-pie-chart" title="Occupation"/></div>
+                                <div class="stat-value" style="color: #fd7e14;"><field name="salles_occupees_moyenne"/>%</div>
+                                <div class="stat-label">Taux occupation</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ACTIONS EMPLOI DU TEMPS -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="d-flex flex-wrap gap-2">
+                                <button name="action_open_weekly_view" type="object" string="📅 Planning hebdomadaire" class="btn btn-outline-primary"/>
+                                <button name="action_open_salle_availability" type="object" string="🔍 Salles disponibles" class="btn btn-outline-info"/>
+                                <button name="action_open_recurring_wizard" type="object" string="🔁 Séances récurrentes" class="btn btn-outline-success"/>
+                                <button name="action_voir_seances" type="object" string="📋 Toutes les séances" class="btn btn-outline-secondary"/>
+                                <button name="action_voir_salles" type="object" string="🏢 Gestion des salles" class="btn btn-outline-secondary"/>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- GRAPHIQUES & STATISTIQUES -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="section-title mb-3">
+                                <i class="fa fa-chart-bar" title="Statistiques"/> Graphiques &amp; Statistiques
+                            </div>
+                        </div>
+
+                        <!-- Candidats par état -->
+                        <div class="col-lg-6 col-md-12">
+                            <div class="stat-card" style="border-left-color: #1e3a5f; min-height: 200px;">
+                                <div class="stat-label mb-2"><strong>Candidats par état</strong></div>
+                                <div class="d-flex flex-column gap-1">
+                                    <div class="d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #e2e8f0; padding: 2px 0;">
+                                        <span style="font-size: 11px;">Candidats</span>
+                                        <strong><field name="candidalistes_state_candidat"/></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #e2e8f0; padding: 2px 0;">
+                                        <span style="font-size: 11px;">Présélectionnés</span>
+                                        <strong><field name="candidalistes_state_preselectionne"/></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #e2e8f0; padding: 2px 0;">
+                                        <span style="font-size: 11px;">Sélectionnés</span>
+                                        <strong><field name="candidalistes_state_selectionne"/></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #e2e8f0; padding: 2px 0;">
+                                        <span style="font-size: 11px;">Admis</span>
+                                        <strong style="color: #16a34a;"><field name="candidalistes_state_admis"/></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #e2e8f0; padding: 2px 0;">
+                                        <span style="font-size: 11px;">Liste d'attente</span>
+                                        <strong style="color: #d97706;"><field name="candidalistes_state_attente"/></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center" style="padding: 2px 0;">
+                                        <span style="font-size: 11px;">Refusés</span>
+                                        <strong style="color: #dc2626;"><field name="candidalistes_state_refuse"/></strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Taux de réalisation VH -->
+                        <div class="col-lg-6 col-md-12">
+                            <div class="stat-card" style="border-left-color: #16a34a; min-height: 200px;">
+                                <div class="stat-label mb-2"><strong>Volume horaire — Taux de réalisation</strong></div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>VH totale modules: <strong><field name="total_vh_modules"/>h</strong></span>
+                                    <span>VH réalisée: <strong><field name="total_vh_realise" widget="float_time"/>h</strong></span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <span style="font-size: 11px; white-space: nowrap;">Taux réalisation:</span>
+                                    <strong style="color: #16a34a; font-size: 16px;"><field name="taux_realisation_global"/>%</strong>
+                                </div>
+                                <div class="d-flex justify-content-between text-muted small">
+                                    <span>Accréditations: <strong><field name="total_accreditations"/></strong></span>
+                                    <span>Modules: <strong><field name="total_modules"/></strong></span>
+                                    <span>Affectations: <strong><field name="total_affectations"/></strong></span>
+                                    <span>Heures: <strong><field name="total_heures"/>h</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NOUVELLES ALERTES -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="section-title mb-2">
+                                <i class="fa fa-bell" title="Alertes"/> Alertes &amp; Actions requises
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <button name="action_voir_accreditations" type="object" class="stat-card stat-card-danger" invisible="alert_accreditations_a_renouveler == 0">
+                                <div class="stat-icon"><i class="fa fa-exclamation-triangle" title="À renouveler"/></div>
+                                <div class="stat-value"><field name="alert_accreditations_a_renouveler"/></div>
+                                <div class="stat-label">Accréditations à renouveler</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <button name="action_voir_modules" type="object" class="stat-card stat-card-warning" invisible="alert_modules_sans_enseignant == 0">
+                                <div class="stat-icon"><i class="fa fa-user-times" title="Sans enseignant"/></div>
+                                <div class="stat-value"><field name="alert_modules_sans_enseignant"/></div>
+                                <div class="stat-label">Modules sans enseignant</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <button name="action_voir_candidalistes_master" type="object" class="stat-card stat-card-info" invisible="alert_candidats_admis_non_valides == 0">
+                                <div class="stat-icon"><i class="fa fa-user-check" title="Admis non validés"/></div>
+                                <div class="stat-value"><field name="alert_candidats_admis_non_valides"/></div>
+                                <div class="stat-label">Admis non validés</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <button name="action_voir_passations" type="object" class="stat-card stat-card-danger" invisible="alert_passations_incompletes == 0">
+                                <div class="stat-icon"><i class="fa fa-exchange" title="Passations incomplètes"/></div>
+                                <div class="stat-value"><field name="alert_passations_incompletes"/></div>
+                                <div class="stat-label">Passations incomplètes</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TABLEAU DE BORD ÉCONOMIQUE -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="section-title mb-2">
+                                <i class="fa fa-money-bill-wave" title="Gestion économique"/> Gestion économique
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <button name="action_voir_paiements" type="object" class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="fa fa-file-invoice-dollar" title="Paiements"/></div>
+                                <div class="stat-value"><field name="total_paiements"/></div>
+                                <div class="stat-label">Paiements</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <button name="action_voir_paiements_payes" type="object" class="stat-card stat-card-success">
+                                <div class="stat-icon"><i class="fa fa-check-circle" title="Payés"/></div>
+                                <div class="stat-value"><field name="total_paiements_payes"/></div>
+                                <div class="stat-label">Paiements payés</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <button name="action_voir_replacements_en_cours" type="object" class="stat-card stat-card-warning" invisible="total_replacements_en_cours == 0">
+                                <div class="stat-icon"><i class="fa fa-exchange-alt" title="Remplacements"/></div>
+                                <div class="stat-value"><field name="total_replacements_en_cours"/></div>
+                                <div class="stat-label">Remplacements en cours</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <button name="action_voir_conflits_economiques_dashboard" type="object" class="stat-card stat-card-danger" invisible="total_conflits_economiques == 0">
+                                <div class="stat-icon"><i class="fa fa-exclamation-triangle" title="Conflits"/></div>
+                                <div class="stat-value"><field name="total_conflits_economiques"/></div>
+                                <div class="stat-label">Conflits économiques</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card stat-card-light">
+                                <div class="stat-icon"><i class="fa fa-clock" title="Heures payées"/></div>
+                                <div class="stat-value"><field name="total_heures_payees"/>h</div>
+                                <div class="stat-label">Heures payées</div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card stat-card-light">
+                                <div class="stat-icon"><i class="fa fa-coins" title="Montant payé"/></div>
+                                <div class="stat-value"><field name="total_montant_paye"/></div>
+                                <div class="stat-label">Montant total payé (DH)</div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <button name="action_voir_replacements_economiques" type="object" class="stat-card stat-card-info">
+                                <div class="stat-icon"><i class="fa fa-users" title="Remplacements"/></div>
+                                <div class="stat-value"><field name="total_replacements"/></div>
+                                <div class="stat-label">Total remplacements</div>
+                            </button>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 col-sm-6">
+                            <div class="stat-card stat-card-light">
+                                <div class="stat-icon"><i class="fa fa-check" title="Résolus"/></div>
+                                <div class="stat-value"><field name="total_conflits_economiques_resolus"/></div>
+                                <div class="stat-label">Conflits résolus</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LIENS RAPIDES -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="workflow-section">
+                                <div class="section-title">
+                                    <i class="fa fa-link"/> Accès rapides
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button name="action_voir_filieres" type="object" string="📋 Voir toutes les filières" class="btn btn-outline-primary"/>
+                                    <button name="action_voir_accreditations" type="object" string="📜 Voir toutes les accréditations" class="btn btn-outline-success"/>
+                                    <button name="action_voir_candidalistes_master" type="object" string="👨‍🎓 Candidalistes Master" class="btn btn-outline-secondary"/>
+                                    <button name="action_voir_candidalistes_dca" type="object" string="🎓 Candidalistes DCA" class="btn btn-outline-secondary"/>
+                                    <button name="action_voir_candidalistes_dcess" type="object" string="🎓 Candidalistes DCESS" class="btn btn-outline-secondary"/>
+                                    <button name="action_voir_candidalistes_top_merite" type="object" string="🏆 Top 20 mérite" class="btn btn-outline-dark"/>
+                                    <button name="action_voir_passations" type="object" string="🔁 Passations" class="btn btn-outline-warning"/>
+                                    <button name="action_creer_filiere" type="object" string="➕ Nouvelle filière" class="btn btn-primary"/>
+                                    <button name="action_creer_accreditation" type="object" string="➕ Nouvelle accréditation" class="btn btn-success"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- CHAMPS INVISIBLES -->
+                    <field name="workflow_step" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <!-- ACTION DU DASHBOARD -->
+    <record id="action_master_dashboard" model="ir.actions.act_window">
+        <field name="name">Dashboard Masters</field>
+        <field name="res_model">master.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'create': False}</field>
+    </record>
+    
+    <!-- CRÉER LE DASHBOARD PAR DÉFAUT -->
+    <record id="default_dashboard" model="master.dashboard">
+        <field name="name">Dashboard Gestion des Masters</field>
+        <field name="filter_annee_id" ref="annee_universitaire_2025_2026"/>
+        <field name="workflow_step">1</field>
+    </record>
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- FORMAT PAPIER PAYSAGE POUR LES 16 COLONNES -->
+    <record id="paperformat_tableau_engagement" model="report.paperformat">
+        <field name="name">Format Paysage Tableau Engagement (A4)</field>
+        <field name="default" eval="True"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">5</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- ACTION DE RAPPORT PDF QWEB -->
+    <record id="action_report_tableau_engagement_consolide" model="ir.actions.report">
+        <field name="name">Tableau d'Engagement Consolidé (PDF)</field>
+        <field name="model">tableau.engagement.consolide</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordre_paiement.report_tableau_engagement_document</field>
+        <field name="report_file">ordre_paiement.report_tableau_engagement_document</field>
+        <field name="paperformat_id" ref="paperformat_tableau_engagement"/>
+        <field name="binding_model_id" ref="model_tableau_engagement_consolide"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Tableau_Engagement_%s' % (time.strftime('%Y%m%d_%H%M%S'))</field>
+    </record>
+
+</odoo>

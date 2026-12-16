@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_master_scale_list" model="ir.ui.view">
+        <field name="name">master.scale.list</field>
+        <field name="model">master.scale</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_scale_form" model="ir.ui.view">
+        <field name="name">master.scale.form</field>
+        <field name="model">master.scale</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_scale" model="ir.actions.act_window">
+        <field name="name">Échelles</field>
+        <field name="res_model">master.scale</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_master_step_list" model="ir.ui.view">
+        <field name="name">master.step.list</field>
+        <field name="model">master.step</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_step_form" model="ir.ui.view">
+        <field name="name">master.step.form</field>
+        <field name="model">master.step</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_step" model="ir.actions.act_window">
+        <field name="name">Échelons</field>
+        <field name="res_model">master.step</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_master_recruitment_method_list" model="ir.ui.view">
+        <field name="name">master.recruitment.method.list</field>
+        <field name="model">master.recruitment.method</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_recruitment_method_form" model="ir.ui.view">
+        <field name="name">master.recruitment.method.form</field>
+        <field name="model">master.recruitment.method</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_recruitment_method" model="ir.actions.act_window">
+        <field name="name">Méthodes de recrutement</field>
+        <field name="res_model">master.recruitment.method</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

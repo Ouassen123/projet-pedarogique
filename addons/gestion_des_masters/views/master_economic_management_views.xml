@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_master_economic_conflict_tree" model="ir.ui.view">
+        <field name="name">master.economic.conflict.list</field>
+        <field name="model">master.economic.conflict</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'signal'" decoration-warning="state == 'review'" decoration-success="state == 'resolved'">
+                <field name="name"/>
+                <field name="enseignant_id"/>
+                <field name="session_id"/>
+                <field name="type_conflict"/>
+                <field name="date_conflict"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_economic_conflict_form" model="ir.ui.view">
+        <field name="name">master.economic.conflict.form</field>
+        <field name="model">master.economic.conflict</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,signal,review,resolved,rejected"/>
+                    </group>
+                    <group>
+                        <field name="enseignant_id"/>
+                        <field name="session_id"/>
+                        <field name="type_conflict"/>
+                        <field name="date_conflict"/>
+                        <field name="responsable_id"/>
+                    </group>
+                    <group>
+                        <field name="description" nolabel="1"/>
+                    </group>
+                    <footer>
+                        <button name="action_signal" type="object" string="Signaler" class="btn-primary"/>
+                        <button name="action_review" type="object" string="Analyser" class="btn-secondary"/>
+                        <button name="action_resolve" type="object" string="Résoudre" class="btn-success"/>
+                        <button name="action_reject" type="object" string="Rejeter" class="btn-danger"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_economic_replacement_tree" model="ir.ui.view">
+        <field name="name">master.economic.replacement.list</field>
+        <field name="model">master.economic.replacement</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state in ('coordinator','dean','replacement')" decoration-success="state == 'validated'" decoration-danger="state == 'refused'">
+                <field name="name"/>
+                <field name="enseignant_initial_id"/>
+                <field name="enseignant_remplacant_id"/>
+                <field name="session_id"/>
+                <field name="date_debut"/>
+                <field name="avis_coordinatrice"/>
+                <field name="avis_doyen"/>
+                <field name="avis_remplacant"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_economic_replacement_form" model="ir.ui.view">
+        <field name="name">master.economic.replacement.form</field>
+        <field name="model">master.economic.replacement</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,coordinator,dean,replacement,validated,refused"/>
+                    </group>
+                    <group>
+                        <field name="enseignant_initial_id"/>
+                        <field name="enseignant_remplacant_id"/>
+                        <field name="session_id"/>
+                        <field name="date_debut"/>
+                        <field name="date_fin"/>
+                    </group>
+                    <group>
+                        <field name="motif" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Avis &amp; validations">
+                            <group>
+                                <group string="Avis coordinatrice">
+                                    <field name="avis_coordinatrice" readonly="state != 'coordinator'"/>
+                                    <field name="avis_coordinatrice_date" readonly="1"/>
+                                    <field name="avis_coordinatrice_user" readonly="1"/>
+                                    <button name="action_approve_coordinator" type="object" string="Approuver (coordinatrice)" class="btn-primary" invisible="state != 'coordinator'"/>
+                                </group>
+                                <group string="Avis doyen">
+                                    <field name="avis_doyen" readonly="state != 'dean'"/>
+                                    <field name="avis_doyen_date" readonly="1"/>
+                                    <field name="avis_doyen_user" readonly="1"/>
+                                    <button name="action_approve_dean" type="object" string="Approuver (doyen)" class="btn-primary" invisible="state != 'dean'"/>
+                                </group>
+                                <group string="Avis remplaçant">
+                                    <field name="avis_remplacant" readonly="state != 'replacement'"/>
+                                    <field name="avis_remplacant_date" readonly="1"/>
+                                    <field name="avis_remplacant_user" readonly="1"/>
+                                    <button name="action_approve_replacement" type="object" string="Approuver (remplaçant)" class="btn-success" invisible="state != 'replacement'"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="observation" nolabel="1" placeholder="Observations..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                    <footer>
+                        <button name="action_submit" type="object" string="Soumettre" class="btn-primary" invisible="state != 'draft'"/>
+                        <button name="action_refuse" type="object" string="Refuser" class="btn-danger" invisible="state in ('draft','validated','refused')"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_economic_payment_tree" model="ir.ui.view">
+        <field name="name">master.economic.payment.list</field>
+        <field name="model">master.economic.payment</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'computed'" decoration-success="state == 'validated'" decoration-info="state == 'paid'">
+                <field name="name"/>
+                <field name="enseignant_id"/>
+                <field name="date_debut"/>
+                <field name="date_fin"/>
+                <field name="total_heures"/>
+                <field name="total_montant"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_economic_payment_form" model="ir.ui.view">
+        <field name="name">master.economic.payment.form</field>
+        <field name="model">master.economic.payment</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,computed,validated,paid"/>
+                    </group>
+                    <group>
+                        <field name="enseignant_id"/>
+                        <field name="date_debut"/>
+                        <field name="date_fin"/>
+                        <field name="ordre_paiement_id" invisible="not ordre_paiement_id"/>
+                        <field name="ordre_paiement_state" invisible="not ordre_paiement_id"/>
+                    </group>
+                    <group string="Taux horaires par type">
+                        <field name="taux_cours"/>
+                        <field name="taux_td"/>
+                        <field name="taux_tp"/>
+                        <field name="taux_evaluation"/>
+                    </group>
+                    <group string="Récapitulatif">
+                        <group>
+                            <field name="total_heures" readonly="1"/>
+                            <field name="total_montant" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="total_heures_cours" readonly="1"/>
+                            <field name="total_montant_cours" readonly="1"/>
+                            <field name="total_heures_td" readonly="1"/>
+                            <field name="total_montant_td" readonly="1"/>
+                            <field name="total_heures_tp" readonly="1"/>
+                            <field name="total_montant_tp" readonly="1"/>
+                            <field name="total_heures_evaluation" readonly="1"/>
+                            <field name="total_montant_evaluation" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lignes de paiement">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="date_session"/>
+                                    <field name="session_id"/>
+                                    <field name="module_id"/>
+                                    <field name="filiere_id"/>
+                                    <field name="type_seance"/>
+                                    <field name="state_session"/>
+                                    <field name="heures"/>
+                                    <field name="taux_applique"/>
+                                    <field name="montant"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <footer>
+                        <button name="action_compute_lines" type="object" string="Calculer (séances réalisées)" class="btn-primary" invisible="state != 'draft'"/>
+                        <button name="action_validate" type="object" string="Valider" class="btn-success" invisible="state != 'computed'"/>
+                        <button name="action_mark_paid" type="object" string="Marquer payé" class="btn-info" invisible="state != 'validated'"/>
+                        <button name="action_print_payment" type="object" string="Imprimer état" class="btn-secondary" invisible="state == 'draft'"/>
+                        <button name="action_create_ordre_paiement" type="object" string="Créer l'ordre de paiement" class="btn-primary" invisible="state != 'validated' or ordre_paiement_id"/>
+                        <button name="action_open_ordre_paiement" type="object" string="Voir l'ordre de paiement" class="btn-secondary" invisible="not ordre_paiement_id"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_economic_intervention_line_search" model="ir.ui.view">
+        <field name="name">master.economic.intervention.line.search</field>
+        <field name="model">master.economic.intervention.line</field>
+        <field name="arch" type="xml">
+            <search string="Interventions économiques">
+                <field name="matiere"/>
+                <field name="module_id"/>
+                <field name="element_module_id"/>
+                <field name="filiere_id"/>
+                <field name="semestre_id"/>
+                <field name="annee_id"/>
+                <field name="enseignant_original_id"/>
+                <field name="enseignant_effectif_id"/>
+                <separator/>
+                <filter string="Temps aménagé" name="amenage" domain="[('temps_regime','=','amenage')]"/>
+                <filter string="Séances réalisées" name="realise" domain="[('state_session','=','realise')]"/>
+                <separator/>
+                <filter string="Semestre" name="group_semestre" context="{'group_by':'semestre_id'}"/>
+                <filter string="Professeur original" name="group_original" context="{'group_by':'enseignant_original_id'}"/>
+                <filter string="Professeur effectif" name="group_effectif" context="{'group_by':'enseignant_effectif_id'}"/>
+                <filter string="Matière" name="group_matiere" context="{'group_by':'matiere'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_master_economic_intervention_line_tree" model="ir.ui.view">
+        <field name="name">master.economic.intervention.line.list</field>
+        <field name="model">master.economic.intervention.line</field>
+        <field name="arch" type="xml">
+            <list decoration-info="temps_regime == 'amenage'" decoration-success="state_session == 'realise'">
+                <field name="date_session"/>
+                <field name="matiere"/>
+                <field name="semestre_id"/>
+                <field name="enseignant_original_id" string="Prof. original"/>
+                <field name="grade_original_id" string="Grade original"/>
+                <field name="enseignant_effectif_id" string="Prof. effectif"/>
+                <field name="grade_effectif_id" string="Grade effectif"/>
+                <field name="heures_reelles"/>
+                <field name="jours_travailles"/>
+                <field name="heures_cahier_charge"/>
+                <field name="taux_applique"/>
+                <field name="total_montant"/>
+                <field name="passation_document_count"/>
+                <field name="resignation_document_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_economic_intervention_line_form" model="ir.ui.view">
+        <field name="name">master.economic.intervention.line.form</field>
+        <field name="model">master.economic.intervention.line</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="session_id" readonly="1"/>
+                    </group>
+                    <group>
+                        <group string="Séance">
+                            <field name="matiere"/>
+                            <field name="module_id" readonly="1"/>
+                            <field name="element_module_id" readonly="1"/>
+                            <field name="filiere_id" readonly="1"/>
+                            <field name="semestre_id" readonly="1"/>
+                            <field name="annee_id" readonly="1"/>
+                            <field name="date_session" readonly="1"/>
+                            <field name="heure_debut" readonly="1"/>
+                            <field name="heure_fin" readonly="1"/>
+                            <field name="heures_reelles" readonly="1"/>
+                        </group>
+                        <group string="Professeurs &amp; calculs">
+                            <field name="enseignant_original_id" readonly="1"/>
+                            <field name="grade_original_id" readonly="1"/>
+                            <field name="enseignant_effectif_id" readonly="1"/>
+                            <field name="grade_effectif_id" readonly="1"/>
+                            <field name="heures_cahier_charge"/>
+                            <field name="jours_travailles" readonly="1"/>
+                            <field name="taux_applique" readonly="1"/>
+                            <field name="total_montant" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Fichiers de passation">
+                            <field name="passation_document_ids" widget="many2many_tags"/>
+                            <field name="passation_document_count" readonly="1"/>
+                        </page>
+                        <page string="Fichiers de résignation / renonciation">
+                            <field name="resignation_document_ids" widget="many2many_tags"/>
+                            <field name="resignation_document_count" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_economic_intervention_line" model="ir.actions.act_window">
+        <field name="name">Tableau des interventions</field>
+        <field name="res_model">master.economic.intervention.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_master_economic_intervention_line_search"/>
+        <field name="context">{'search_default_amenage': 1, 'search_default_realise': 1}</field>
+    </record>
+
+    <record id="action_master_economic_conflict" model="ir.actions.act_window">
+        <field name="name">Conflits économiques</field>
+        <field name="res_model">master.economic.conflict</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_master_economic_replacement" model="ir.actions.act_window">
+        <field name="name">Remplacements</field>
+        <field name="res_model">master.economic.replacement</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_master_economic_payment" model="ir.actions.act_window">
+        <field name="name">Paiements enseignants</field>
+        <field name="res_model">master.economic.payment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

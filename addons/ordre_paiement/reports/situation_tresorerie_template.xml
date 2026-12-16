@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_situation_tresorerie_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <div class="article" t-att-data-oe-model="'situation.tresorerie'" t-att-data-oe-id="doc.id" style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; color: #1e293b; padding: 10px;">
+                    
+                    <!-- EN-TÊTE OFFICIEL DE L'ÉTABLISSEMENT -->
+                    <div style="border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 15px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 70%; vertical-align: top;">
+                                    <div style="font-size: 9px; color: #64748b; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">
+                                        Royaume du Maroc — Ministère de l'Enseignement Supérieur<br/>
+                                        Université Abdelmalek Essaâdi — FSJES Tanger
+                                    </div>
+                                    <h1 style="margin: 6px 0 2px 0; color: #0f172a; font-size: 16px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">
+                                        Situation de Trésorerie
+                                    </h1>
+                                    <div style="font-size: 11px; font-weight: bold; color: #0284c7;">
+                                        <span t-esc="doc.name"/>
+                                    </div>
+                                </td>
+                                <td style="width: 30%; text-align: right; vertical-align: top;">
+                                    <div style="font-size: 9px; color: #475569; background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 8px; border-radius: 4px;">
+                                        <strong>Exercice :</strong> <span t-esc="doc.exercice"/><br/>
+                                        <strong>Date d'arrêté :</strong> <span t-esc="doc.date_arrete and doc.date_arrete.strftime('%d/%m/%Y')"/><br/>
+                                        <strong>Type :</strong> 
+                                        <span t-if="doc.type_arrete == 'mensuel'">Arrêté Mensuel</span>
+                                        <span t-elif="doc.type_arrete == 'annuel'">Arrêté Annuel (31/12)</span>
+                                        <span t-else="">Date Personnalisée</span><br/>
+                                        <strong>Statut :</strong> 
+                                        <span t-if="doc.state == 'confirmed'" style="color: #16a34a; font-weight: bold;">ARRÊTÉ VALIDÉ</span>
+                                        <span t-else="" style="color: #ea580c; font-weight: bold;">BROUILLON</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- BLOC SYNTHÈSE GLOBALE CONSOLIDÉE (CARTOUCHE PRINCIPAL) -->
+                    <div style="margin-bottom: 15px; border: 1.5px solid #0f172a; border-radius: 6px; overflow: hidden;">
+                        <div style="background-color: #0f172a; color: #ffffff; padding: 6px 10px; font-weight: bold; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">
+                            Synthèse Globale Consolidée (2 Comptes)
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; text-align: center; background-color: #f8fafc;">
+                            <tr>
+                                <td style="width: 25%; padding: 10px 5px; border-right: 1px solid #cbd5e1;">
+                                    <div style="font-size: 8.5px; color: #64748b; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">Disponible Initial Total</div>
+                                    <div style="font-size: 12px; font-weight: bold; color: #0f172a;">
+                                        <span t-esc="'{:,.2f}'.format(doc.total_disponible_initial_global or 0.0).replace(',', ' ')"/> DH
+                                    </div>
+                                </td>
+                                <td style="width: 25%; padding: 10px 5px; border-right: 1px solid #cbd5e1;">
+                                    <div style="font-size: 8.5px; color: #16a34a; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">Recettes Globales (Ext.)</div>
+                                    <div style="font-size: 12px; font-weight: bold; color: #16a34a;">
+                                        <span t-esc="'{:,.2f}'.format(doc.total_recettes_globales or 0.0).replace(',', ' ')"/> DH
+                                    </div>
+                                </td>
+                                <td style="width: 25%; padding: 10px 5px; border-right: 1px solid #cbd5e1;">
+                                    <div style="font-size: 8.5px; color: #dc2626; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">Dépenses Globales (Ext.)</div>
+                                    <div style="font-size: 12px; font-weight: bold; color: #dc2626;">
+                                        <span t-esc="'{:,.2f}'.format(doc.total_depenses_globales or 0.0).replace(',', ' ')"/> DH
+                                    </div>
+                                </td>
+                                <td style="width: 25%; padding: 10px 5px; background-color: #eff6ff;">
+                                    <div style="font-size: 8.5px; color: #1d4ed8; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">Solde Global Consolidé</div>
+                                    <div style="font-size: 13px; font-weight: bold; color: #1d4ed8;">
+                                        <span t-esc="'{:,.2f}'.format(doc.solde_global or 0.0).replace(',', ' ')"/> DH
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- BLOCS DÉTAILLÉS DES 2 COMPTES FINANCIERS -->
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+                        <tr>
+                            <!-- BLOC 1 : SUBVENTIONS D'EXPLOITATION -->
+                            <td style="width: 49%; vertical-align: top; padding-right: 5px;">
+                                <div style="border: 1px solid #0284c7; border-radius: 6px; overflow: hidden;">
+                                    <div style="background-color: #0284c7; color: #ffffff; padding: 6px 10px; font-weight: bold; font-size: 10.5px; text-transform: uppercase;">
+                                        1. Subventions d'exploitation
+                                    </div>
+                                    <table style="width: 100%; border-collapse: collapse; font-size: 9.5px;">
+                                        <tr style="border-bottom: 1px solid #e2e8f0; background-color: #ffffff;">
+                                            <td style="padding: 7px 10px; color: #475569;">Disponible Initial (N-1)</td>
+                                            <td style="padding: 7px 10px; text-align: right; font-weight: bold; color: #0f172a;">
+                                                <span t-esc="'{:,.2f}'.format(doc.subvention_disponible_initial or 0.0).replace(',', ' ')"/> DH
+                                            </td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                                            <td style="padding: 7px 10px; color: #16a34a;">Total Recettes réalisées</td>
+                                            <td style="padding: 7px 10px; text-align: right; font-weight: bold; color: #16a34a;">
+                                                <span t-esc="'{:,.2f}'.format(doc.subvention_total_recettes or 0.0).replace(',', ' ')"/> DH
+                                            </td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid #e2e8f0; background-color: #ffffff;">
+                                            <td style="padding: 7px 10px; color: #dc2626;">Total Dépenses / Paiements</td>
+                                            <td style="padding: 7px 10px; text-align: right; font-weight: bold; color: #dc2626;">
+                                                <span t-esc="'{:,.2f}'.format(doc.subvention_total_depenses or 0.0).replace(',', ' ')"/> DH
+                                            </td>
+                                        </tr>
+                                        <tr style="background-color: #f0f9ff; border-top: 2px solid #0284c7;">
+                                            <td style="padding: 8px 10px; font-weight: bold; color: #0369a1; text-transform: uppercase;">Solde Final Subventions</td>
+                                            <td style="padding: 8px 10px; text-align: right; font-weight: bold; font-size: 11px; color: #0369a1;">
+                                                <span t-esc="'{:,.2f}'.format(doc.subvention_solde_final or 0.0).replace(',', ' ')"/> DH
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+
+                            <!-- BLOC 2 : FONDS PROPRES -->
+                            <td style="width: 49%; vertical-align: top; padding-left: 5px;">
+                                <div style="border: 1px solid #16a34a; border-radius: 6px; overflow: hidden;">
+                                    <div style="background-color: #16a34a; color: #ffffff; padding: 6px 10px; font-weight: bold; font-size: 10.5px; text-transform: uppercase;">
+                                        2. Compte Fonds Propres
+                                    </div>
+                                    <table style="width: 100%; border-collapse: collapse; font-size: 9.5px;">
+                                        <tr style="border-bottom: 1px solid #e2e8f0; background-color: #ffffff;">
+                                            <td style="padding: 7px 10px; color: #475569;">Disponible Initial (N-1)</td>
+                                            <td style="padding: 7px 10px; text-align: right; font-weight: bold; color: #0f172a;">
+                                                <span t-esc="'{:,.2f}'.format(doc.fonds_propres_disponible_initial or 0.0).replace(',', ' ')"/> DH
+                                            </td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                                            <td style="padding: 7px 10px; color: #16a34a;">Total Recettes réalisées</td>
+                                            <td style="padding: 7px 10px; text-align: right; font-weight: bold; color: #16a34a;">
+                                                <span t-esc="'{:,.2f}'.format(doc.fonds_propres_total_recettes or 0.0).replace(',', ' ')"/> DH
+                                            </td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid #e2e8f0; background-color: #ffffff;">
+                                            <td style="padding: 7px 10px; color: #dc2626;">Total Dépenses d'exploitation</td>
+                                            <td style="padding: 7px 10px; text-align: right; font-weight: bold; color: #dc2626;">
+                                                <span t-esc="'{:,.2f}'.format(doc.fonds_propres_total_depenses or 0.0).replace(',', ' ')"/> DH
+                                            </td>
+                                        </tr>
+                                        <tr style="background-color: #f0fdf4; border-top: 2px solid #16a34a;">
+                                            <td style="padding: 8px 10px; font-weight: bold; color: #15803d; text-transform: uppercase;">Solde Final Fonds Propres</td>
+                                            <td style="padding: 8px 10px; text-align: right; font-weight: bold; font-size: 11px; color: #15803d;">
+                                                <span t-esc="'{:,.2f}'.format(doc.fonds_propres_solde_final or 0.0).replace(',', ' ')"/> DH
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- SECTION OBSERVATIONS / NOTES D'ARRÊTÉ (SI PRÉSENTES) -->
+                    <t t-if="doc.notes">
+                        <div style="border: 1px solid #cbd5e1; background-color: #f8fafc; border-radius: 4px; padding: 8px 10px; margin-bottom: 15px;">
+                            <div style="font-size: 9px; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 3px;">
+                                Observations / Justificatifs d'Arrêté :
+                            </div>
+                            <div style="font-size: 9.5px; color: #334155;">
+                                <span t-esc="doc.notes"/>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- ÉQUATION COMPTABLE DE CONTRÔLE -->
+                    <div style="font-size: 8.5px; color: #64748b; text-align: center; margin-bottom: 25px; padding: 4px; border-top: 1px dashed #cbd5e1; border-bottom: 1px dashed #cbd5e1;">
+                        Contrôle d'équilibre : Solde Global (<span t-esc="'{:,.2f}'.format(doc.solde_global or 0.0).replace(',', ' ')"/> DH) = Solde Initial (<span t-esc="'{:,.2f}'.format(doc.total_disponible_initial_global or 0.0).replace(',', ' ')"/> DH) + Recettes Réalisées (<span t-esc="'{:,.2f}'.format(doc.total_recettes_globales or 0.0).replace(',', ' ')"/> DH) - Dépenses Réalisées (<span t-esc="'{:,.2f}'.format(doc.total_depenses_globales or 0.0).replace(',', ' ')"/> DH)
+                    </div>
+
+                    <!-- ZONES OFFICIELLES DE SIGNATURE (FONDÉ DE POUVOIRS & SOUS-ORDONNATEUR) -->
+                    <div style="page-break-inside: avoid; margin-top: 20px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <!-- CADRE SIGNATURE FONDÉ DE POUVOIRS -->
+                                <td style="width: 48%; vertical-align: top;">
+                                    <div style="border: 1.5px solid #334155; border-radius: 6px; padding: 10px; min-height: 120px; background-color: #ffffff;">
+                                        <div style="font-size: 10px; font-weight: bold; color: #0f172a; text-transform: uppercase; text-align: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin-bottom: 8px;">
+                                            Le Fondé de Pouvoirs
+                                        </div>
+                                        <div style="font-size: 8.5px; color: #64748b; margin-bottom: 40px;">
+                                            Date du visa : ........................................<br/>
+                                            Observations : ....................................
+                                        </div>
+                                        <div style="font-size: 8.5px; color: #475569; text-align: center; font-style: italic;">
+                                            (Cachet et Signature)
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td style="width: 4%;"></td>
+
+                                <!-- CADRE SIGNATURE SOUS-ORDONNATEUR -->
+                                <td style="width: 48%; vertical-align: top;">
+                                    <div style="border: 1.5px solid #334155; border-radius: 6px; padding: 10px; min-height: 120px; background-color: #ffffff;">
+                                        <div style="font-size: 10px; font-weight: bold; color: #0f172a; text-transform: uppercase; text-align: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin-bottom: 8px;">
+                                            Le Sous-Ordonnateur
+                                        </div>
+                                        <div style="font-size: 8.5px; color: #64748b; margin-bottom: 40px;">
+                                            Date d'approbation : .............................<br/>
+                                            Décision : Arrêté validé et certifié conforme.
+                                        </div>
+                                        <div style="font-size: 8.5px; color: #475569; text-align: center; font-style: italic;">
+                                            (Cachet et Signature)
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

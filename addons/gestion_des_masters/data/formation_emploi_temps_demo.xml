@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Données de démonstration supprimées : les séances de démo (juillet)
+             polluaient le planning officiel. Elles ne sont plus recréées. -->
+    </data>
+</odoo>

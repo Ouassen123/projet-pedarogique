@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        
+        <!-- Group: Ordre de Paiement User -->
+        <record id="group_ordre_paiement_user" model="res.groups">
+            <field name="name">Ordre de Paiement: User</field>
+            <field name="comment">Utilisateur standard avec accès en lecture seule à ses propres ordres de paiement.</field>
+        </record>
+
+        <!-- Group: Ordre de Paiement Comptable -->
+        <record id="group_ordre_paiement_comptable" model="res.groups">
+            <field name="name">Ordre de Paiement: Comptable</field>
+            <field name="comment">Comptable avec accès en création et modification des ordres de paiement.</field>
+            <field name="implied_ids" eval="[(4, ref('group_ordre_paiement_user'))]"/>
+        </record>
+
+        <!-- Group: Ordre de Paiement Validator -->
+        <record id="group_ordre_paiement_validator" model="res.groups">
+            <field name="name">Ordre de Paiement: Validator</field>
+            <field name="comment">Validateur avec accès à la validation des ordres de paiement.</field>
+            <field name="implied_ids" eval="[(4, ref('group_ordre_paiement_user'))]"/>
+        </record>
+
+        <!-- Group: Ordre de Paiement Admin -->
+        <record id="group_ordre_paiement_admin" model="res.groups">
+            <field name="name">Ordre de Paiement: Administrator</field>
+            <field name="comment">Administrateur avec accès complet à toutes les fonctionnalités du module.</field>
+            <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="implied_ids" eval="[(4, ref('group_ordre_paiement_user')), (4, ref('group_ordre_paiement_comptable')), (4, ref('group_ordre_paiement_validator'))]"/>
+        </record>
+
+        <!-- Attribution automatique aux administrateurs système -->
+        <record id="base.group_erp_manager" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('group_ordre_paiement_admin'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Test / temp files
+tmp_*.ps1
+test_*.pdf
+test_vp.html
+extracted_*.txt
+
+# Backups & dumps (DB backups go to D:\odoo backup, not git)
+backups/
+*.dump
+*.zip
+
+# Tooling / IDE
+.clawhub/
+.vscode/
+.idea/
+*.code-workspace
+
+# OS junk
+Thumbs.db
+Desktop.ini
+addons;C/
+
+# Large binary assets (keep source in repo, skip generated)
+*.orig
+addons/check_sig*
+openclaw-odoo-skill/

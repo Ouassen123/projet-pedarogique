@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================= -->
+    <!-- LIST VIEW -->
+    <!-- ========================= -->
+    <record id="view_depense_urgence_list" model="ir.ui.view">
+        <field name="name">depense.urgence.list</field>
+        <field name="model">depense.urgence</field>
+        <field name="arch" type="xml">
+            <list string="Dépenses Urgentes">
+                <field name="numero_bc"/>
+                <field name="date_bc"/>
+                <field name="exercice_origine"/>
+                <field name="budget_rubrique_id"/>
+                <field name="intitule_rubrique"/>
+                <field name="beneficiaire_id"/>
+                <field name="nature_depense_id"/>
+                <field name="mode_engagement"/>
+                <field name="rap"/>
+                <field name="montant"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"
+                       decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ========================= -->
+    <!-- FORM VIEW -->
+    <!-- ========================= -->
+    <record id="view_depense_urgence_form" model="ir.ui.view">
+        <field name="name">depense.urgence.form</field>
+        <field name="model">depense.urgence</field>
+        <field name="arch" type="xml">
+            <form string="Dépense Urgente">
+                <header>
+                    <button name="action_confirm" string="Confirmer" type="object"
+                            invisible="state != 'draft'" class="btn-primary"/>
+                    <button name="action_draft" string="Remettre en Brouillon" type="object"
+                            invisible="state != 'cancel'"/>
+                    <button name="action_cancel" string="Annuler" type="object"
+                            invisible="state not in ['draft', 'confirmed']" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,cancel"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="numero_bc" string="N° Bon de Commande Manuel"/>
+                        <h1>
+                            <field name="numero_bc" placeholder="ex. BC-URG-2026-001" readonly="state != 'draft'"/>
+                        </h1>
+                    </div>
+
+                    <group string="Informations Générales et Engagement" col="2">
+                        <group>
+                            <field name="date_bc" readonly="state != 'draft'"/>
+                            <field name="exercice_origine" readonly="state != 'draft'"/>
+                            <field name="mode_engagement" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="beneficiaire_id" readonly="state != 'draft'"/>
+                            <field name="nature_depense_id" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <group string="Imputation Budgétaire" col="2">
+                        <group>
+                            <field name="budget_rubrique_id" readonly="state != 'draft'"/>
+                            <field name="intitule_rubrique" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="code_cgnc" readonly="1"/>
+                            <field name="chapitre" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Montants et Crédit" col="2">
+                        <group>
+                            <field name="rap" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="montant" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ========================= -->
+    <!-- SEARCH VIEW -->
+    <!-- ========================= -->
+    <record id="view_depense_urgence_search" model="ir.ui.view">
+        <field name="name">depense.urgence.search</field>
+        <field name="model">depense.urgence</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Dépenses Urgentes">
+                <field name="numero_bc"/>
+                <field name="beneficiaire_id"/>
+                <field name="budget_rubrique_id"/>
+                <field name="nature_depense_id"/>
+                <field name="exercice_origine"/>
+                
+                <filter name="filter_draft" string="Brouillon" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_confirmed" string="Confirmé" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_cancel" string="Annulé" domain="[('state', '=', 'cancel')]"/>
+
+                <separator/>
+
+                <group>
+                    <filter name="group_by_exercice" string="Exercice d'origine" context="{'group_by': 'exercice_origine'}"/>
+                    <filter name="group_by_beneficiaire" string="Bénéficiaire" context="{'group_by': 'beneficiaire_id'}"/>
+                    <filter name="group_by_rubrique" string="Rubrique Budgétaire" context="{'group_by': 'budget_rubrique_id'}"/>
+                    <filter name="group_by_nature" string="Nature de dépense" context="{'group_by': 'nature_depense_id'}"/>
+                    <filter name="group_by_state" string="État" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ========================= -->
+    <!-- ACTION -->
+    <!-- ========================= -->
+    <record id="action_depense_urgence" model="ir.actions.act_window">
+        <field name="name">Dépenses Urgentes</field>
+        <field name="res_model">depense.urgence</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_depense_urgence_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer une nouvelle dépense urgente issue d'un bon de commande manuel.
+            </p>
+        </field>
+    </record>
+
+</odoo>

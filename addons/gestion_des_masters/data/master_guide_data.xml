@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <record id="guide_bienvenue" model="master.guide.section">
+            <field name="sequence">1</field>
+            <field name="icon">fa-home</field>
+            <field name="name">Bienvenue - comment utiliser l'application</field>
+            <field name="summary">Les 5 espaces de travail et les notions à connaître.</field>
+            <field name="menu_path">Menu principal (icône carrée en haut à gauche)</field>
+            <field name="content"><![CDATA[
+<h3>Les 5 espaces de travail</h3>
+<ul>
+  <li><b>Gestion des Masters</b> : filières, modules, enseignants, candidats, emplois du temps des masters.</li>
+  <li><b>Gestion économique</b> : suivi des heures payantes, paiements des enseignants et ordres de paiement.</li>
+  <li><b>Gestion DCA</b> : diplômes du cycle d'approfondissement (Bac+3).</li>
+  <li><b>Gestion DCESS</b> : diplômes du cycle des études supérieures spécialisées (Bac+5).</li>
+  <li><b>Ressources humaines</b> : professeurs, personnel administratif, grades et échelles.</li>
+</ul>
+<h3>Notions importantes</h3>
+<ul>
+  <li><b>Temps normal (TN)</b> : cours de journée, <u>non payants</u>.</li>
+  <li><b>Temps aménagé (TA)</b> : cours du soir ou du week-end, <u>payants</u> : ils alimentent la gestion économique.</li>
+  <li><b>Filière divisée</b> : une filière qui a à la fois un temps normal et un temps aménagé. Sa fiche affiche les onglets Emploi TN, Emploi TA, Étudiants TN, Étudiants TA.</li>
+  <li><b>Année universitaire</b> : choisie en haut de l'écran, elle filtre les données affichées.</li>
+</ul>
+<h3>Changer de langue</h3>
+<p>Cliquez sur votre nom en haut à droite, puis <b>Préférences</b>, puis choisissez la langue <b>Français</b> ou <b>العربية</b>. L'interface passe de droite à gauche en arabe.</p>
+]]></field>
+        </record>
+
+        <record id="guide_masters" model="master.guide.section">
+            <field name="sequence">2</field>
+            <field name="icon">fa-graduation-cap</field>
+            <field name="name">Gestion des Masters</field>
+            <field name="summary">Le cœur de l'application : formations, enseignants, candidats, emplois du temps.</field>
+            <field name="menu_path">Gestion des Masters</field>
+            <field name="content"><![CDATA[
+<ul>
+  <li><b>Dashboard</b> : vue d'ensemble (chiffres clés, graphiques).</li>
+  <li><b>Filières</b> : la liste des masters. Chaque fiche contient les accréditations, les modules, les emplois du temps TN/TA et les étudiants TN/TA.</li>
+  <li><b>Candidalistes</b> : les candidats et étudiants inscrits (état du dossier, liste principale, attente, admis...).</li>
+  <li><b>Master Liste</b> : listes officielles par filière (admis, attente, refusés) prêtes à imprimer.</li>
+  <li><b>Modules</b> : les modules de chaque filière et semestre, avec leur professeur responsable.</li>
+  <li><b>Enseignants</b> : fiches des enseignants, charges horaires, séances planifiées et réalisées.</li>
+  <li><b>Emploi du temps</b> : <i>Temps normal (TN)</i>, <i>Temps aménagé (TA)</i>, toutes les séances, planning hebdomadaire, séances récurrentes.</li>
+  <li><b>Salles</b> et <b>Disponibilité des salles</b> : liste des salles et vérification des créneaux libres.</li>
+  <li><b>Accréditations</b> : suivi des accréditations des filières.</li>
+  <li><b>Configuration</b> : années, semestres, départements, grades, spécialités, conventions de stage, documents, alertes automatiques...</li>
+</ul>
+<h3>Astuce : créer un emploi du temps</h3>
+<p>Ouvrez la filière, puis l'onglet <b>Emploi TN</b> ou <b>Emploi TA</b> : une nouvelle séance prend automatiquement le bon régime. Pour répéter une séance chaque semaine, utilisez <b>Emploi du temps &gt; Séances récurrentes</b>.</p>
+]]></field>
+        </record>
+
+        <record id="guide_economique" model="master.guide.section">
+            <field name="sequence">3</field>
+            <field name="icon">fa-money</field>
+            <field name="name">Gestion économique</field>
+            <field name="summary">Heures payantes, paiements des enseignants et ordres de paiement.</field>
+            <field name="menu_path">Gestion économique</field>
+            <field name="content"><![CDATA[
+<ul>
+  <li><b>Tableau des interventions</b> : une ligne par séance payante (temps aménagé), avec le professeur, le grade et le montant.</li>
+  <li><b>Conflits</b> : séances en conflit (même professeur ou même salle au même moment).</li>
+  <li><b>Remplacements</b> : demandes de remplacement d'un enseignant, à valider ou refuser.</li>
+  <li><b>Paiements</b> : paiement d'un enseignant sur une période, calculé à partir de ses séances <u>réalisées et payantes</u>.</li>
+  <li><b>Ordres de paiement</b> : le circuit financier complet (tableau de bord, ordres, engagements, journal financier, trésorerie, configuration budgétaire).</li>
+</ul>
+<h3>Parcours d'un paiement</h3>
+<ol>
+  <li>Marquer les séances comme <b>réalisées</b>.</li>
+  <li>Créer un <b>Paiement</b>, fixer les taux horaires, cliquer <b>Calculer</b> puis <b>Valider</b>.</li>
+  <li>Cliquer <b>Créer l'ordre de paiement</b> : l'ordre est créé automatiquement.</li>
+  <li>Compléter l'imputation, soumettre et faire valider l'ordre.</li>
+  <li>Quand l'ordre est <b>Payé</b>, le paiement de l'enseignant passe lui aussi à <b>Payé</b>.</li>
+</ol>
+]]></field>
+        </record>
+
+        <record id="guide_dca" model="master.guide.section">
+            <field name="sequence">4</field>
+            <field name="icon">fa-file-text-o</field>
+            <field name="name">Gestion DCA</field>
+            <field name="summary">Cycle d'approfondissement (Bac+3) : étudiants, emplois du temps, diplômes.</field>
+            <field name="menu_path">Gestion DCA</field>
+            <field name="content"><![CDATA[
+<ul>
+  <li><b>Filières</b>, <b>Modules</b>, <b>Candidalistes</b> et <b>Emploi du temps</b> (TN / TA) du cycle DCA.</li>
+  <li><b>Liste des inscrits (DU)</b> : étudiants inscrits au diplôme d'université, importables depuis Excel.</li>
+  <li><b>Lieux de naissance</b> : à compléter (français et arabe) avant l'impression des diplômes.</li>
+  <li><b>Diplômes</b> : un diplôme par étudiant. Boutons <b>Imprimer PDF</b> et <b>Imprimer Word</b> (modifiable à la main).</li>
+  <li><b>Impression diplômes en masse</b> : choisir les étudiants, générer, prévisualiser puis imprimer en une fois.</li>
+</ul>
+<p>Une correction de nom (français ou arabe) faite sur l'étudiant ou sur le diplôme est appliquée aux deux.</p>
+]]></field>
+        </record>
+
+        <record id="guide_dcess" model="master.guide.section">
+            <field name="sequence">5</field>
+            <field name="icon">fa-university</field>
+            <field name="name">Gestion DCESS</field>
+            <field name="summary">Cycle des études supérieures spécialisées (Bac+5).</field>
+            <field name="menu_path">Gestion DCESS</field>
+            <field name="content"><![CDATA[
+<p>Même fonctionnement que la Gestion DCA, pour les filières du cycle DCESS :</p>
+<ul>
+  <li>Filières, modules, candidats et emplois du temps (TN / TA).</li>
+  <li>Liste des inscrits (DU) et lieux de naissance.</li>
+  <li>Diplômes avec impression PDF et Word.</li>
+</ul>
+]]></field>
+        </record>
+
+        <record id="guide_rh" model="master.guide.section">
+            <field name="sequence">6</field>
+            <field name="icon">fa-users</field>
+            <field name="name">Ressources humaines</field>
+            <field name="summary">Personnel enseignant et administratif.</field>
+            <field name="menu_path">Ressources humaines</field>
+            <field name="content"><![CDATA[
+<ul>
+  <li><b>Tous les employés</b> : l'ensemble du personnel.</li>
+  <li><b>Professeurs de la faculté</b> : enseignants permanents et vacataires.</li>
+  <li><b>Administratifs</b> : personnel administratif.</li>
+  <li><b>Échelles</b>, <b>Échelons</b> et <b>Méthodes de recrutement</b> : référentiels de carrière utilisés pour les grades et taux horaires.</li>
+</ul>
+]]></field>
+        </record>
+
+        <record id="guide_tn_ta" model="master.guide.section">
+            <field name="sequence">7</field>
+            <field name="icon">fa-clock-o</field>
+            <field name="name">Temps normal et temps aménagé</field>
+            <field name="summary">Comment l'application distingue les cours payants des non payants.</field>
+            <field name="menu_path">Fiche d'une filière &gt; onglets Emploi TN / Emploi TA</field>
+            <field name="content"><![CDATA[
+<table class="table table-sm">
+  <tr><th></th><th>Temps normal (TN)</th><th>Temps aménagé (TA)</th></tr>
+  <tr><td>Horaires habituels</td><td>Journée (8h - 18h)</td><td>Soir et week-end (18h - 21h)</td></tr>
+  <tr><td>Payant</td><td>Non</td><td>Oui</td></tr>
+  <tr><td>Gestion économique</td><td>Non pris en compte</td><td>Alimente les paiements</td></tr>
+</table>
+<p>Une même filière peut avoir les deux régimes : on la marque alors comme <b>Filière divisée</b> et chaque régime a ses propres séances et ses propres étudiants.</p>
+]]></field>
+        </record>
+
+        <record id="guide_conflits" model="master.guide.section">
+            <field name="sequence">8</field>
+            <field name="icon">fa-exclamation-triangle</field>
+            <field name="name">Contrôler les conflits et séparer Droit / Économie</field>
+            <field name="summary">Repérer les séances qui se chevauchent et filtrer par domaine.</field>
+            <field name="menu_path">Gestion des Masters &gt; Emploi du temps &gt; Planning hebdomadaire</field>
+            <field name="content"><![CDATA[
+<h3>Séances en conflit</h3>
+<ul>
+  <li>Une séance est <b>en conflit</b> quand le même enseignant ou la même salle est déjà pris sur le même créneau par une autre séance.</li>
+  <li>Dans <b>Emploi du temps &gt; Toutes les séances</b>, utilisez le filtre <b>En conflit</b> ou la colonne <b>Conflit</b>.</li>
+  <li>Dans le <b>Planning hebdomadaire</b>, ces séances ont un cadre rouge et la mention <b>conflit</b>.</li>
+  <li>Pour corriger : ouvrez la séance et changez l'horaire, la salle ou l'enseignant. L'indicateur se met à jour tout seul, pour les deux séances concernées.</li>
+</ul>
+<h3>Droit ou Économie et gestion</h3>
+<ul>
+  <li>Chaque département a un <b>domaine</b> : Droit, Économie et gestion ou Autre.</li>
+  <li>Chaque filière reprend le domaine de son département.</li>
+  <li>Le <b>Planning hebdomadaire</b> permet de filtrer par domaine, pour ne voir que les masters de droit ou que ceux d'économie et gestion.</li>
+</ul>
+]]></field>
+        </record>
+
+        <record id="guide_diplomes" model="master.guide.section">
+            <field name="sequence">9</field>
+            <field name="icon">fa-print</field>
+            <field name="name">Imprimer les diplômes</field>
+            <field name="summary">Du dossier de l'étudiant au diplôme PDF ou Word.</field>
+            <field name="menu_path">Gestion DCA / Gestion DCESS &gt; Diplômes</field>
+            <field name="content"><![CDATA[
+<ol>
+  <li>Vérifiez le <b>nom</b> et le <b>lieu de naissance</b> (français et arabe) de chaque étudiant, page <i>Lieux de naissance</i>.</li>
+  <li>Générez les diplômes avec <b>Impression diplômes en masse</b>.</li>
+  <li>Cochez les diplômes dans la liste <b>Diplômes</b>.</li>
+  <li>Cliquez <b>Imprimer PDF</b> pour l'impression officielle, ou <b>Imprimer Word</b> pour un document que vous pouvez corriger à la main.</li>
+</ol>
+<p>L'aperçu n'enregistre pas le diplôme comme imprimé ; l'impression PDF le fait.</p>
+]]></field>
+        </record>
+
+        <record id="guide_langue" model="master.guide.section">
+            <field name="sequence">10</field>
+            <field name="icon">fa-language</field>
+            <field name="name">Utiliser l'application en arabe</field>
+            <field name="summary">Passer l'interface du français à l'arabe, et inversement.</field>
+            <field name="menu_path">Votre nom (en haut à droite) &gt; Préférences</field>
+            <field name="content"><![CDATA[
+<ol>
+  <li>Cliquez sur votre nom en haut à droite, puis sur <b>Préférences</b>.</li>
+  <li>Dans <b>Langue</b>, choisissez <b>العربية</b> (ou <b>Français</b> pour revenir).</li>
+  <li>Enregistrez : la page se recharge et l'interface s'affiche de droite à gauche.</li>
+</ol>
+<p>Les menus, ce guide et les libellés principaux sont traduits. Les données saisies (noms, filières, modules) restent telles qu'elles ont été écrites.</p>
+]]></field>
+        </record>
+
+    </data>
+</odoo>

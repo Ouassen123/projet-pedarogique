@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_master_convention_stage_list" model="ir.ui.view">
+        <field name="name">master.convention.stage.list</field>
+        <field name="model">master.convention.stage</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date_demande"/>
+                <field name="etudiant_nom"/>
+                <field name="filiere_id"/>
+                <field name="organisme_nom"/>
+                <field name="stage_theme"/>
+                <field name="stage_date_debut"/>
+                <field name="stage_date_fin"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_convention_stage_form" model="ir.ui.view">
+        <field name="name">master.convention.stage.form</field>
+        <field name="model">master.convention.stage</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print_convention" type="object" string="🖨️ Imprimer" class="btn-primary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,imprimee"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Étudiant">
+                            <field name="etudiant_id" options="{'no_create': True}"/>
+                            <field name="etudiant_nom"/>
+                            <field name="etudiant_adresse"/>
+                            <field name="etudiant_tel"/>
+                            <field name="etudiant_email"/>
+                            <field name="filiere_id"/>
+                        </group>
+
+                        <group string="Stage">
+                            <field name="annee_universitaire"/>
+                            <field name="stage_theme"/>
+                            <field name="stage_date_debut"/>
+                            <field name="stage_date_fin"/>
+                        </group>
+                    </group>
+
+                    <group string="Organisme d'accueil">
+                        <group>
+                            <field name="organisme_nom"/>
+                            <field name="organisme_adresse"/>
+                            <field name="organisme_tel"/>
+                            <field name="organisme_fax"/>
+                        </group>
+                        <group>
+                            <field name="organisme_site"/>
+                            <field name="organisme_email"/>
+                            <field name="organisme_representant"/>
+                        </group>
+                    </group>
+
+                    <group string="Signature">
+                        <group>
+                            <field name="lieu_signature"/>
+                        </group>
+                        <group>
+                            <field name="date_signature"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_convention_stage" model="ir.actions.act_window">
+        <field name="name">Conventions de stage</field>
+        <field name="res_model">master.convention.stage</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

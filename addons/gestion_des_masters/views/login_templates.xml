@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Nom de la faculté sur la page de connexion -->
+    <template id="login_layout_faculty_name" name="Login - Nom faculté" inherit_id="web.login_layout">
+        <xpath expr="//div[hasclass('text-center','pb-3','border-bottom','mb-4')]" position="inside">
+            <div class="mt-2">
+                <div class="fw-bold" style="color:#1F3864; font-size:14px; line-height:1.3;">Faculté d'Économie et de Gestion de Tanger</div>
+                <div class="text-muted" style="font-size:11px;">Université Abdelmalek Essaâdi</div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_master_candidaliste_generate_diplomes_wizard_form" model="ir.ui.view">
+        <field name="name">master.candidaliste.generate.diplomes.wizard.form</field>
+        <field name="model">master.candidaliste.generate.diplomes.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Générer les diplômes DCA">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="annee_id"/>
+                            <field name="selected_count" readonly="1"/>
+                            <field name="created_count" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="existing_count" readonly="1"/>
+                            <field name="ignored_count" readonly="1"/>
+                            <field name="error_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Détail">
+                        <field name="line_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="candidate_id"/>
+                                <field name="cne"/>
+                                <field name="cin"/>
+                                <field name="state"/>
+                                <field name="reason"/>
+                                <field name="recommendation"/>
+                                <field name="diplome_id"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_apply" type="object" string="Lancer la génération" class="btn-primary"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

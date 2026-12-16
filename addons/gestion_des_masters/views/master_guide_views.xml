@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_master_guide_section_kanban" model="ir.ui.view">
+        <field name="name">master.guide.section.kanban</field>
+        <field name="model">master.guide.section</field>
+        <field name="arch" type="xml">
+            <kanban create="0" class="o_kanban_mobile" records_draggable="0">
+                <field name="name"/>
+                <field name="icon"/>
+                <field name="summary"/>
+                <field name="menu_path"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start gap-3 p-2">
+                            <i t-attf-class="fa #{record.icon.raw_value} fa-2x text-primary mt-1" role="img" title="Section"/>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold fs-4"><field name="name"/></div>
+                                <div class="text-muted"><field name="summary"/></div>
+                                <div class="mt-1 small"><i class="fa fa-map-marker me-1" role="img" title="Menu"/><field name="menu_path"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_master_guide_section_form" model="ir.ui.view">
+        <field name="name">master.guide.section.form</field>
+        <field name="model">master.guide.section</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="not context.get('guide_edit')"/></h1>
+                        <h4 class="text-muted"><field name="summary" readonly="not context.get('guide_edit')"/></h4>
+                        <div><i class="fa fa-map-marker me-1" role="img" title="Menu"/><field name="menu_path" class="oe_inline" readonly="not context.get('guide_edit')"/></div>
+                    </div>
+                    <field name="content" readonly="not context.get('guide_edit')"/>
+                    <group invisible="not context.get('guide_edit')">
+                        <field name="sequence"/>
+                        <field name="icon"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_guide_section_list" model="ir.ui.view">
+        <field name="name">master.guide.section.list</field>
+        <field name="model">master.guide.section</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="summary"/>
+                <field name="menu_path"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_master_guide_section" model="ir.actions.act_window">
+        <field name="name">Guide d'utilisation</field>
+        <field name="res_model">master.guide.section</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Le guide est vide.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_master_guide_root" name="Guide d'utilisation" action="action_master_guide_section" sequence="300"/>
+</odoo>

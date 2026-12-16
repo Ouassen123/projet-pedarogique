@@ -1,0 +1,578 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================
+         EMPLOI DU TEMPS - VUES
+         ============================================ -->
+
+    <!-- SEARCH VIEW -->
+    <record id="view_master_emploi_temps_search" model="ir.ui.view">
+        <field name="name">master.emploi.temps.search</field>
+        <field name="model">master.emploi.temps</field>
+        <field name="arch" type="xml">
+            <search string="Emploi du temps">
+                <field name="module_id"/>
+                <field name="element_module_id"/>
+                <field name="enseignant_id"/>
+                <field name="enseignant_remplacement_id"/>
+                <field name="enseignant_effectif_id"/>
+                <field name="filiere_id"/>
+                <field name="departement_id"/>
+                <field name="semestre_id"/>
+                <field name="annee_id"/>
+                <field name="salle_id"/>
+                <separator/>
+                <filter string="Planifié" name="state_planifie" domain="[('state','=','planifie')]"/>
+                <filter string="Réalisé" name="state_realise" domain="[('state','=','realise')]"/>
+                <filter string="Annulé" name="state_annule" domain="[('state','=','annule')]"/>
+                <separator/>
+                <filter string="Cours" name="type_cours" domain="[('type_seance','=','cours')]"/>
+                <filter string="TD" name="type_td" domain="[('type_seance','=','td')]"/>
+                <filter string="TP" name="type_tp" domain="[('type_seance','=','tp')]"/>
+                <filter string="Évaluation" name="type_eval" domain="[('type_seance','=','evaluation')]"/>
+                <separator/>
+                <filter string="Salle de cours" name="room_cours" domain="[('salle_id.type_salle','=','cours')]"/>
+                <filter string="Salle de TD" name="room_td" domain="[('salle_id.type_salle','=','td')]"/>
+                <filter string="Salle de TP" name="room_tp" domain="[('salle_id.type_salle','=','tp')]"/>
+                <filter string="Amphi" name="room_amphi" domain="[('salle_id.type_salle','=','amphi')]"/>
+                <filter string="Salle active" name="room_active" domain="[('salle_id.active','=',True)]"/>
+                <filter string="Salle inactive" name="room_inactive" domain="[('salle_id.active','=',False)]"/>
+                <separator/>
+                <filter string="Temps normal" name="regime_normal" domain="[('temps_regime','=','normal')]"/>
+                <filter string="Temps aménagé" name="regime_amenage" domain="[('temps_regime','=','amenage')]"/>
+                <filter string="Les deux" name="regime_les_deux" domain="[('temps_regime','=','les_deux')]"/>
+                <separator/>
+                <filter string="En conflit (enseignant ou salle)" name="en_conflit" domain="[('en_conflit','=',True)]"/>
+                <filter string="Séances fixes 🔒" name="est_fixe" domain="[('est_fixe','=',True)]"/>
+                <filter string="Séances non fixes" name="non_fixe" domain="[('est_fixe','=',False)]"/>
+                <separator/>
+                <filter string="Payant" name="payant" domain="[('est_payant','=',True)]"/>
+                <filter string="Non payant" name="non_payant" domain="[('est_payant','=',False)]"/>
+                <separator/>
+                <filter string="Filière" name="group_by_filiere" context="{'group_by':'filiere_id'}"/>
+                <filter string="Enseignant" name="group_by_enseignant" context="{'group_by':'enseignant_id'}"/>
+                <filter string="Remplaçant" name="group_by_remplacement" context="{'group_by':'enseignant_remplacement_id'}"/>
+                <filter string="Professeur effectif" name="group_by_effectif" context="{'group_by':'enseignant_effectif_id'}"/>
+                <filter string="Module" name="group_by_module" context="{'group_by':'module_id'}"/>
+                <filter string="Département" name="group_by_departement" context="{'group_by':'departement_id'}"/>
+                <filter string="Jour" name="group_by_jour" context="{'group_by':'jour_semaine'}"/>
+                <filter string="Type" name="group_by_type" context="{'group_by':'type_seance'}"/>
+                <filter string="Payant" name="group_by_payant" context="{'group_by':'est_payant'}"/>
+                <filter string="Semestre" name="group_by_semestre" context="{'group_by':'semestre_id'}"/>
+                <filter string="Année" name="group_by_annee" context="{'group_by':'annee_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- CALENDAR VIEW -->
+    <record id="view_master_emploi_temps_calendar" model="ir.ui.view">
+        <field name="name">master.emploi.temps.calendar</field>
+        <field name="model">master.emploi.temps</field>
+        <field name="arch" type="xml">
+            <calendar string="Emploi du temps"
+                      date_start="date_start_datetime"
+                      date_stop="date_stop_datetime"
+                      mode="week"
+                      color="calendar_color"
+                      event_open_popup="true"
+                      quick_create="true"
+                      form_view_id="view_master_emploi_temps_form_quick"
+                      scales="day,week,month"
+                      create="true"
+                      delete="true">
+                <field name="calendar_display"/>
+                <field name="display_name"/>
+                <field name="date"/>
+                <field name="module_id"/>
+                <field name="enseignant_id"/>
+                <field name="filiere_id"/>
+                <field name="salle_id"/>
+                <field name="type_seance"/>
+                <field name="heure_debut" widget="float_time"/>
+                <field name="heure_fin" widget="float_time"/>
+                <field name="color"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- QUICK FORM VIEW (simplified for calendar quick create) -->
+    <record id="view_master_emploi_temps_form_quick" model="ir.ui.view">
+        <field name="name">master.emploi.temps.form.quick</field>
+        <field name="model">master.emploi.temps</field>
+        <field name="priority">10</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_realiser" type="object" string="Marquer réalisé" class="oe_highlight" invisible="state != 'planifie'"/>
+                    <button name="action_annuler" type="object" string="Annuler" invisible="state == 'annule'"/>
+                    <button name="action_replanifier" type="object" string="Replanifier" invisible="state == 'planifie'"/>
+                    <button name="action_open_bulk_presence_wizard" type="object" string="Présences groupées" icon="fa-users" invisible="not presence_ids"/>
+                    <button name="action_print_presence_sheet" type="object" string="Feuille de présence" icon="fa-print" invisible="not presence_ids"/>
+                    <field name="state" widget="statusbar" statusbar_visible="planifie,realise,annule"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="module_id" placeholder="Sélectionner un module" domain="[('filiere_id','=',filiere_id)]"/></h1>
+                    </div>
+                    <div class="alert alert-info mb-3" role="alert">
+                        <strong>Conseil :</strong> choisissez un module, puis vérifiez l'enseignant et la salle proposés automatiquement.
+                        Les séances parallèles sont autorisées si les salles et enseignants sont différents.
+                    </div>
+                    <group>
+                        <group string="Cours">
+                            <field name="filiere_id" invisible="context.get('default_filiere_id')"/>
+                            <field name="module_id" domain="[('filiere_id','=',filiere_id)]"/>
+                            <field name="element_module_id" invisible="not available_element_ids" options="{'no_create': True}"/>
+                            <field name="enseignant_id" options="{'no_create': False, 'create_name': 'Créer un nouvel enseignant'}"/>
+                            <field name="enseignant_remplacement_id"/>
+                            <field name="enseignant_effectif_id" readonly="1"/>
+                            <field name="type_seance" widget="radio"/>
+                        </group>
+                        <group string="Horaire &amp; Lieu">
+                            <field name="date"/>
+                            <field name="jour_semaine" readonly="1"/>
+                            <field name="heure_debut" widget="float_time"/>
+                            <field name="heure_fin" widget="float_time"/>
+                            <field name="duree" widget="float_time" readonly="1"/>
+                            <field name="salle_id"/>
+                            <field name="salle_capacite" readonly="1" invisible="not salle_id"/>
+                            <field name="salle_type" readonly="1" invisible="not salle_id"/>
+                            <field name="salle_active" readonly="1" invisible="not salle_id"/>
+                            <field name="est_fixe"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Couleur">
+                            <field name="color" widget="selection_badge" options="{'horizontal': true}"/>
+                        </group>
+                        <group string="Régime">
+                            <field name="temps_regime" widget="radio"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-light border mb-3" role="status">
+                        <strong>Légende :</strong>
+                        <span class="badge bg-primary me-2">📘 Cours</span>
+                        <span class="badge bg-success me-2">🧩 TD</span>
+                        <span class="badge bg-warning text-dark me-2">🛠️ TP</span>
+                        <span class="badge bg-danger me-2">📝 Évaluation</span>
+                        <span class="ms-2 text-muted">Les événements du calendrier sont affichés comme des cartes compactes avec salle, professeur et horaire.</span>
+                    </div>
+                    <notebook>
+                        <page string="Liste de présence">
+                            <field name="presence_ids" context="{'default_emploi_temps_id': id}">
+                                <list editable="bottom">
+                                    <button name="action_set_present" type="object" icon="fa-check" title="Présent" class="btn-success"/>
+                                    <button name="action_set_absent" type="object" icon="fa-times" title="Absent" class="btn-danger"/>
+                                    <button name="action_set_excuse" type="object" icon="fa-minus" title="Excusé" class="btn-secondary"/>
+                                    <field name="candidaliste_id" domain="[('filiere_id','=',parent.filiere_id), ('state','=','admis')]"/>
+                                    <field name="candidat_num_dossier" readonly="1"/>
+                                    <field name="groupe_etude" optional="show"/>
+                                    <field name="candidat_state" widget="badge" decoration-success="candidat_state == 'admis'" readonly="1"/>
+                                    <field name="candidat_temps_regime" widget="badge" decoration-info="candidat_temps_regime == 'normal'" decoration-warning="candidat_temps_regime == 'amenage'" readonly="1"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'present'" decoration-danger="state == 'absent'" decoration-warning="state == 'excuse'" decoration-info="state == 'attente'"/>
+                                </list>
+                            </field>
+                            <group string="Résumé" class="mt-3">
+                                <group>
+                                    <button name="action_generer_presences" type="object" string="Générer présences" class="btn-primary"/>
+                                    <button name="action_marquer_tous_presents" type="object" string="Tout présent" class="btn-success mt-2"/>
+                                    <button name="action_marquer_tous_absents" type="object" string="Tout absent" class="btn-warning mt-2"/>
+                                </group>
+                                <group>
+                                    <field name="effectif_admis" readonly="1"/>
+                                    <field name="effectif_present" readonly="1"/>
+                                    <field name="effectif_absent" readonly="1"/>
+                                    <field name="taux_presence" widget="progressbar"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- LIST VIEW -->
+    <record id="view_master_emploi_temps_list" model="ir.ui.view">
+        <field name="name">master.emploi.temps.list</field>
+        <field name="model">master.emploi.temps</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'realise'"
+                  decoration-danger="state == 'annule'"
+                  decoration-info="state == 'planifie'"
+                  decoration-warning="temps_regime == 'amenage'"
+                  decoration-muted="temps_regime == 'normal'">
+                <field name="date"/>
+                <field name="jour_semaine" widget="badge"/>
+                <field name="heure_debut" widget="float_time"/>
+                <field name="heure_fin" widget="float_time"/>
+                <field name="duree" widget="float_time"/>
+                <field name="filiere_id"/>
+                <field name="departement_id" optional="show"/>
+                <field name="module_id"/>
+                <field name="element_module_id" optional="hide"/>
+                <field name="enseignant_id"/>
+                <field name="enseignant_remplacement_id" optional="show"/>
+                <field name="enseignant_effectif_id" optional="show"/>
+                <field name="type_seance" widget="badge" decoration-info="type_seance == 'cours'" decoration-warning="type_seance == 'td'" decoration-success="type_seance == 'tp'" decoration-danger="type_seance == 'evaluation'"/>
+                <field name="temps_regime" widget="badge" decoration-info="temps_regime == 'normal'" decoration-warning="temps_regime == 'amenage'" decoration-success="temps_regime == 'les_deux'"/>
+                <field name="est_payant" string="Payant" optional="hide"/>
+                <field name="en_conflit" string="Conflit" widget="boolean_toggle" readonly="1" optional="show"/>
+                <field name="est_fixe" string="Fixe" widget="boolean_toggle" optional="show"/>
+                <field name="salle_id" optional="show"/>
+                <field name="salle_type" optional="show"/>
+                <field name="salle_active" optional="hide"/>
+                <field name="semestre_id" optional="hide"/>
+                <field name="annee_id" optional="hide"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_master_emploi_temps_form" model="ir.ui.view">
+        <field name="name">master.emploi.temps.form</field>
+        <field name="model">master.emploi.temps</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_realiser" type="object" string="Marquer réalisé" class="oe_highlight" invisible="state != 'planifie'"/>
+                    <button name="action_annuler" type="object" string="Annuler" invisible="state == 'annule'"/>
+                    <button name="action_replanifier" type="object" string="Replanifier" invisible="state == 'planifie'"/>
+                    <button name="action_open_bulk_presence_wizard" type="object" string="Présences groupées" icon="fa-users" invisible="not presence_ids"/>
+                    <button name="action_print_presence_sheet" type="object" string="Feuille de présence" icon="fa-print" invisible="not presence_ids"/>
+                    <field name="state" widget="statusbar" statusbar_visible="planifie,realise,annule"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_generer_presences" type="object" class="oe_stat_button" icon="fa-users">
+                            <div class="o_stat_info">
+                                <field name="effectif_admis" class="o_stat_value"/>
+                                <span class="o_stat_text">Admis filière</span>
+                            </div>
+                        </button>
+                        <button type="object" class="oe_stat_button" icon="fa-check text-success" disabled="1">
+                            <div class="o_stat_info">
+                                <field name="effectif_present" class="o_stat_value"/>
+                                <span class="o_stat_text">Présents</span>
+                            </div>
+                        </button>
+                        <button type="object" class="oe_stat_button" icon="fa-times text-danger" disabled="1">
+                            <div class="o_stat_info">
+                                <field name="effectif_absent" class="o_stat_value"/>
+                                <span class="o_stat_text">Absents</span>
+                            </div>
+                        </button>
+                        <button name="action_cloturer_presences" type="object" class="oe_stat_button" icon="fa-lock" invisible="presences_cloturees">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Clôturer</span>
+                            </div>
+                        </button>
+                        <button name="action_rouvrir_presences" type="object" class="oe_stat_button" icon="fa-unlock" invisible="not presences_cloturees">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Réouvrir</span>
+                            </div>
+                        </button>
+                        <button name="action_open_bulk_presence_wizard" type="object" class="oe_stat_button" icon="fa-user-edit" invisible="not presence_ids">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Mise à jour groupée</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="module_id" placeholder="Sélectionner un module"/></h1>
+                    </div>
+                    <div class="alert alert-info mb-3" role="alert">
+                        Séance rapide : module + enseignant + salle + horaire. Les conflits de salle et d'enseignant sont bloqués automatiquement.
+                    </div>
+                    <div class="alert alert-success mb-3" role="status" invisible="not presences_cloturees">
+                        <i class="fa fa-check-circle me-2" title="Clôturé"/>
+                        <strong>Présences clôturées :</strong> la liste de présence est verrouillée pour cette séance.
+                    </div>
+                    <group>
+                        <group string="Planification">
+                            <field name="filiere_id"/>
+                            <field name="module_id" domain="[('filiere_id','=',filiere_id)]"/>
+                            <field name="element_module_id" invisible="not available_element_ids" options="{'no_create': True}"/>
+                            <field name="enseignant_id" options="{'no_create': False, 'create_name': 'Créer un nouvel enseignant'}"/>
+                            <field name="enseignant_remplacement_id"/>
+                            <field name="enseignant_effectif_id" readonly="1"/>
+                            <field name="semestre_id"/>
+                            <field name="annee_id"/>
+                        </group>
+                        <group string="Horaire &amp; Lieu">
+                            <field name="date"/>
+                            <field name="jour_semaine" readonly="1"/>
+                            <field name="heure_debut" widget="float_time"/>
+                            <field name="heure_fin" widget="float_time"/>
+                            <field name="duree" widget="float_time" readonly="1"/>
+                            <field name="salle_id" options="{'no_create': False}"/>
+                            <field name="salle_capacite" readonly="1" invisible="not salle_id"/>
+                            <field name="salle_type" readonly="1" invisible="not salle_id"/>
+                            <field name="salle_active" readonly="1" invisible="not salle_id"/>
+                            <field name="est_fixe"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Détails">
+                            <field name="type_seance" widget="radio"/>
+                            <field name="temps_regime" widget="radio"/>
+                            <field name="presences_cloturees" invisible="1"/>
+                        </group>
+                        <group string="Couleur du calendrier">
+                            <field name="color" widget="selection_badge" options="{'horizontal': true}"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-light border mb-3" role="status">
+                        <strong>Légende :</strong>
+                        <span class="badge bg-primary me-2">📘 Cours</span>
+                        <span class="badge bg-success me-2">🧩 TD</span>
+                        <span class="badge bg-warning text-dark me-2">🛠️ TP</span>
+                        <span class="badge bg-danger me-2">📝 Évaluation</span>
+                        <span class="ms-2 text-muted">Les cartes du calendrier sont affichées avec une ombre et des coins arrondis pour une lecture rapide.</span>
+                    </div>
+                    <notebook>
+                        <page string="Liste de présence">
+                            <field name="presence_ids" context="{'default_emploi_temps_id': id}">
+                                <list editable="bottom">
+                                    <button name="action_set_present" type="object" icon="fa-check" title="Présent" class="btn-success"/>
+                                    <button name="action_set_absent" type="object" icon="fa-times" title="Absent" class="btn-danger"/>
+                                    <button name="action_set_excuse" type="object" icon="fa-minus" title="Excusé" class="btn-secondary"/>
+                                    <field name="candidaliste_id" domain="[('filiere_id','=',parent.filiere_id), ('state','=','admis')]"/>
+                                    <field name="candidat_num_dossier" readonly="1"/>
+                                    <field name="groupe_etude" optional="show"/>
+                                    <field name="candidat_state" widget="badge" decoration-success="candidat_state == 'admis'" readonly="1"/>
+                                    <field name="candidat_temps_regime" widget="badge" decoration-info="candidat_temps_regime == 'normal'" decoration-warning="candidat_temps_regime == 'amenage'" readonly="1"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'present'" decoration-danger="state == 'absent'" decoration-warning="state == 'excuse'" decoration-info="state == 'attente'"/>
+                                </list>
+                            </field>
+                            <group string="Résumé de présence" class="mt-3">
+                                <group>
+                                    <field name="effectif_admis" readonly="1"/>
+                                    <field name="effectif_present" readonly="1"/>
+                                    <field name="effectif_absent" readonly="1"/>
+                                    <field name="taux_presence" widget="progressbar"/>
+                                </group>
+                                <group>
+                                    <div class="alert alert-warning" role="alert" invisible="salle_capacite == 0 or effectif_admis &lt;= salle_capacite">
+                                        <i class="fa fa-exclamation-triangle me-2" title="Attention"/>
+                                        <span>Le nombre d'admis (<field name="effectif_admis"/>) dépasse la capacité de la salle (<field name="salle_capacite"/> places).</span>
+                                    </div>
+                                    <div class="alert alert-success" role="alert" invisible="salle_capacite == 0 or effectif_admis &gt; salle_capacite">
+                                        <i class="fa fa-check-circle me-2" title="OK"/>
+                                        <span>Capacité salle : <field name="salle_capacite"/> places — Admis : <field name="effectif_admis"/>.</span>
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- PIVOT VIEW -->
+    <record id="view_master_emploi_temps_pivot" model="ir.ui.view">
+        <field name="name">master.emploi.temps.pivot</field>
+        <field name="model">master.emploi.temps</field>
+        <field name="arch" type="xml">
+            <pivot string="Heures par enseignant">
+                <field name="duree" type="measure"/>
+                <field name="enseignant_id" type="row"/>
+                <field name="module_id" type="row"/>
+                <field name="filiere_id" type="col"/>
+                <field name="type_seance" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- GRAPH VIEW -->
+    <record id="view_master_emploi_temps_graph" model="ir.ui.view">
+        <field name="name">master.emploi.temps.graph</field>
+        <field name="model">master.emploi.temps</field>
+        <field name="arch" type="xml">
+            <graph string="Heures par enseignant" type="bar">
+                <field name="enseignant_id" type="row"/>
+                <field name="duree" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ACTIONS -->
+    <record id="action_master_emploi_temps" model="ir.actions.act_window">
+        <field name="name">Emploi du temps</field>
+        <field name="res_model">master.emploi.temps</field>
+        <field name="view_mode">calendar,list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_master_emploi_temps_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Planifier une séance de cours</p>
+            <p>Cliquez sur un créneau du calendrier pour ajouter une séance.</p>
+        </field>
+    </record>
+
+    <record id="action_master_emploi_temps_tn" model="ir.actions.act_window">
+        <field name="name">Emploi du temps — Temps normal (TN)</field>
+        <field name="res_model">master.emploi.temps</field>
+        <field name="view_mode">calendar,list,form,pivot,graph</field>
+        <field name="domain">[('temps_regime','in',['normal','les_deux'])]</field>
+        <field name="context">{"default_temps_regime": "normal"}</field>
+        <field name="search_view_id" ref="view_master_emploi_temps_search"/>
+    </record>
+
+    <record id="action_master_emploi_temps_ta" model="ir.actions.act_window">
+        <field name="name">Emploi du temps — Temps aménagé (TA)</field>
+        <field name="res_model">master.emploi.temps</field>
+        <field name="view_mode">calendar,list,form,pivot,graph</field>
+        <field name="domain">[('temps_regime','in',['amenage','les_deux'])]</field>
+        <field name="context">{"default_temps_regime": "amenage"}</field>
+        <field name="search_view_id" ref="view_master_emploi_temps_search"/>
+    </record>
+
+    <record id="action_master_emploi_temps_weekly_menu" model="ir.actions.act_window">
+        <field name="name">Planning hebdomadaire</field>
+        <field name="res_model">master.emploi.temps.weekly</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_master_emploi_temps_recurring_menu" model="ir.actions.act_window">
+        <field name="name">Séances récurrentes</field>
+        <field name="res_model">master.emploi.temps.recurring.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_master_emploi_temps_root" name="Emploi du temps" parent="menu_gestion_des_masters_root" sequence="25"/>
+
+    <menuitem id="menu_master_emploi_temps_weekly" name="Planning hebdomadaire" parent="menu_master_emploi_temps_root" action="action_master_emploi_temps_weekly_menu" sequence="1"/>
+    <menuitem id="menu_master_emploi_temps_normal" name="Temps normal (TN)" parent="menu_master_emploi_temps_root" action="action_master_emploi_temps_tn" sequence="2"/>
+    <menuitem id="menu_master_emploi_temps_amenage" name="Temps aménagé (TA)" parent="menu_master_emploi_temps_root" action="action_master_emploi_temps_ta" sequence="3"/>
+    <menuitem id="menu_master_emploi_temps_all" name="Toutes les séances" parent="menu_master_emploi_temps_root" action="action_master_emploi_temps" sequence="4"/>
+    <menuitem id="menu_master_emploi_temps_recurring" name="Séances récurrentes" parent="menu_master_emploi_temps_root" action="action_master_emploi_temps_recurring_menu" sequence="5"/>
+
+    <record id="action_master_salle_availability_menu" model="ir.actions.act_window">
+        <field name="name">Disponibilité des salles</field>
+        <field name="res_model">master.salle.availability.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_master_emploi_temps_filiere" model="ir.actions.act_window">
+        <field name="name">Emploi du temps</field>
+        <field name="res_model">master.emploi.temps</field>
+        <field name="view_mode">calendar,list,form,pivot,graph</field>
+        <field name="domain">[("filiere_id", "=", active_id)]</field>
+        <field name="context">{"default_filiere_id": active_id}</field>
+        <field name="search_view_id" ref="view_master_emploi_temps_search"/>
+    </record>
+
+    <record id="action_master_emploi_temps_enseignant" model="ir.actions.act_window">
+        <field name="name">Emploi du temps</field>
+        <field name="res_model">master.emploi.temps</field>
+        <field name="view_mode">calendar,list,form,pivot,graph</field>
+        <field name="domain">[("enseignant_id", "=", active_id)]</field>
+        <field name="context">{"default_enseignant_id": active_id}</field>
+        <field name="search_view_id" ref="view_master_emploi_temps_search"/>
+    </record>
+
+    <!-- ============================================
+         GESTION DES SALLES
+         ============================================ -->
+
+    <record id="view_master_salle_list" model="ir.ui.view">
+        <field name="name">master.salle.list</field>
+        <field name="model">master.salle</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="nom"/>
+                <field name="code"/>
+                <field name="type_salle" widget="badge"/>
+                <field name="capacite"/>
+                <field name="batiment" optional="show"/>
+                <field name="etage" optional="hide"/>
+                <field name="seance_count"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_salle_form" model="ir.ui.view">
+        <field name="name">master.salle.form</field>
+        <field name="model">master.salle</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" class="oe_stat_button" icon="fa-calendar" disabled="1">
+                            <field name="seance_count" widget="statinfo" string="Séances"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="nom"/>
+                        <h1><field name="nom" placeholder="Nom de la salle"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="code"/>
+                            <field name="type_salle"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Localisation">
+                            <field name="batiment"/>
+                            <field name="etage"/>
+                            <field name="capacite"/>
+                        </group>
+                    </group>
+                    <group string="Équipements">
+                        <field name="equipement" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Séances planifiées">
+                            <field name="emploi_temps_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="jour_semaine"/>
+                                    <field name="heure_debut" widget="float_time"/>
+                                    <field name="heure_fin" widget="float_time"/>
+                                    <field name="module_id"/>
+                                    <field name="enseignant_id"/>
+                                    <field name="filiere_id"/>
+                                    <field name="type_seance" widget="badge"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_salle_search" model="ir.ui.view">
+        <field name="name">master.salle.search</field>
+        <field name="model">master.salle</field>
+        <field name="arch" type="xml">
+            <search string="Salles">
+                <field name="nom"/>
+                <field name="code"/>
+                <field name="batiment"/>
+                <separator/>
+                <filter string="Salle de cours" name="type_cours" domain="[('type_salle','=','cours')]"/>
+                <filter string="TD" name="type_td" domain="[('type_salle','=','td')]"/>
+                <filter string="TP" name="type_tp" domain="[('type_salle','=','tp')]"/>
+                <filter string="Amphi" name="type_amphi" domain="[('type_salle','=','amphi')]"/>
+                <separator/>
+                <filter string="Type" name="group_by_type" context="{'group_by':'type_salle'}"/>
+                <filter string="Bâtiment" name="group_by_batiment" context="{'group_by':'batiment'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_master_salle" model="ir.actions.act_window">
+        <field name="name">Salles</field>
+        <field name="res_model">master.salle</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_master_salle_search"/>
+    </record>
+
+</odoo>

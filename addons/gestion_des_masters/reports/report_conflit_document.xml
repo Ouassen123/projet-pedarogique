@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="report_conflict_document_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="env.company"/>
+                <t t-set="lang" t-value="o._get_langue_document()"/>
+                <t t-set="title" t-value="o._get_document_title()"/>
+                <style type="text/css">
+                    @page { size: A4; margin: 14mm; }
+                    body { font-family: DejaVu Sans, Arial, sans-serif; color: #1f2937; font-size: 11px; }
+                    .page { border: 1px solid #dbe3ee; border-radius: 12px; padding: 16px; }
+                    .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1e3a5f; padding-bottom: 10px; margin-bottom: 16px; }
+                    .header .logo img { max-height: 52px; max-width: 160px; }
+                    .header .center { text-align: center; flex: 1; }
+                    .header .center h1 { margin: 0; font-size: 18px; color: #1e3a5f; }
+                    .header .center p { margin: 2px 0 0; font-size: 10px; color: #64748b; }
+                    .box { border: 1px solid #dbe3ee; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; background: #fbfdff; }
+                    .grid { width: 100%; border-collapse: collapse; }
+                    .grid td { padding: 6px 8px; vertical-align: top; }
+                    .label { font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+                    .value { font-size: 11px; color: #111827; font-weight: 600; margin-top: 2px; }
+                    .title { text-align: center; font-size: 20px; font-weight: 900; color: #7b3f61; margin: 12px 0 18px; }
+                    .rtl { direction: rtl; text-align: right; }
+                    .section { line-height: 1.7; }
+                    .signature-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                    .signature-table td { width: 33.33%; border: 1px solid #dbe3ee; border-radius: 10px; padding: 10px; vertical-align: top; height: 90px; }
+                    .signature-title { font-size: 10px; font-weight: 900; color: #1e3a5f; margin-bottom: 8px; text-transform: uppercase; }
+                    .footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #dbe3ee; font-size: 8px; color: #64748b; text-align: center; }
+                </style>
+
+                <div class="page">
+                    <div class="header">
+                        <div class="logo">
+                            <img t-if="company.report_logo_left or company.logo" t-att-src="image_data_uri(company.report_logo_left or company.logo)" alt="Logo gauche"/>
+                        </div>
+                        <div class="center">
+                            <h1 t-esc="company.name"/>
+                            <p t-esc="o.departement_id.nom if o.departement_id else ''"/>
+                        </div>
+                        <div class="logo" style="text-align:right;">
+                            <img t-if="company.report_logo_right or company.logo" t-att-src="image_data_uri(company.report_logo_right or company.logo)" alt="Logo droit"/>
+                        </div>
+                    </div>
+
+                    <div class="title">
+                        <t t-esc="title"/>
+                    </div>
+
+                    <div t-if="lang == 'fr'" class="section">
+                        <div class="box">
+                            <table class="grid">
+                                <tr>
+                                    <td>
+                                        <div class="label">Filière</div>
+                                        <div class="value" t-esc="o.filiere_id.nom_filiere_fr or o.filiere_id.display_name or '—'"/>
+                                    </td>
+                                    <td>
+                                        <div class="label">Module</div>
+                                        <div class="value" t-esc="o.module_id.display_name or '—'"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="label">Semestre</div>
+                                        <div class="value" t-esc="o.semestre_id.display_name or '—'"/>
+                                    </td>
+                                    <td>
+                                        <div class="label">Année universitaire</div>
+                                        <div class="value" t-esc="o.annee_id.display_name or '—'"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="label">Enseignant concerné</div>
+                                        <div class="value" t-esc="o._get_person_name(o.enseignant_id) or '—'"/>
+                                    </td>
+                                    <td>
+                                        <div class="label">Remplaçant</div>
+                                        <div class="value" t-esc="o._get_remplacement_name() or '—'"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <p>
+                            Je soussigné(e), <strong t-esc="o._get_person_name(o.enseignant_id) or '—'"/>,
+                            informe l'administration que le document ci-dessus concerne une
+                            <strong t-esc="o._get_document_title()"/>
+                            relative au module <strong t-esc="o.module_id.display_name or '—'"/>.
+                        </p>
+                        <p>
+                            <t t-if="o.type_document == 'passation'">
+                                Je demande l'enregistrement de la passation d'enseignement vers le professeur remplaçant indiqué ci-dessus.
+                            </t>
+                            <t t-elif="o.type_document == 'resignation'">
+                                Je demande la prise en charge de ma résignation d'enseignement pour la matière indiquée.
+                            </t>
+                            <t t-elif="o.type_document == 'renonciation'">
+                                Je renonce à l'enseignement de cette matière et sollicite la régularisation administrative correspondante.
+                            </t>
+                            <t t-else="">
+                                Ce document sert de justificatif administratif pour le suivi de l'affectation.
+                            </t>
+                        </p>
+                        <p>
+                            Date du document : <strong t-esc="o.date_creation.strftime('%d/%m/%Y') if o.date_creation else '—'"/>
+                        </p>
+                    </div>
+
+                    <div t-else="" class="section rtl">
+                        <div class="box">
+                            <table class="grid">
+                                <tr>
+                                    <td>
+                                        <div class="label">الشعبة</div>
+                                        <div class="value" t-esc="o.filiere_id.nom_filiere_ar or o.filiere_id.nom_filiere_fr or '—'"/>
+                                    </td>
+                                    <td>
+                                        <div class="label">المادة</div>
+                                        <div class="value" t-esc="o.module_id.nom_module or '—'"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="label">السداسي</div>
+                                        <div class="value" t-esc="o.semestre_id.display_name or '—'"/>
+                                    </td>
+                                    <td>
+                                        <div class="label">السنة الجامعية</div>
+                                        <div class="value" t-esc="o.annee_id.display_name or '—'"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="label">الأستاذ المعني</div>
+                                        <div class="value" t-esc="o._get_person_name(o.enseignant_id) or '—'"/>
+                                    </td>
+                                    <td>
+                                        <div class="label">الأستاذ البديل</div>
+                                        <div class="value" t-esc="o._get_remplacement_name() or '—'"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <p>
+                            أنا الموقّع أسفله <strong t-esc="o._get_person_name(o.enseignant_id) or '—'"/>
+                            أُخبر الإدارة بأن هذا الوثيقة تتعلق بـ <strong t-esc="o._get_document_title()"/> الخاص بالمادة <strong t-esc="o.module_id.nom_module or '—'"/>.
+                        </p>
+                        <p>
+                            <t t-if="o.type_document == 'passation'">
+                                ألتمس تسجيل تحويل التدريس إلى الأستاذ البديل المشار إليه أعلاه.
+                            </t>
+                            <t t-elif="o.type_document == 'resignation'">
+                                ألتمس تسجيل استقالتي من تدريس المادة المشار إليها.
+                            </t>
+                            <t t-elif="o.type_document == 'renonciation'">
+                                أتنازل عن تدريس هذه المادة وأطلب تسوية الوضعية الإدارية المرتبطة بذلك.
+                            </t>
+                            <t t-else="">
+                                هذه الوثيقة مخصصة للتتبع الإداري لعملية الإسناد.
+                            </t>
+                        </p>
+                        <p>
+                            تاريخ الوثيقة : <strong t-esc="o.date_creation.strftime('%d/%m/%Y') if o.date_creation else '—'"/>
+                        </p>
+                    </div>
+
+                    <table class="signature-table">
+                        <tr>
+                            <td>
+                                <div class="signature-title" t-if="lang == 'fr'">Visa du coordinateur</div>
+                                <div class="signature-title" t-else="">توقيع المنسق</div>
+                                <div style="margin-top: 34px; border-top: 1px solid #94a3b8; padding-top: 6px; color: #64748b; font-size: 9px;">
+                                    <t t-if="lang == 'fr'">Signature et cachet</t>
+                                    <t t-else="">التوقيع والخاتم</t>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="signature-title" t-if="lang == 'fr'">Visa du doyen</div>
+                                <div class="signature-title" t-else="">توقيع العميد</div>
+                                <div style="margin-top: 34px; border-top: 1px solid #94a3b8; padding-top: 6px; color: #64748b; font-size: 9px;">
+                                    <t t-if="lang == 'fr'">Signature et cachet</t>
+                                    <t t-else="">التوقيع والخاتم</t>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="signature-title" t-if="lang == 'fr'">Visa du professeur remplaçant</div>
+                                <div class="signature-title" t-else="">توقيع الأستاذ البديل</div>
+                                <div style="margin-top: 34px; border-top: 1px solid #94a3b8; padding-top: 6px; color: #64748b; font-size: 9px;">
+                                    <t t-if="lang == 'fr'">Signature</t>
+                                    <t t-else="">التوقيع</t>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="footer">
+                        <t t-if="lang == 'fr'">Document généré automatiquement par la plateforme Odoo</t>
+                        <t t-else="">تم إنشاء الوثيقة تلقائياً عبر منصة أودو</t>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_conflict_document" model="ir.actions.report">
+        <field name="name">Document de conflit</field>
+        <field name="model">master.document.affectation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_conflict_document_template</field>
+        <field name="report_file">gestion_des_masters.report_conflict_document_template</field>
+        <field name="print_report_name">('Document_%s_%s' % (object.type_document or 'conflit', object.nom_document or object.id)).replace('/', '-').replace('\\', '-')</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_master_document_affectation"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_marche_engagement_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: Arial, sans-serif; font-size: 11px; color: #1e293b;">
+                        
+                        <style>
+                            .report-title-box {
+                                text-align: center;
+                                border: 2px solid #0f172a;
+                                background-color: #f8fafc;
+                                padding: 10px;
+                                margin-bottom: 18px;
+                                border-radius: 4px;
+                            }
+                            .report-title {
+                                font-size: 16px;
+                                font-weight: bold;
+                                text-transform: uppercase;
+                                letter-spacing: 0.5px;
+                                margin: 0;
+                                color: #0f172a;
+                            }
+                            .report-subtitle {
+                                font-size: 11px;
+                                color: #64748b;
+                                margin-top: 4px;
+                                font-weight: 600;
+                            }
+                            .section-header {
+                                font-size: 12px;
+                                font-weight: bold;
+                                background-color: #e2e8f0;
+                                color: #0f172a;
+                                padding: 5px 8px;
+                                margin-top: 14px;
+                                margin-bottom: 6px;
+                                border-left: 4px solid #3b82f6;
+                                border-radius: 2px;
+                                text-transform: uppercase;
+                            }
+                            table.info-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 8px;
+                            }
+                            table.info-table td {
+                                padding: 4px 6px;
+                                vertical-align: top;
+                                border-bottom: 1px solid #f1f5f9;
+                            }
+                            table.info-table td.label-cell {
+                                width: 22%;
+                                font-weight: bold;
+                                color: #475569;
+                            }
+                            table.info-table td.val-cell {
+                                width: 28%;
+                                color: #0f172a;
+                            }
+                            table.data-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-top: 6px;
+                                margin-bottom: 10px;
+                            }
+                            table.data-table th {
+                                background-color: #f1f5f9;
+                                color: #1e293b;
+                                font-weight: bold;
+                                font-size: 10px;
+                                padding: 6px 4px;
+                                border: 1px solid #cbd5e1;
+                                text-align: center;
+                            }
+                            table.data-table td {
+                                padding: 5px 4px;
+                                border: 1px solid #e2e8f0;
+                                font-size: 10px;
+                                vertical-align: middle;
+                            }
+                            .text-right {
+                                text-align: right;
+                            }
+                            .text-center {
+                                text-align: center;
+                            }
+                            .text-bold {
+                                font-weight: bold;
+                            }
+                            .financial-summary-box {
+                                display: table;
+                                width: 100%;
+                                margin-top: 8px;
+                                margin-bottom: 12px;
+                                border: 1px solid #cbd5e1;
+                                border-radius: 4px;
+                                background-color: #f8fafc;
+                            }
+                            .financial-item {
+                                display: table-cell;
+                                text-align: center;
+                                padding: 8px 4px;
+                                border-right: 1px solid #e2e8f0;
+                                width: 20%;
+                            }
+                            .financial-item:last-child {
+                                border-right: none;
+                            }
+                            .financial-label {
+                                font-size: 10px;
+                                color: #64748b;
+                                font-weight: 600;
+                                text-transform: uppercase;
+                            }
+                            .financial-value {
+                                font-size: 13px;
+                                font-weight: bold;
+                                color: #0f172a;
+                                margin-top: 3px;
+                            }
+                            .badge {
+                                display: inline-block;
+                                padding: 2px 6px;
+                                font-size: 9px;
+                                font-weight: bold;
+                                border-radius: 3px;
+                                text-align: center;
+                            }
+                            .badge-pending { background-color: #fef3c7; color: #92400e; }
+                            .badge-partial { background-color: #dbeafe; color: #1e40af; }
+                            .badge-paid { background-color: #dcfce7; color: #166534; }
+                            .badge-draft { background-color: #f1f5f9; color: #475569; }
+                            .badge-submitted { background-color: #e0e7ff; color: #3730a3; }
+                            .badge-approved { background-color: #fef9c3; color: #854d0e; }
+                            .badge-cancel { background-color: #fee2e2; color: #991b1b; }
+                            .signature-section {
+                                margin-top: 25px;
+                                page-break-inside: avoid;
+                            }
+                            .signature-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                            }
+                            .signature-cell {
+                                width: 33.33%;
+                                text-align: center;
+                                vertical-align: top;
+                                padding: 10px;
+                            }
+                            .signature-box {
+                                border: 1px dashed #94a3b8;
+                                height: 75px;
+                                margin-top: 6px;
+                                background-color: #fafafa;
+                                border-radius: 4px;
+                            }
+                            .empty-msg {
+                                font-style: italic;
+                                color: #64748b;
+                                padding: 8px;
+                                background-color: #f8fafc;
+                                border: 1px dashed #cbd5e1;
+                                border-radius: 4px;
+                                text-align: center;
+                                margin: 6px 0;
+                            }
+                        </style>
+
+                        <!-- TITRE PRINCIPAL -->
+                        <div class="report-title-box">
+                            <h1 class="report-title">Fiche Récapitulative du Marché Public</h1>
+                            <div class="report-subtitle">SUIVI D'EXÉCUTION &amp; SITUATION FINANCIÈRE</div>
+                        </div>
+
+                        <!-- BLOC 1 : IDENTIFICATION DU MARCHÉ -->
+                        <div class="section-header">1. Identification du Marché</div>
+                        <table class="info-table">
+                            <tr>
+                                <td class="label-cell">N° Marché :</td>
+                                <td class="val-cell text-bold"><span t-field="o.numero_marche"/></td>
+                                <td class="label-cell">Date du Marché :</td>
+                                <td class="val-cell"><span t-field="o.date_marche" t-options="{'widget': 'date'}"/></td>
+                            </tr>
+                            <tr>
+                                <td class="label-cell">Bénéficiaire / Titulaire :</td>
+                                <td class="val-cell text-bold"><span t-field="o.beneficiaire_id.name"/></td>
+                                <td class="label-cell">Exercice d'origine :</td>
+                                <td class="val-cell"><span t-field="o.exercice_origine"/></td>
+                            </tr>
+                            <tr>
+                                <td class="label-cell">RAP :</td>
+                                <td class="val-cell">
+                                    <t t-if="o.rap and o.rap &gt; 0">
+                                        <span t-field="o.rap" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                    </t>
+                                    <t t-else="">Non</t>
+                                </td>
+                                <td class="label-cell"></td>
+                                <td class="val-cell"></td>
+                            </tr>
+                        </table>
+
+                        <!-- BLOC 2 : IMPUTATION BUDGÉTAIRE & NATURE -->
+                        <div class="section-header">2. Imputation Budgétaire &amp; Nature de la Dépense</div>
+                        <table class="info-table">
+                            <tr>
+                                <td class="label-cell">Budget / Rubrique :</td>
+                                <td class="val-cell">
+                                    <span t-field="o.budget_rubrique_id.budget_abreviation"/> - <span t-field="o.intitule_rubrique"/>
+                                </td>
+                                <td class="label-cell">Chapitre :</td>
+                                <td class="val-cell"><span t-field="o.chapitre"/></td>
+                            </tr>
+                            <tr>
+                                <td class="label-cell">Codes Budgétaires :</td>
+                                <td class="val-cell">
+                                    Art: <span t-field="o.budget_rubrique_id.article_code"/> / Par: <span t-field="o.budget_rubrique_id.paragraphe_code"/> / Rub: <span t-field="o.budget_rubrique_id.rubrique_code"/>
+                                </td>
+                                <td class="label-cell">Code CGNC :</td>
+                                <td class="val-cell"><span t-field="o.code_cgnc"/></td>
+                            </tr>
+                            <tr>
+                                <td class="label-cell">Nature de Dépense :</td>
+                                <td class="val-cell"><span t-field="o.nature_depense_id.name"/></td>
+                                <td class="label-cell">Catégorie :</td>
+                                <td class="val-cell"><span t-field="o.nature_depense_id.categorie"/></td>
+                            </tr>
+                        </table>
+
+                        <!-- BLOC 3 : PÉRIODE ET DURÉE D'EXÉCUTION -->
+                        <div class="section-header">3. Période &amp; Durée d'Exécution</div>
+                        <table class="info-table">
+                            <tr>
+                                <td class="label-cell">Date Début :</td>
+                                <td class="val-cell">
+                                    <t t-if="o.date_debut">
+                                        <span t-field="o.date_debut" t-options="{'widget': 'date'}"/>
+                                    </t>
+                                    <t t-else="">-</t>
+                                </td>
+                                <td class="label-cell">Durée en Mois :</td>
+                                <td class="val-cell">
+                                    <t t-if="o.duree_mois">
+                                        <span t-field="o.duree_mois"/> mois
+                                    </t>
+                                    <t t-else="">-</t>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="label-cell">Date Fin :</td>
+                                <td class="val-cell">
+                                    <t t-if="o.date_fin">
+                                        <span t-field="o.date_fin" t-options="{'widget': 'date'}"/>
+                                    </t>
+                                    <t t-else="">-</t>
+                                </td>
+                                <td class="label-cell"></td>
+                                <td class="val-cell"></td>
+                            </tr>
+                        </table>
+
+                        <!-- BLOC 4 : SITUATION FINANCIÈRE GLOBALE -->
+                        <div class="section-header">4. Situation Financière Globale</div>
+                        <div class="financial-summary-box">
+                            <div class="financial-item">
+                                <div class="financial-label">Montant Annuel</div>
+                                <div class="financial-value">
+                                    <span t-field="o.montant_annuel" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                </div>
+                            </div>
+                            <div class="financial-item">
+                                <div class="financial-label">Montant Mensuel</div>
+                                <div class="financial-value">
+                                    <span t-field="o.montant_mensuel" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                </div>
+                            </div>
+                            <div class="financial-item">
+                                <div class="financial-label">Total Prévu</div>
+                                <div class="financial-value">
+                                    <span t-field="o.total_prevu" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                </div>
+                            </div>
+                            <div class="financial-item">
+                                <div class="financial-label">Total Payé</div>
+                                <div class="financial-value" style="color: #166534;">
+                                    <span t-field="o.total_paye" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                </div>
+                            </div>
+                            <div class="financial-item">
+                                <div class="financial-label">Solde Restant</div>
+                                <div class="financial-value" style="color: #1e40af;">
+                                    <span t-field="o.total_solde" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOC 5 : ÉCHÉANCIER DÉTAILLÉ -->
+                        <div class="section-header">5. Échéancier Prévisionnel et Réalisé</div>
+                        <t t-if="o.echeance_ids">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 6%;">N°</th>
+                                        <th style="width: 12%;">Exercice</th>
+                                        <th style="width: 16%;">Date Échéance</th>
+                                        <th style="width: 18%;">Montant Prévu</th>
+                                        <th style="width: 18%;">Montant Payé</th>
+                                        <th style="width: 16%;">Solde</th>
+                                        <th style="width: 14%;">État</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.echeance_ids.sorted(key=lambda r: (r.sequence, r.id))" t-as="ech">
+                                        <td class="text-center text-bold"><span t-field="ech.sequence"/></td>
+                                        <td class="text-center"><span t-field="ech.exercice"/></td>
+                                        <td class="text-center"><span t-field="ech.date_echeance" t-options="{'widget': 'date'}"/></td>
+                                        <td class="text-right text-bold">
+                                            <span t-field="ech.montant_prevu" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-field="ech.montant_paye" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-field="ech.solde" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-if="ech.state == 'pending'">
+                                                <span class="badge badge-pending">En attente</span>
+                                            </t>
+                                            <t t-elif="ech.state == 'partial'">
+                                                <span class="badge badge-partial">Partiellement payé</span>
+                                            </t>
+                                            <t t-elif="ech.state == 'paid'">
+                                                <span class="badge badge-paid">Payé</span>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else="">
+                            <div class="empty-msg">
+                                Aucun échéancier détaillé n'est enregistré pour ce marché.
+                            </div>
+                        </t>
+
+                        <!-- BLOC 6 : ORDRES DE PAIEMENT RATTACHÉS -->
+                        <div class="section-header">6. Ordres de Paiement Rattachés</div>
+                        <t t-if="o.op_ids">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 22%;">N° OP</th>
+                                        <th style="width: 16%;">Date OP</th>
+                                        <th style="width: 18%;">Échéance</th>
+                                        <th style="width: 24%;">Montant OP</th>
+                                        <th style="width: 20%;">État</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.op_ids.sorted(key=lambda r: (r.date_op or '1970-01-01', r.id), reverse=True)" t-as="op">
+                                        <td class="text-bold"><span t-field="op.numero_op"/></td>
+                                        <td class="text-center"><span t-field="op.date_op" t-options="{'widget': 'date'}"/></td>
+                                        <td class="text-center">
+                                            <t t-if="op.marche_echeance_id">
+                                                Échéance N° <span t-field="op.marche_echeance_id.sequence"/> (<span t-field="op.marche_echeance_id.exercice"/>)
+                                            </t>
+                                            <t t-else="">-</t>
+                                        </td>
+                                        <td class="text-right text-bold">
+                                            <span t-field="op.montant_chiffre" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-if="op.state == 'draft'">
+                                                <span class="badge badge-draft">Brouillon</span>
+                                            </t>
+                                            <t t-elif="op.state == 'submitted'">
+                                                <span class="badge badge-submitted">Soumis</span>
+                                            </t>
+                                            <t t-elif="op.state == 'approved_1'">
+                                                <span class="badge badge-approved">Validation 1</span>
+                                            </t>
+                                            <t t-elif="op.state == 'approved_2'">
+                                                <span class="badge badge-approved">Validation 2</span>
+                                            </t>
+                                            <t t-elif="op.state == 'paid'">
+                                                <span class="badge badge-paid">Payé</span>
+                                            </t>
+                                            <t t-elif="op.state == 'cancel'">
+                                                <span class="badge badge-cancel">Annulé</span>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else="">
+                            <div class="empty-msg">
+                                Aucun ordre de paiement n'a été rattaché à ce marché pour le moment.
+                            </div>
+                        </t>
+
+                        <!-- BLOC 7 : SIGNATURES ET VISAS -->
+                        <div class="signature-section">
+                            <table class="signature-table">
+                                <tr>
+                                    <td class="signature-cell">
+                                        <div class="text-bold" style="font-size: 11px;">Responsable des Marchés</div>
+                                        <div style="font-size: 9px; color: #64748b;">Visa et Date</div>
+                                        <div class="signature-box"/>
+                                    </td>
+                                    <td class="signature-cell">
+                                        <div class="text-bold" style="font-size: 11px;">L'Ordonnateur</div>
+                                        <div style="font-size: 9px; color: #64748b;">Signature et Cachet</div>
+                                        <div class="signature-box"/>
+                                    </td>
+                                    <td class="signature-cell">
+                                        <div class="text-bold" style="font-size: 11px;">Le Comptable / Fondé de Pouvoir</div>
+                                        <div style="font-size: 9px; color: #64748b;">Visa et Règlement</div>
+                                        <div class="signature-box"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

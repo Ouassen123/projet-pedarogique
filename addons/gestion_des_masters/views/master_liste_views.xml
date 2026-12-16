@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_master_liste_form" model="ir.ui.view">
+        <field name="name">master.liste.form</field>
+        <field name="model">master.liste</field>
+        <field name="arch" type="xml">
+            <form string="Master Liste">
+                <header>
+                    <button name="action_importer" type="object" string="Importer la liste initiale" class="btn-primary"/>
+                    <button name="action_filtrer_rejetes" type="object" string="Filtrer les rejetés" class="btn-warning"/>
+                    <button name="action_generer" type="object" string="Générer les listes" class="btn-primary"/>
+                    <button name="action_detecter_rejetes" type="object" string="Détecter les rejetés" class="btn-warning"/>
+                    <button name="action_appliquer_rejets" type="object" string="Appliquer les remplacements" class="btn-secondary"/>
+                    <button name="action_print" type="object" string="Imprimer les listes" class="btn-primary"/>
+                    <button name="action_print_merite" type="object" string="Imprimer admis par mérite" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,importee,generee"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="1. Choisir le master">
+                            <field name="filiere_id" options="{'no_create': True, 'no_open': False}"/>
+                            <field name="annee_universitaire"/>
+                        </group>
+                        <group string="2. Importer la liste initiale">
+                            <field name="fichier" filename="nom_fichier"/>
+                            <field name="nom_fichier" invisible="1"/>
+                            <field name="format_fichier"/>
+                        </group>
+                        <group string="3. Paramètres des listes">
+                            <field name="nb_admis"/>
+                            <field name="nb_attente"/>
+                        </group>
+                        <group string="Synthèse">
+                            <field name="nb_importes"/>
+                            <field name="nb_admis_reel"/>
+                            <field name="nb_attente_reel"/>
+                            <field name="nb_exclus"/>
+                            <field name="nb_rejetes"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="admis" string="Liste des admis">
+                            <field name="admis_line_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="rang_merite" readonly="1"/>
+                                    <field name="num_dossier" readonly="1"/>
+                                    <field name="nom" readonly="1"/>
+                                    <field name="prenom" readonly="1"/>
+                                    <field name="cne" readonly="1"/>
+                                    <field name="cin" readonly="1"/>
+                                    <field name="note_dossier_1" readonly="1"/>
+                                    <field name="note_dossier_2" readonly="1"/>
+                                    <field name="note_merite" readonly="1"/>
+                                    <field name="rejete"/>
+                                    <field name="candidaliste_id" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="attente" string="Liste d'attente">
+                            <field name="attente_line_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="rang_merite" readonly="1"/>
+                                    <field name="num_dossier" readonly="1"/>
+                                    <field name="nom" readonly="1"/>
+                                    <field name="prenom" readonly="1"/>
+                                    <field name="cne" readonly="1"/>
+                                    <field name="cin" readonly="1"/>
+                                    <field name="note_dossier_1" readonly="1"/>
+                                    <field name="note_dossier_2" readonly="1"/>
+                                    <field name="note_merite" readonly="1"/>
+                                    <field name="rejete"/>
+                                    <field name="candidaliste_id" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="rejetes" string="Candidats rejetés">
+                            <field name="rejete_line_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="num_dossier" readonly="1"/>
+                                    <field name="nom" readonly="1"/>
+                                    <field name="prenom" readonly="1"/>
+                                    <field name="cne" readonly="1"/>
+                                    <field name="cin" readonly="1"/>
+                                    <field name="note_merite" readonly="1"/>
+                                    <field name="rejete"/>
+                                    <field name="rejete_motif"/>
+                                    <field name="candidaliste_id" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="exclus" string="Candidats non retenus">
+                            <field name="exclu_line_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="rang_merite" readonly="1"/>
+                                    <field name="num_dossier" readonly="1"/>
+                                    <field name="nom" readonly="1"/>
+                                    <field name="prenom" readonly="1"/>
+                                    <field name="cne" readonly="1"/>
+                                    <field name="cin" readonly="1"/>
+                                    <field name="note_dossier_1" readonly="1"/>
+                                    <field name="note_dossier_2" readonly="1"/>
+                                    <field name="note_merite" readonly="1"/>
+                                    <field name="rejete"/>
+                                    <field name="rejete_motif"/>
+                                    <field name="candidaliste_id" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="tous" string="Tous les candidats">
+                            <field name="line_ids" nolabel="1">
+                                <list editable="bottom"
+                                      decoration-danger="rejete"
+                                      decoration-success="not rejete and categorie == 'admis'"
+                                      decoration-warning="not rejete and categorie == 'attente'">
+                                    <field name="rang_merite" readonly="1"/>
+                                    <field name="categorie" readonly="1" optional="show"/>
+                                    <field name="num_dossier" readonly="1" optional="hide"/>
+                                    <field name="nom" readonly="1"/>
+                                    <field name="prenom" readonly="1"/>
+                                    <field name="cne" readonly="1"/>
+                                    <field name="cin" readonly="1" optional="hide"/>
+                                    <field name="note_merite" readonly="1"/>
+                                    <field name="moy_s1" readonly="1" optional="hide"/>
+                                    <field name="moy_s2" readonly="1" optional="hide"/>
+                                    <field name="moy_s3" readonly="1" optional="hide"/>
+                                    <field name="moy_s4" readonly="1" optional="hide"/>
+                                    <field name="moy_s5" readonly="1" optional="hide"/>
+                                    <field name="moy_s6" readonly="1" optional="hide"/>
+                                    <field name="annee_bac" readonly="1" optional="hide"/>
+                                    <field name="parcours" readonly="1" optional="hide"/>
+                                    <field name="filiere_origine" readonly="1" optional="hide"/>
+                                    <field name="semestre_augmente" decoration-info="bool(semestre_augmente)"/>
+                                    <field name="specialite_non_acceptee" decoration-danger="specialite_non_acceptee"/>
+                                    <field name="rejete"/>
+                                    <field name="rejete_motif"/>
+                                    <field name="note_dossier_1" readonly="1" optional="hide"/>
+                                    <field name="note_dossier_2" readonly="1" optional="hide"/>
+                                    <field name="candidaliste_id" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_liste_tree" model="ir.ui.view">
+        <field name="name">master.liste.tree</field>
+        <field name="model">master.liste</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="filiere_id"/>
+                <field name="annee_universitaire"/>
+                <field name="nb_importes"/>
+                <field name="nb_admis_reel"/>
+                <field name="nb_attente_reel"/>
+                <field name="nb_rejetes"/>
+                <field name="state" widget="badge" decoration-success="state == 'generee'" decoration-warning="state == 'importee'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_liste_search" model="ir.ui.view">
+        <field name="name">master.liste.search</field>
+        <field name="model">master.liste</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="filiere_id"/>
+                <field name="annee_universitaire"/>
+                <separator/>
+                <filter name="filter_generee" string="Listes générées" domain="[('state','=','generee')]"/>
+                <filter name="filter_importee" string="Listes importées" domain="[('state','=','importee')]"/>
+                <separator/>
+                <filter name="group_filiere" string="Filière" context="{'group_by':'filiere_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Wizard étape 1 : filtrage des rejetés (liste totale, mérite)
+         ============================================================ -->
+    <record id="view_master_liste_filtre_wizard_form" model="ir.ui.view">
+        <field name="name">master.liste.filtre.wizard.form</field>
+        <field name="model">master.liste.filtre.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Filtrer les candidats">
+                <div class="alert alert-info" role="alert">
+                    Liste totale triée par <b>ordre de mérite</b>. Cochez les candidats
+                    à <b>rejeter</b>, signalez les <b>notes augmentées</b> (semestre) et les
+                    <b>spécialités non acceptées</b>, puis cliquez sur <b>Suivant</b>
+                    pour saisir les motifs.
+                </div>
+                <group>
+                    <field name="filiere_id" readonly="1"/>
+                    <field name="nb_total"/>
+                    <field name="nb_a_rejeter"/>
+                </group>
+                <field name="liste_id" invisible="1"/>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom"
+                          decoration-danger="a_rejeter"
+                          decoration-info="not a_rejeter and bool(semestre_augmente)"
+                          decoration-warning="not a_rejeter and specialite_non_acceptee">
+                        <field name="a_rejeter" string="Rejeté"/>
+                        <field name="ordre"/>
+                        <field name="nom"/>
+                        <field name="prenom"/>
+                        <field name="cne"/>
+                        <field name="note_merite" string="Note dossier"/>
+                        <field name="moy_s1"/>
+                        <field name="moy_s2"/>
+                        <field name="moy_s3"/>
+                        <field name="moy_s4"/>
+                        <field name="moy_s5"/>
+                        <field name="moy_s6"/>
+                        <field name="annee_bac"/>
+                        <field name="parcours"/>
+                        <field name="filiere_origine"/>
+                        <field name="motif_initial" optional="hide"/>
+                        <field name="semestre_augmente"/>
+                        <field name="specialite_non_acceptee"/>
+                        <field name="line_id" column_invisible="True"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_suivant" type="object" string="Suivant : motifs de rejet" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Wizard étape 2 : motifs de rejet
+         ============================================================ -->
+    <record id="view_master_liste_motif_wizard_form" model="ir.ui.view">
+        <field name="name">master.liste.motif.wizard.form</field>
+        <field name="model">master.liste.motif.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Motifs de rejet">
+                <div class="alert alert-warning" role="alert">
+                    Pour chaque candidat rejeté, choisissez un motif dans la
+                    <b>liste recommandée</b> ou saisissez un <b>motif libre</b>.
+                </div>
+                <field name="liste_id" invisible="1"/>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" decoration-danger="line_id">
+                        <field name="ordre"/>
+                        <field name="nom"/>
+                        <field name="prenom"/>
+                        <field name="cne"/>
+                        <field name="note_merite" string="Note dossier"/>
+                        <field name="motif_detecte" optional="hide"/>
+                        <field name="motif_selection"/>
+                        <field name="motif_libre"/>
+                        <field name="line_id" column_invisible="True"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_valider" type="object" string="Valider les rejetés" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_liste" model="ir.actions.act_window">
+        <field name="name">Master Liste</field>
+        <field name="res_model">master.liste</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez une Master Liste
+            </p>
+            <p>
+                1. Choisissez le master, 2. Importez la liste initiale,
+                3. Définissez le nombre d'admis et de la liste d'attente,
+                4. Générez et vérifiez les tableaux, 5. Imprimez les listes.
+            </p>
+        </field>
+    </record>
+
+</odoo>

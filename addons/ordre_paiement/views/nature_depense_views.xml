@@ -1,0 +1,37 @@
+<odoo>
+    <record id="view_nature_depense_list" model="ir.ui.view">
+        <field name="name">nature.depense.list</field>
+        <field name="model">nature.depense</field>
+        <field name="arch" type="xml">
+            <list string="Natures de dépense">
+                <field name="name"/>
+                <field name="categorie"/>
+                <field name="retenue_source"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nature_depense_form" model="ir.ui.view">
+        <field name="name">nature.depense.form</field>
+        <field name="model">nature.depense</field>
+        <field name="arch" type="xml">
+            <form string="Nature de dépense">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="categorie"/>
+                        <field name="retenue_source"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_nature_depense" model="ir.actions.act_window">
+        <field name="name">Natures de dépense</field>
+        <field name="res_model">nature.depense</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

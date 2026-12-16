@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Repousser le menu Discussion en bas de la barre de menus -->
+    <menuitem id="mail.menu_root_discuss" name="Discussion" sequence="900"/>
+
+    <menuitem id="menu_gestion_des_masters_root" name="Gestion des Masters" action="action_master_dashboard" sequence="10"/>
+
+    <menuitem id="menu_gestion_dca_root" name="Gestion DCA" sequence="11"/>
+    <menuitem id="menu_gestion_dcess_root" name="Gestion DCESS" sequence="12"/>
+
+    <menuitem id="menu_master_dashboard" name="Dashboard" parent="menu_gestion_des_masters_root" action="action_master_dashboard" sequence="1"/>
+
+    <menuitem id="menu_master_filieres" name="Filières" parent="menu_gestion_des_masters_root" action="action_master_filiere" sequence="10"/>
+    <menuitem id="menu_master_candidalistes" name="Candidalistes" parent="menu_gestion_des_masters_root" action="action_master_candidaliste" sequence="15"/>
+    <menuitem id="menu_master_modules" name="Modules" parent="menu_gestion_des_masters_root" action="action_master_module" sequence="20"/>
+    <menuitem id="menu_master_enseignants" name="Enseignants" parent="menu_gestion_des_masters_root" action="action_master_enseignant" sequence="30"/>
+    <menuitem id="menu_master_professeurs_faculte" name="Professeurs de la faculté" parent="hr.menu_hr_root" action="action_hr_employee_faculty_teachers" sequence="31"/>
+    <menuitem id="menu_master_salles" name="Salles" parent="menu_gestion_des_masters_root" action="action_master_salle" sequence="38"/>
+    <menuitem id="menu_master_salle_availability" name="Disponibilité des salles" parent="menu_gestion_des_masters_root" action="action_master_salle_availability_menu" sequence="39"/>
+    <menuitem id="menu_master_accreditations" name="Accréditations" parent="menu_gestion_des_masters_root" action="action_master_accreditation" sequence="40"/>
+
+    <menuitem id="menu_master_economic_root" name="Gestion économique" sequence="250"/>
+    <menuitem id="menu_master_economic_intervention_line" name="Tableau des interventions" parent="menu_master_economic_root" action="action_master_economic_intervention_line" sequence="5"/>
+    <menuitem id="menu_master_economic_conflicts" name="Conflits" parent="menu_master_economic_root" action="action_master_economic_conflict" sequence="10"/>
+    <menuitem id="menu_master_economic_replacements" name="Remplacements" parent="menu_master_economic_root" action="action_master_economic_replacement" sequence="20"/>
+    <menuitem id="menu_master_economic_payments" name="Paiements" parent="menu_master_economic_root" action="action_master_economic_payment" sequence="30"/>
+    <!-- Module Ordres de paiement (ordre_paiement) regroupé dans Gestion économique -->
+    <menuitem id="ordre_paiement.menu_ordre_paiement_root" name="Ordres de paiement" parent="menu_master_economic_root" sequence="40"/>
+    <menuitem id="ordre_paiement.menu_ordre_paiement_main" name="Tableau de bord" parent="ordre_paiement.menu_ordre_paiement_root" action="ordre_paiement.action_ordre_paiement_dashboard" sequence="1"/>
+    <menuitem id="ordre_paiement.menu_ordre_paiement_list_view" name="Ordres de paiement" parent="ordre_paiement.menu_ordre_paiement_root" action="ordre_paiement.action_ordre_paiement" sequence="2"/>
+
+    <menuitem id="menu_op_group_engagements" name="Engagements" parent="ordre_paiement.menu_ordre_paiement_root" sequence="10"/>
+    <menuitem id="ordre_paiement.menu_avis_achat" name="Avis d'achat" parent="menu_op_group_engagements" sequence="1"/>
+    <menuitem id="ordre_paiement.menu_depense_urgence" name="Dépenses urgentes" parent="menu_op_group_engagements" sequence="2"/>
+    <menuitem id="ordre_paiement.menu_convention_engagement" name="Conventions" parent="menu_op_group_engagements" sequence="3"/>
+    <menuitem id="ordre_paiement.menu_marche_engagement" name="Marchés publics" parent="menu_op_group_engagements" sequence="4"/>
+    <menuitem id="ordre_paiement.menu_tableau_engagement_consolide" name="Tableau d'engagement" parent="menu_op_group_engagements" sequence="5"/>
+
+    <menuitem id="menu_op_group_suivi" name="Suivi financier" parent="ordre_paiement.menu_ordre_paiement_root" sequence="20"/>
+    <menuitem id="ordre_paiement.menu_journal_financier_ligne" name="Journal financier" parent="menu_op_group_suivi" sequence="1"/>
+    <menuitem id="ordre_paiement.menu_journal_financier_export_wizard" name="Exporter le journal financier" parent="menu_op_group_suivi" sequence="2"/>
+    <menuitem id="ordre_paiement.menu_situation_tresorerie" name="Situation de trésorerie" parent="menu_op_group_suivi" sequence="3"/>
+    <menuitem id="ordre_paiement.menu_ordre_paiement_etat_report" name="État récapitulatif des OP" parent="menu_op_group_suivi" sequence="4"/>
+
+    <menuitem id="ordre_paiement.menu_ordre_paiement_configuration" name="Configuration" parent="ordre_paiement.menu_ordre_paiement_root" sequence="50"/>
+
+    <menuitem id="menu_master_configuration" name="Configuration" parent="menu_gestion_des_masters_root" sequence="90"/>
+    <menuitem id="menu_master_annees" name="Années" parent="menu_master_configuration" action="action_master_annee" sequence="10"/>
+    <menuitem id="menu_master_semestres" name="Semestres" parent="menu_master_configuration" action="action_master_semestre" sequence="20"/>
+    <menuitem id="menu_master_grades" name="Grades" parent="menu_master_configuration" action="action_master_grade" sequence="30"/>
+    <menuitem id="menu_master_specialites" name="Spécialités" parent="menu_master_configuration" action="action_master_specialite" sequence="40"/>
+    <menuitem id="menu_master_natures" name="Natures" parent="menu_master_configuration" action="action_master_nature" sequence="50"/>
+    <menuitem id="menu_master_departements" name="Départements" parent="menu_master_configuration" action="action_master_departement" sequence="60"/>
+    <menuitem id="menu_master_partenaires" name="Partenaires" parent="menu_master_configuration" action="action_master_partenaire" sequence="70"/>
+    <menuitem id="menu_master_documents_accreditation" name="Documents d'accréditation" parent="menu_master_configuration" action="action_master_document_accreditation" sequence="80"/>
+    <menuitem id="menu_master_documents_passation" name="Documents de passation" parent="menu_master_configuration" action="action_master_document_passation" sequence="82"/>
+    <menuitem id="menu_master_documents_conflits" name="Conflits &amp; remplacements" parent="menu_master_configuration" action="action_master_document_conflit" sequence="83"/>
+    <menuitem id="menu_master_elements_module" name="Éléments de module" parent="menu_master_configuration" action="action_master_element_module" sequence="110"/>
+    <menuitem id="menu_master_affectations" name="Affectations" parent="menu_master_configuration" action="action_master_affectation" sequence="120"/>
+    <menuitem id="menu_master_conventions_stage" name="Conventions de stage" parent="menu_master_configuration" action="action_master_convention_stage" sequence="130"/>
+    <menuitem id="menu_master_cron_alerts" name="🔔 Alertes automatiques" parent="menu_master_configuration" action="action_master_cron_alerts" sequence="140"/>
+
+    <menuitem id="menu_hr_rh_root" name="Ressources humaines" sequence="200"/>
+    <menuitem id="menu_hr_rh_all_employees" name="Tous les employés" parent="menu_hr_rh_root" action="action_hr_employee_all_master" sequence="5"/>
+    <menuitem id="menu_hr_rh_professors" name="Professeurs de la faculté" parent="menu_hr_rh_root" action="action_hr_employee_faculty_teachers" sequence="10"/>
+    <menuitem id="menu_hr_rh_administrative_staff" name="Administratifs" parent="menu_hr_rh_root" action="action_hr_employee_administrative_staff" sequence="15"/>
+    
+    <!-- Menu pour configurer l'entreprise (logo, nom, adresse) -->
+    <menuitem id="menu_master_company_settings" name="⚙️ Paramètres Entreprise" parent="menu_master_configuration" action="base.action_res_company_form" sequence="200"/>
+
+    <menuitem id="menu_dca_filieres" name="Filières" parent="menu_gestion_dca_root" action="action_dca_filiere" sequence="10"/>
+    <menuitem id="menu_dca_candidalistes" name="Candidalistes" parent="menu_gestion_dca_root" action="action_dca_candidaliste" sequence="20"/>
+    <menuitem id="menu_dca_modules" name="Modules" parent="menu_gestion_dca_root" action="action_dca_module" sequence="30"/>
+    <menuitem id="menu_dca_emploi_temps" name="Emploi du temps" parent="menu_gestion_dca_root" sequence="35"/>
+    <menuitem id="menu_dca_emploi_tn" name="Temps normal (TN)" parent="menu_dca_emploi_temps" action="action_master_emploi_temps_tn" sequence="1"/>
+    <menuitem id="menu_dca_emploi_ta" name="Temps aménagé (TA)" parent="menu_dca_emploi_temps" action="action_master_emploi_temps_ta" sequence="2"/>
+    <menuitem id="menu_dca_emploi_all" name="Toutes les séances" parent="menu_dca_emploi_temps" action="action_master_emploi_temps" sequence="3"/>
+    <menuitem id="menu_dca_diplomes" name="Diplômes" parent="menu_gestion_dca_root" action="action_dca_diplome" sequence="40"/>
+    <menuitem id="menu_dca_diplome_massprint" name="Impression diplômes en masse" parent="menu_gestion_dca_root" action="action_master_diplome_massprint_wizard" sequence="45"/>
+    <menuitem id="menu_dca_lieux_naissance" name="Lieux de naissance" parent="menu_gestion_dca_root" action="action_dca_lieux_naissance" sequence="46"/>
+    <menuitem id="menu_dca_sessions_du" name="Liste des inscrits (DU)" parent="menu_gestion_dca_root" action="action_dca_formation_du_session" sequence="50"/>
+
+    <menuitem id="menu_dcess_filieres" name="Filières" parent="menu_gestion_dcess_root" action="action_dcess_filiere" sequence="10"/>
+    <menuitem id="menu_dcess_candidalistes" name="Candidalistes" parent="menu_gestion_dcess_root" action="action_dcess_candidaliste" sequence="20"/>
+    <menuitem id="menu_dcess_modules" name="Modules" parent="menu_gestion_dcess_root" action="action_dcess_module" sequence="30"/>
+    <menuitem id="menu_dcess_emploi_temps" name="Emploi du temps" parent="menu_gestion_dcess_root" sequence="35"/>
+    <menuitem id="menu_dcess_emploi_tn" name="Temps normal (TN)" parent="menu_dcess_emploi_temps" action="action_master_emploi_temps_tn" sequence="1"/>
+    <menuitem id="menu_dcess_emploi_ta" name="Temps aménagé (TA)" parent="menu_dcess_emploi_temps" action="action_master_emploi_temps_ta" sequence="2"/>
+    <menuitem id="menu_dcess_emploi_all" name="Toutes les séances" parent="menu_dcess_emploi_temps" action="action_master_emploi_temps" sequence="3"/>
+    <menuitem id="menu_dcess_diplomes" name="Diplômes" parent="menu_gestion_dcess_root" action="action_dcess_diplome" sequence="40"/>
+    <menuitem id="menu_dcess_lieux_naissance" name="Lieux de naissance" parent="menu_gestion_dcess_root" action="action_dcess_lieux_naissance" sequence="46"/>
+    <menuitem id="menu_dcess_sessions_du" name="Liste des inscrits (DU)" parent="menu_gestion_dcess_root" action="action_dcess_formation_du_session" sequence="50"/>
+</odoo>

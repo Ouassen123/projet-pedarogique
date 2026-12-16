@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="master_enseignant_ridouane_ejbari" model="master.enseignant">
+        <field name="prenom">Ridouane</field>
+        <field name="nom">EJBARI</field>
+    </record>
+</odoo>

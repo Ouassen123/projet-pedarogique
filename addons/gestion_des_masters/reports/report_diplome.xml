@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_diplome" model="report.paperformat">
+        <field name="name">Diplome Formation</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <template id="report_diplome_template">
+        <t t-call="web.html_container">
+            <style type="text/css">
+                @page { size: 297mm 210mm; margin: 0; }
+                body { margin: 0; padding: 0; font-family: 'DejaVu Sans', 'Times New Roman', serif; color: #000; background-color: #fff; }
+                .page { position: relative; width: 297mm; height: 210mm; box-sizing: border-box; page-break-inside: avoid; overflow: hidden; }
+
+                /* Fond : bordure à motifs + étoile filigrane */
+                .page-bg { position: absolute; top: 0; left: 0; width: 297mm; height: 210mm; z-index: 0; }
+
+                /* Contenu posé au-dessus du fond — marge intérieure du cadre dessiné (~13mm) */
+                .diplome-border {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 297mm;
+                    height: 210mm;
+                    box-sizing: border-box;
+                    z-index: 1;
+                }
+                .diplome-border-inner {
+                    width: 100%;
+                    height: 100%;
+                    padding: 13mm 15mm 11mm;
+                    box-sizing: border-box;
+                    position: relative;
+                    display: block;
+                }
+
+                /* Tableau vertical principal — hauteurs explicites */
+                .diplome-vtable { width: 100%; height: 184mm; border-collapse: collapse; table-layout: fixed; }
+                .diplome-vtable td { vertical-align: top; padding: 0; }
+                .row-header { height: 62mm; }
+                .row-body { height: 94mm; }
+                .row-footer { height: 28mm; vertical-align: top; }
+
+                /* Alignement Header 3 Logos */
+                .header-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 1mm; }
+                .header-table td { width: 33.33%; vertical-align: top; text-align: center; padding: 0 3mm; }
+                .logo-box { height: 30mm; width: 100%; display: block; }
+                .logo-img { height: 27mm; width: auto; max-width: 80mm; object-fit: contain; display: block; margin: 0 auto; }
+                
+                .logo-img-right { height: 30mm; width: auto; max-width: 90mm; object-fit: contain; display: block; margin: 0 auto; }
+                .logo-img-left { height: 40mm; width: auto; max-width: 62mm; object-fit: contain; display: block; margin: -3mm auto 0 -6mm; }
+                .logo-img-center { height: 26mm; width: auto; max-width: 60mm; object-fit: contain; display: block; margin: 0 auto; }
+                .univ-sub { font-size: 12px; font-weight: bold; font-style: italic; margin-top: 1mm; color: #111; line-height: 1.1; }
+                .etab-sub { font-size: 11px; font-weight: bold; color: #333; margin-top: 1mm; line-height: 1.1; }
+                .doc-number { font-size: 10px; font-weight: bold; text-align: right; margin-top: 1mm; white-space: nowrap; }
+
+                /* Titres Principaux */
+                .main-titles { width: 100%; margin-top: 1mm; margin-bottom: 2mm; border-collapse: collapse; }
+                .main-titles td { width: 50%; vertical-align: middle; }
+                .title-fr { font-size: 20px; font-weight: 900; color: #1a365d; text-align: left; font-family: 'Arial', sans-serif; padding-top: 5mm; }
+                .title-ar { font-size: 22px; font-weight: bold; color: #1a365d; text-align: right; direction: rtl; }
+
+                .cycle-title-container { text-align: center; margin-top: -11mm; margin-bottom: 3mm; }
+                .cycle-fr { font-size: 12px; font-weight: bold; color: #111; margin-bottom: 1mm; }
+                .cycle-ar { font-size: 14px; font-weight: bold; direction: rtl; margin-bottom: 1mm; }
+                .years-fr { font-size: 12px; font-weight: bold; color: #1a5276; font-style: italic; }
+
+                /* Corps de texte */
+                .body-table { width: 100%; border-collapse: collapse; margin-top: 8mm; margin-bottom: 0; }
+                .body-table td { width: 50%; vertical-align: top; padding: 0 4mm; box-sizing: border-box; }
+                
+                .col-fr { text-align: left; font-size: 10px; line-height: 1.22; text-align: justify; }
+                .col-ar { text-align: right; font-size: 11px; line-height: 1.3; direction: rtl; text-align: justify; }
+                
+                .vua-text { font-style: italic; margin-bottom: 0.8mm; display: block; color: #222; }
+                .atteste-text { font-weight: bold; font-style: italic; margin-top: 1.2mm; margin-bottom: 1.2mm; display: block; font-size: 11px; color: #000; }
+                
+                /* Conteneurs Informations avec pointillés alignés */
+                .info-row-fr { margin-bottom: 1.2mm; width: 100%; position: relative; overflow: hidden; white-space: nowrap; }
+                .info-label-fr { font-weight: bold; font-size: 10.5px; display: inline-block; background: #fff; padding-right: 3px; position: relative; z-index: 2; }
+                .info-dots-fr { display: none; }
+                .info-value-fr { font-weight: bold; font-size: 11px; color: #000; background: #fff; padding: 0 4px 0 5px; position: relative; z-index: 2; }
+                
+                .info-row-ar { margin-bottom: 1.2mm; width: 100%; position: relative; overflow: hidden; white-space: nowrap; direction: rtl; text-align: right; }
+                .info-label-ar { font-weight: bold; font-size: 11px; display: inline-block; background: #fff; padding-left: 3px; position: relative; z-index: 2; }
+                .info-dots-ar { display: none; }
+                .info-value-ar { font-weight: bold; font-size: 12px; color: #000; background: #fff; padding: 0 5px 0 4px; position: relative; z-index: 2; }
+                
+                .obtained-title-fr { font-weight: bold; margin-top: 1.2mm; margin-bottom: 1.2mm; display: block; font-size: 11px; color: #000; }
+                .obtained-title-ar { font-weight: bold; margin-top: 1.2mm; margin-bottom: 1.2mm; display: block; font-size: 12px; color: #000; direction: rtl; }
+
+                .date-place-fr { margin-top: 1.2mm; font-size: 10.5px; font-weight: bold; }
+                .date-place-ar { margin-top: 1.2mm; font-size: 11.5px; font-weight: bold; direction: rtl; text-align: right; }
+
+                /* Signatures aux extrémités */
+                .signature-table { width: 100%; border-collapse: collapse; margin-top: 1mm; }
+                .signature-table td { width: 50%; vertical-align: top; font-size: 11px; }
+                .sig-title-fr { font-weight: bold; font-style: italic; }
+                .sig-title-ar { font-weight: bold; }
+                
+                .footer-note { position: absolute; left: 16mm; right: 16mm; bottom: 13mm; z-index: 5; font-size: 8px; font-style: italic; border-top: 1px dashed #aaa; padding-top: 0.6mm; margin-top: 0mm; color: #333; }
+
+                /* ===== VERSO — Annexe pédagogique ===== */
+                .verso-content { height: 184mm; }
+                .verso-head { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 0; }
+                .verso-head td { border: 1.5px solid #1a5276; padding: 3mm 4mm; vertical-align: middle; }
+                .verso-type { font-size: 13px; font-weight: bold; color: #000; }
+                .verso-cachet { width: 70mm; height: 26mm; text-align: center; font-size: 11px; font-weight: bold; color: #333; vertical-align: top !important; padding-top: 2mm !important; }
+                .verso-intitule { width: 100%; border: 1.5px solid #1a5276; border-top: none; padding: 3mm 4mm; font-size: 12.5px; font-weight: bold; margin-bottom: 6mm; box-sizing: border-box; }
+
+                .verso-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+                .verso-table th, .verso-table td { border: 1.5px solid #1a5276; padding: 1.8mm 3mm; font-size: 11px; }
+                .verso-table th { background-color: #dce9f5; text-align: center; font-size: 12px; font-weight: bold; color: #12324e; white-space: nowrap; }
+                .verso-table th.vh, .verso-table td.vh { text-align: center; width: 44mm; }
+                .verso-table th.vh { font-size: 11px; padding-left: 1mm; padding-right: 1mm; }
+                .verso-table tr.module td { font-weight: bold; }
+                .verso-table tr.element td:first-child { padding-left: 8mm; }
+                .verso-table tr.element td.vh { padding-left: 3mm; padding-right: 3mm; text-align: center; }
+                .verso-main-table { height: 112mm; }
+                .verso-stage { margin-top: 6mm; }
+            </style>
+
+            <t t-foreach="docs" t-as="o">
+                <!-- ==================== RECTO ==================== -->
+                <div class="page" style="page-break-after: always;">
+                    <img class="page-bg" t-att-src="o._get_static_image('diplome_bg.png')"/>
+                    <div class="diplome-border">
+                        <div class="diplome-border-inner">
+                            <table class="diplome-vtable">
+                                <!-- ROW 1: HEADER (logos + titles) -->
+                                <tr class="row-header">
+                                    <td>
+                                        <table class="header-table">
+                                            <tr>
+                                                <td>
+                                                    <div class="logo-box">
+                                                        <img t-att-src="o._get_static_image('sea.png')" class="logo-img-left"/>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="logo-box">
+                                                        <img t-att-src="o._get_static_image('ministere.png')" class="logo-img"/>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="logo-box">
+                                                        <img t-att-src="o._get_static_image('logo_fsegt_tanger.png')" class="logo-img-right"/>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </table>
+
+                                        <div style="position: relative; width: 100%; text-align: center;">
+
+                                            <div class="univ-sub">Université Abdelmalek ESSAADI</div>
+                                            <div class="etab-sub">Faculté d'Économie et de Gestion de Tanger</div>
+                                            <div class="doc-number" style="position: absolute; right: 0; top: 0;">
+                                                N° :
+                                                <t t-if="o.cycle == 'dca'">DCA</t>
+                                                <t t-elif="o.cycle == 'dcess'">DCESS</t>
+                                                <t t-else="">MASTER</t>
+                                                : <t t-esc="o._get_numero_court()"/>
+                                            </div>
+                                        </div>
+
+                                        <table class="main-titles">
+                                            <tr>
+                                                <td class="title-fr">DIPLÔME D’UNIVERSITE</td>
+                                                <td class="title-ar">دبلوم الجامعة</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <!-- ROW 2: BODY (cycle + info) -->
+                                <tr class="row-body">
+                                    <td>
+                                        <div class="cycle-title-container">
+                                            <div class="cycle-fr">
+                                                <t t-if="o.cycle == 'dca'">Diplôme du Cycle d’Approfondissement (DCA)</t>
+                                                <t t-elif="o.cycle == 'dcess'">Diplôme du Cycle des Etudes Supérieures Spécialisées (DCESS)</t>
+                                                <t t-else="">Diplôme</t>
+                                            </div>
+                                            <div class="cycle-ar">
+                                                <t t-if="o.cycle == 'dca'">دبلوم السلك المعمق</t>
+                                                <t t-elif="o.cycle == 'dcess'">دبلوم سلك الدراسات العليا المتخصصة</t>
+                                                <t t-else="">دبلوم</t>
+                                            </div>
+                                            <div class="years-fr">Année universitaire <t t-esc="o.annee_universitaire or '........ / ........'"/></div>
+                                        </div>
+
+                                        <table class="body-table">
+                                            <tr>
+                                                <td class="col-fr">
+                                                    <span class="vua-text">Vu la loi n° 59.24 relative à l'enseignement supérieur et à la recherche scientifique promulguée par le Dahir n° 1.26.04 du 22 Chaâbane 1447 (11 février 2026) et notamment l'article 81 ;</span>
+                                                    <span class="vua-text">
+                                                        Vu l'accréditation du
+                                                        <t t-if="o.cycle == 'dca'">Diplôme du Cycle d’Approfondissement (DCA)</t>
+                                                        <t t-elif="o.cycle == 'dcess'">Diplôme du Cycle des Etudes Supérieures Spécialisées (DCESS)</t>
+                                                        <t t-else="">Diplôme</t>
+                                                        par le Conseil de l'Université réuni le
+                                                        <t t-if="o.date_conseil_universite"><span t-field="o.date_conseil_universite" t-options='{"widget": "date"}'/></t><t t-else="">.......................................</t>
+                                                        sous l'accréditation n°<t t-esc="o.accreditation_numero or '.......................'" /> ;
+                                                    </span>
+                                                    <span class="vua-text">
+                                                        Vu le Procès-Verbal des délibérations du jury du
+                                                        <t t-if="o.cycle == 'dca'">Diplôme du Cycle d’Approfondissement (DCA)</t>
+                                                        <t t-elif="o.cycle == 'dcess'">Diplôme du Cycle des Etudes Supérieures Spécialisées (DCESS)</t>
+                                                        <t t-else="">Diplôme</t>
+                                                        du <t t-if="o.date_jury"><span t-field="o.date_jury" t-options='{"widget": "date"}'/></t><t t-else="">.......................................</t> ;
+                                                    </span>
+                                                    
+                                                    <span class="atteste-text">Le Président de l'Université Abdelmalek Essaâdi, atteste que :</span>
+                                                    
+                                                    <div class="info-row-fr">
+                                                        <span class="info-label-fr">Prénom et Nom :</span>
+                                                        <div class="info-dots-fr"></div>
+                                                        <span class="info-value-fr"><t t-esc="(' '.join([x for x in [o.prenom_fr, o.nom_fr] if x]) or ' '.join([x for x in [o.etudiant_id.prenom, o.etudiant_id.nom] if x])).upper()"/></span>
+                                                    </div>
+                                                    <div class="info-row-fr">
+                                                        <span class="info-label-fr">Né (e) le :</span>
+                                                        <div class="info-dots-fr"></div>
+                                                        <span class="info-value-fr"><t t-esc="o.etudiant_id.date_naissance.strftime('%d-%m-%Y') if o.etudiant_id.date_naissance else ''"/><t t-if="o.etudiant_id.lieu_naissance"> à <t t-esc="o.etudiant_id.lieu_naissance"/></t></span>
+                                                    </div>
+                                                    <div class="info-row-fr">
+                                                        <span class="info-label-fr">N° de Carte Nationale d'Identité :</span>
+                                                        <div class="info-dots-fr"></div>
+                                                        <span class="info-value-fr"><t t-esc="o.etudiant_id.cin or ''"/></span>
+                                                    </div>
+                                                    
+                                                    <span class="obtained-title-fr">
+                                                        A obtenu le
+                                                        <t t-if="o.cycle == 'dca'">Diplôme du Cycle d’Approfondissement (Bac+3)</t>
+                                                        <t t-elif="o.cycle == 'dcess'">Diplôme du Cycle des Etudes Supérieures Spécialisées (Bac+5)</t>
+                                                        <t t-else="">Diplôme</t>
+                                                    </span>
+                                                    
+                                                    <div class="info-row-fr">
+                                                        <span class="info-label-fr">Filière :</span>
+                                                        <div class="info-dots-fr"></div>
+                                                        <span class="info-value-fr"><t t-esc="o.filiere_fr or o.filiere_id.nom_filiere_fr or ''"/></span>
+                                                    </div>
+                                                    <div class="info-row-fr">
+                                                        <span class="info-label-fr">Mention :</span>
+                                                        <div class="info-dots-fr"></div>
+                                                        <span class="info-value-fr"><t t-esc="o._get_mention_fr()"/></span>
+                                                    </div>
+                                                    
+                                                    <div class="date-place-fr">
+                                                        Fait à <t t-esc="o.lieu_signature or '...........'"/>, le <span t-field="o.date_delivrance"/>
+                                                    </div>
+                                                </td>
+
+                                                <td class="col-ar">
+                                                    <span class="vua-text">بناء على القانون رقم 59.24 المتعلق بالتعليم العالي والبحث العلمي الصادر بتنفيذه الظهير الشريف رقم 1.26.04 بتاريخ 22 من شعبان 1447 (11 فبراير 2026) ولا سيما المادة 81 ؛</span>
+                                                    <span class="vua-text">
+                                                        بناء على اعتماد
+                                                        <t t-if="o.cycle == 'dca'">دبلوم السلك المعمق</t>
+                                                        <t t-elif="o.cycle == 'dcess'">دبلوم سلك الدراسات العليا المتخصصة</t>
+                                                        <t t-else="">دبلوم</t>
+                                                        بمجلس الجامعة المنعقد بتاريخ : <t t-if="o.date_conseil_universite"><span t-out="o.date_conseil_universite.strftime('%Y/%m/%d')"/></t><t t-else="">.......................</t>
+                                                        تحت رقم الاعتماد : <t t-esc="o.accreditation_numero or '.......................'" />
+                                                    </span>
+                                                    <span class="vua-text">
+                                                        بناء على محضر مداولات لجنة
+                                                        <t t-if="o.cycle == 'dca'">دبلوم السلك المعمق</t>
+                                                        <t t-elif="o.cycle == 'dcess'">دبلوم سلك الدراسات العليا المتخصصة</t>
+                                                        <t t-else="">دبلوم</t>
+                                                        بتاريخ : <t t-if="o.date_jury"><span t-out="o.date_jury.strftime('%Y/%m/%d')"/></t><t t-else="">.......................</t>
+                                                    </span>
+                                                    
+                                                    <span class="atteste-text">يشهد رئيس جامعة عبد المالك السعدي أن:</span>
+                                                    
+                                                    <div class="info-row-ar">
+                                                        <span class="info-label-ar">السيد (ة) :</span>
+                                                        <div class="info-dots-ar"></div>
+                                                        <span class="info-value-ar"><t t-esc="(' '.join([x for x in [o.prenom_ar, o.nom_ar] if x]) or ' '.join([x for x in [o.etudiant_id.prenom, o.etudiant_id.nom] if x]))"/></span>
+                                                    </div>
+                                                    <div class="info-row-ar">
+                                                        <span class="info-label-ar">المزداد (ة) :</span>
+                                                        <div class="info-dots-ar"></div>
+                                                        <span class="info-value-ar"><t t-esc="o.etudiant_id.date_naissance or ''"/><t t-if="o.etudiant_id.lieu_naissance or o.etudiant_id.lieu_naissance_ar"> بـ <t t-esc="o.etudiant_id.lieu_naissance_ar or o._lieu_to_arabic(o.etudiant_id.lieu_naissance)"/></t></span>
+                                                    </div>
+                                                    <div class="info-row-ar">
+                                                        <span class="info-label-ar">رقم البطاقة الوطنية للتعريف :</span>
+                                                        <div class="info-dots-ar"></div>
+                                                        <span class="info-value-ar"><t t-esc="o.etudiant_id.cin or ''"/></span>
+                                                    </div>
+                                                    
+                                                    <span class="obtained-title-ar">
+                                                        أحرز(ت)
+                                                        <t t-if="o.cycle == 'dca'">دبلوم السلك المعمق</t>
+                                                        <t t-elif="o.cycle == 'dcess'">دبلوم سلك الدراسات العليا المتخصصة</t>
+                                                        <t t-else="">دبلوم</t>
+                                                    </span>
+                                                    
+                                                    <div class="info-row-ar">
+                                                        <span class="info-label-ar">مسلك :</span>
+                                                        <div class="info-dots-ar"></div>
+                                                        <span class="info-value-ar"><t t-esc="o.filiere_ar or o.filiere_id.nom_filiere_ar or ''"/></span>
+                                                    </div>
+                                                    <div class="info-row-ar">
+                                                        <span class="info-label-ar">بميزة :</span>
+                                                        <div class="info-dots-ar"></div>
+                                                        <span class="info-value-ar"><t t-esc="o._get_mention_ar()"/></span>
+                                                    </div>
+                                                    
+                                                    <div class="date-place-ar">
+                                                        حرر بـ <t t-esc="o.lieu_signature_ar or o.lieu_signature or '...........'"/> في : <t t-esc="o.date_delivrance.strftime('%Y/%m/%d') if o.date_delivrance else ''"/>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <!-- ROW 3: FOOTER (signatures + note) -->
+                                <tr class="row-footer">
+                                    <td>
+                                        <table class="signature-table">
+                                            <tr>
+                                                <td style="text-align: left; padding-left: 10mm;">
+                                                    <div class="sig-title-fr">
+                                                        Le Président de l'Université <span style="font-weight: bold; margin-left: 5px; font-style: normal;">رئيس الجامعة</span>
+                                                    </div>
+                                                </td>
+                                                <td style="text-align: right; padding-right: 10mm; direction: rtl;">
+                                                    <div class="sig-title-ar">
+                                                        رئيس المؤسسة <span style="font-weight: normal; margin-right: 5px; font-family: 'DejaVu Sans'; font-style: italic; direction: ltr;">Le chef de l'Établissement</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </table>
+
+                                        <div class="footer-note">
+                                            * Il n'est délivré qu'un exemplaire de ce diplôme. En cas de besoin, en faire des copies à certifier conformes à l'original.
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== VERSO — Annexe pédagogique ==================== -->
+                <div class="page" t-att-style="'page-break-after: always;' if not o_last else 'page-break-after: auto;'">
+                    <img class="page-bg" t-att-src="o._get_static_image('diplome_bg.png')"/>
+                    <div class="diplome-border">
+                        <div class="diplome-border-inner">
+                            <t t-set="verso" t-value="o._get_verso_modules()"/>
+
+                            <div class="verso-content">
+                                <table class="verso-head">
+                                    <tr>
+                                        <td>
+                                            <span class="verso-type">Type du Diplôme :</span>
+                                            <t t-if="o.cycle == 'dca'">DCA (Bac+3)</t>
+                                            <t t-elif="o.cycle == 'dcess'">DCESS (Bac+5)</t>
+                                            <t t-else="">MASTER (Bac+5)</t>
+                                        </td>
+                                        <td class="verso-cachet">Cachet de l'Université</td>
+                                    </tr>
+                                </table>
+                                <div class="verso-intitule">
+                                    Intitulé de la formation : <t t-esc="o.filiere_fr or o.filiere_id.nom_filiere_fr or ''"/>
+                                </div>
+
+                                <table class="verso-table verso-main-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Modules dispensés</th>
+                                            <th class="vh">Charge horaire (H)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="verso['modules']" t-as="mod">
+                                            <tr class="module">
+                                                <td><t t-esc="mod['label']"/> : <t t-esc="mod['nom']"/></td>
+                                                <td class="vh"><t t-esc="mod['vh']"/></td>
+                                            </tr>
+                                            <t t-foreach="mod['elements']" t-as="el">
+                                                <tr class="element">
+                                                    <td>Element <t t-esc="el_index + 1"/> : <t t-esc="el.nom"/></td>
+                                                    <td class="vh"><t t-esc="mod['element_vh'] or ''"/></td>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                        <tr t-if="not verso['modules']">
+                                            <td colspan="2" style="text-align: center; font-style: italic;">Aucun module enregistré pour cette filière.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <table class="verso-table verso-stage" t-if="verso['stages']">
+                                    <thead>
+                                        <tr>
+                                            <th>Stage</th>
+                                            <th class="vh">Durée (H)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="verso['stages']" t-as="mod">
+                                            <tr class="module">
+                                                <td><t t-esc="mod['label_stage']"/> <t t-esc="mod['nom']"/></td>
+                                                <td class="vh"><t t-esc="mod['vh']"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_diplome" model="ir.actions.report">
+        <field name="name">Imprimer les diplômes</field>
+        <field name="model">formation.diplome</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_diplome_template</field>
+        <field name="report_file">gestion_des_masters.report_diplome_template</field>
+        <field name="print_report_name">'Diplome_' + (object.numero or '')</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_formation_diplome"/>
+        <field name="binding_type">report</field>
+        <field name="multi" eval="True"/>
+        <field name="paperformat_id" ref="gestion_des_masters.paperformat_diplome"/>
+    </record>
+</odoo>

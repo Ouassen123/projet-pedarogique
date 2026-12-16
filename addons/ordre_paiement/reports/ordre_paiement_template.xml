@@ -1,0 +1,549 @@
+<odoo>
+    <template id="report_ordre_paiement_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <style>
+                        .op-page {
+                            font-family: Arial, sans-serif;
+                            font-size: 10px;
+                            color: #000;
+                            margin: 5px ;
+                            padding: 5px ;
+                        }
+                        /* Suppression des marges et espacements en haut */
+                        .op-page h2, .op-page h3, .op-page p {
+                            margin: 0 0 2px 0;
+                            padding: 0;
+                        }                
+                        .op-title {
+                            text-align: center;
+                            font-size: 30px;
+                            font-weight: bold;
+                            text-decoration: underline;
+                            margin: 6px 0 10px 0;                            
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 6px;
+                        }
+                        td, th {
+                            border: 1px solid #000;
+                            padding: 3px;
+                            vertical-align: middle;
+                        }
+                        .gray {
+                            background-color: #d9dfe7;
+                            font-weight: bold;
+                        }
+                        .center {
+                            text-align: center;
+                        }
+                        .bold {
+                            font-weight: bold;
+                        }
+                        .no-border td {
+                            border: none;
+                        }
+                        /* Ajustement des marges pour l'en-tête */
+                        .header-infos td, .header-infos th {
+                            border: none;
+                        }
+                        h2 {
+                            font-size: 18px;
+                            margin: 0 0 2px 0;
+                        }
+                        h3 {
+                            font-size: 13px;
+                            margin: 5px 0 3px 0;
+                            margin-top: 10px;
+                        }
+                        p {
+                            margin: 3px 0;
+                        }
+                        .signature-box {
+                            height: 100px;
+                        }
+                        .small {
+                            font-size: 10px;
+                        }
+                        /* Suppression de l'espace vertical dans la première table d'en-tête */
+                        .no-border {
+                            margin-bottom: -4px;
+                        }
+                        .first-table td {
+                            padding-top: 0;
+                            padding-bottom: 0;
+                        }
+                        .page {
+                            margin: 0 ;
+                            padding: 0 ;
+                        }
+                    </style>
+
+                    <div class="page op-page" style="margin:10px; padding:10px;">
+
+                        <!-- En-tête : Établissement + infos OP - LIGNES PLUS SERRÉES -->
+                        <table class="no-border first-table" style="margin-bottom: 8px;">
+                            <tr>
+                                <td style="width:45%; text-align:center; vertical-align:top;">
+                                    <h2 style="margin-bottom:10px;">FSJES DE TANGER</h2><br/><br/>
+                                    <strong><t t-esc="dict(o._fields['type_compte'].selection).get(o.type_compte)"/></strong><br/><br/>
+                                    <strong>Compte Bancaire</strong>
+                                    <span t-field="o.compte_bancaire"/>
+                                </td>
+                                <td style="width:55%; vertical-align:top;">
+                                    <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top: 6; margin-bottom: 6px; padding:0;">
+                                        <tr style="margin:0; padding:0;">
+                                            <td class="gray bold" style="padding:3px;">Exercice d'origine :</td>
+                                            <td class="center bold" style="padding:3px;"><span t-field="o.exercice_origine"/></td>
+                                        </tr>
+                                        <tr style="margin:0; padding:0;">
+                                            <td class="gray bold" style="padding:3px;">Exercice Budgétaire :</td>
+                                            <td class="center bold" style="padding:3px;"><span t-field="o.exercice_budgetaire"/></td>
+                                        </tr>
+                                        <tr style="margin:0; padding:0;">
+                                            <td class="gray bold" style="padding:3px;">OP N° :</td>
+                                            <td class="center bold" style="padding:3px;"><span t-field="o.numero_op"/></td>
+                                        </tr>
+                                        <tr style="margin:0; padding:0;">
+                                            <td class="gray bold" style="padding:3px;">Date OP :</td>
+                                            <td class="center bold" style="padding:3px;"><span t-field="o.date_op"/></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Titre principal - ESPACE SUPPRIMÉ -->
+                        <div class="op-title" style="margin-top:16px;">ORDRE DE PAIEMENT</div>
+
+                        <!-- Section Budget / Chapitre / Article / etc -->
+                        <table style="margin-top: 0; margin-bottom: 6px;">
+                            <!-- ... (le reste du tableau reste identique) ... -->
+                            <tr>
+                                <td class="gray" style="width:35%;">BUDGET DE :</td>
+                                <td colspan="2" class="bold"><span t-field="o.budget_affichage"/></td>
+                                <td class="center bold">
+                                    <t t-if="o.exercice_origine != o.exercice_budgetaire">RAP</t>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="gray">Chapitre N°:</td>
+                                
+                                <!-- <td colspan="3"><span t-field="o.chapitre"/></td> -->
+                                <td colspan="2">
+                                    <span t-field="o.chapitre"/>
+                                </td>
+                                <td class="center bold">
+                                    <span t-field="o.budget_abreviation"/>
+                                </td>
+                                
+                            </tr>
+                            <tr>
+                                <td class="gray">Article :</td>
+                                <td colspan="2"><span t-field="o.article"/></td>
+                                <td class="center bold"><span t-field="o.article_code"/></td>
+                            </tr>
+                            <tr>
+                                <td class="gray">Paragraphe (§):</td>
+                                <td colspan="2"><span t-field="o.paragraphe"/></td>
+                                <td class="center bold"><span t-field="o.paragraphe_code"/></td>
+                            </tr>
+                            <tr>
+                                <td class="gray">Intitulé Rubrique:</td>
+                                <td colspan="2"><span t-field="o.intitule_rubrique"/></td>
+                                <td class="center bold"><span t-field="o.rubrique_code"/></td>
+                            </tr>
+                            <tr>
+                                <td class="gray">Code CGNC:</td>
+                                <td colspan="3"><span t-field="o.code_cgnc_principal"/></td>
+                            </tr>
+                            <tr>
+                                <td class="gray">Programme d'Emploi</td>
+                                <td>n° <span t-field="o.programme_emploi"/></td>
+                                <td>Dénomination : <span t-field="o.denomination"/></td>
+                                <td>Durée : <span t-field="o.duree"/></td>
+                            </tr>
+                            <tr>
+                                <td class="gray">Bénéficiaire:</td>
+                                <td colspan="3"><span t-field="o.beneficiaire_id"/></td>
+                            </tr>
+                        </table>
+
+                        <!-- Objet + pièces justificatives + montant -->
+                        <table style="margin-top:6px; margin-bottom: 6px;">
+                            <tr class="gray center">
+                                <td style="width:35%;">Objet/ Nature de la dépense et Référence d'engagement, le cas échéant</td>
+                                <td style="width:35%;">Pièces Justificatives jointes au Dossier</td>
+                                <td style="width:30%;">Montant en Chiffre</td>
+                            </tr>
+                            <tr>
+                                <td style="width:35%; padding:0; vertical-align:top;">
+
+                                    <!-- Ligne 1 -->
+                                    <div style="
+                                        height:100px;
+                                        border-bottom:1px solid black;
+                                        display:flex;
+                                        align-items:center;
+                                        justify-content:center;
+                                        font-weight:bold;
+                                        text-align:center;
+                                    ">
+                                        <t t-esc="dict(o._fields['categorie_depense'].selection).get(o.categorie_depense)"/>
+                                    </div>
+
+                                    <!-- Ligne 2 -->
+                                    <div style="
+                                        height:100px;
+                                        border-bottom:1px solid black;
+                                        display:flex;
+                                        align-items:center;
+                                        justify-content:center;
+                                        font-weight:bold;
+                                        text-align:center;
+                                        padding:5px;
+                                    ">
+                                        <div>
+                                            <u>Nature de dépense :</u>
+                                            <span t-field="o.nature_depense_id"/>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ligne 3 -->
+                                    <div style="
+                                        height:100px;
+                                        display:flex;
+                                        align-items:center;
+                                        justify-content:center;
+                                        font-weight:bold;
+                                        text-align:center;
+                                        padding:5px;
+                                    ">
+                                        <span t-field="o.objet_prestation"/>
+                                    </div>
+                                </td>
+                                <td class="center bold small">
+                                    <t t-if="o.piece_op">*OP<br/></t>
+                                    <t t-if="o.piece_ov">*OV<br/></t>
+                                    <t t-if="o.avis_achat_numero">*Avis d'achat N°: <span t-field="o.avis_achat_numero"/><br/></t>
+                                    <t t-if="o.piece_decision_nomination">*Décision de Nomination<br/></t>
+                                    <t t-if="o.piece_pv_ouverture">*PV d'ouverture<br/></t>
+                                    <t t-if="o.piece_lettre_confirmation">*Lettre Confirmation<br/></t>
+                                    <t t-if="o.bc_numero">*BC N°: <span t-field="o.bc_numero"/><br/></t>
+                                    <t t-if="o.facture_numero">*Facture N°: <span t-field="o.facture_numero"/><br/></t>
+                                    <t t-if="o.bi_numero">*BI : <span t-field="o.bi_numero"/><br/></t>
+                                    <t t-if="o.attestation_type == 'service_fait'">*Attestation du service fait<br/></t>
+                                    <t t-if="o.attestation_type == 'br'">*BR :<br/></t>
+                                    <t t-if="o.piece_decharge">*Décharge<br/></t>
+                                    <t t-if="o.piece_jeton_signature">* jeton de signature<br/></t> 
+                                    <t t-if="o.pieces_autres">
+                                        *<span t-field="o.pieces_autres"/><br/>
+                                    </t>
+                                </td>
+                                <td class="bold" style="font-size:13px; padding:8px;">
+                                    <t t-if="o.appliquer_retenue_source">
+                                        <table style="width:100%; border-collapse:collapse; border:0;">
+                                            <tr>
+                                                <td style="border:0; text-align:right;">Montant HT :</td>
+                                                <td style="border:0; text-align:right;"><span t-field="o.montant_ht"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td style="border:0; text-align:right;">TVA 10% :</td>
+                                                <td style="border:0; text-align:right;"><span t-field="o.tva_10"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td style="border:0; text-align:right;">RAS 75% :</td>
+                                                <td style="border:0; text-align:right;"><span t-field="o.ras_75"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td style="border:0; text-align:right;">TVA 25% :</td>
+                                                <td style="border:0; text-align:right;"><span t-field="o.tva_25"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td style="border:0; text-align:right; padding-top:30px;">Montant à Payer :</td>
+                                                <td style="border:0; text-align:right; padding-top:30px;"><span t-field="o.montant_a_payer"/></td>
+                                            </tr>
+                                        </table>
+                                    </t>
+                                    <t t-else="">
+                                        <div style="text-align:center; font-size:14px;">
+                                            <span t-field="o.montant_chiffre"/>
+                                        </div>
+                                    </t>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Arrêté en lettres -->
+                        <p style="margin-top:8px;">
+                            Arrêté le présent ordre de paiement à la somme de :
+                            <strong><span t-field="o.montant_lettres"/></strong>
+                        </p>
+
+                        <!-- Contrôle budgétaire -->
+                        <table style="margin-top:25px; margin-bottom:20px;">
+                            <tr class="gray center">
+                                <td rowspan="2" style="width:40%; font-size:12px;">Contrôle Budgétaire</td>
+                                <td>Crédit Neuf</td>
+                                <td>Dépenses Antérieures</td>
+                                <td>Imputation Actuelle</td>
+                                <td>Disponible</td>                                
+                            </tr>
+                            <tr class="center">                                
+                                <td><span t-field="o.rap"/></td>
+                                <td><span t-field="o.depenses_anterieures"/></td>
+                                <td><span t-field="o.imputation_actuelle"/></td>
+                                <td><span t-field="o.disponible"/></td>
+                            </tr>
+                        </table>
+
+                        <!-- Imputation comptable -->
+                        <h3 style="margin-top:12px;">IMPUTATION COMPTABLE :</h3>
+                        <table style="margin-top:6px; margin-bottom:20px;">
+                            <tr class="gray center">
+                                <td style="width:18%;">CODE CGNC</td>
+                                <td>INTITULE</td>
+                                <td style="width:16%;">DEBIT</td>
+                                <td style="width:16%;">CREDIT</td>
+                            </tr>
+                            <t t-foreach="o.ligne_ids" t-as="l">
+                                <tr>
+                                    <td class="center bold"><span t-field="l.code_cgnc"/></td>
+                                    <td><span t-field="l.intitule"/></td>
+                                    <td class="center"><span t-field="l.debit"/></td>
+                                    <td class="center"><span t-field="l.credit"/></td>
+                                </tr>
+                            </t>
+                        </table>
+
+                        <!-- Références de paiement -->
+                        <table style="margin-top:25px; margin-bottom: 20px;">
+                            <tr>
+                                <td class="gray center bold" rowspan="3" style="width:40%;">REFERENCES DE PAIEMENT</td>
+                                <td>Chèque N°: <span t-field="o.cheque_numero"/></td>
+                                <td>Du : <span t-field="o.cheque_date"/></td>
+                            </tr>
+                            <tr>
+                                <td>O.V. N°: <span t-field="o.ov_numero"/></td>
+                                <td>Du : <span t-field="o.ov_date"/></td>
+                            </tr>
+                            <tr>
+                                <td>PVR N°: <span t-field="o.pvr_numero"/></td>
+                                <td>Du : <span t-field="o.pvr_date"/></td>
+                            </tr>
+                        </table>
+
+                        <!-- Signatures -->
+                        <table style="margin-top:25px; margin-bottom:0px;">
+                            <tr class="gray center bold">
+                                <td>Sous-ordonnateur</td>
+                                <td>Le Fondé de Pouvoir</td>
+                            </tr>
+                            <tr>
+                                <td class="signature-box"></td>
+                                <td class="signature-box"></td>
+                            </tr>
+                        </table>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- TEMPLATE QWEB : ÉTAT RÉCAPITULATIF DES ORDRES DE PAIEMENT -->
+    <template id="report_ordre_paiement_etat_document">
+        <t t-call="web.html_container">
+            <div class="article" t-att-data-oe-model="'ordre.paiement'" style="font-family: Arial, Helvetica, sans-serif; font-size: 8px; color: #1e293b; padding: 5px;">
+                
+                <!-- EN-TÊTE INSTITUTIONNEL OFFICIEL -->
+                <div style="border-bottom: 2px solid #1e3a8a; padding-bottom: 6px; margin-bottom: 8px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 65%; vertical-align: middle;">
+                                <div style="font-size: 8px; color: #64748b; font-weight: bold; text-transform: uppercase;">
+                                    Royaume du Maroc — Université Abdelmalek Essaâdi — FSJES Tanger
+                                </div>
+                                <h2 style="margin: 2px 0 0 0; color: #1e3a8a; font-size: 14px; font-weight: bold; text-transform: uppercase;">
+                                    État Récapitulatif des Ordres de Paiement
+                                </h2>
+                                <div style="margin-top: 3px; color: #475569; font-size: 8.5px;">
+                                    <strong>Filtres :</strong> <span t-esc="env.context.get('filtres_label') or 'Tous les enregistrements'"/>
+                                </div>
+                            </td>
+                            <td style="width: 35%; text-align: right; vertical-align: middle;">
+                                <div style="font-size: 8px; color: #64748b;">
+                                    <strong>Date d'édition :</strong> <span t-esc="env.context.get('date_edition') or context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/><br/>
+                                    <strong>Total Ordres de Paiement :</strong> <span t-esc="len(docs)"/> OP
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- BLOCS DE SYNTHÈSE (KPIS) -->
+                <t t-set="total_brut" t-value="sum(doc.montant_chiffre or 0.0 for doc in docs)"/>
+                <t t-set="total_ras" t-value="sum(doc.ras_75 or 0.0 for doc in docs)"/>
+                <t t-set="total_net" t-value="sum(doc.montant_a_payer or 0.0 for doc in docs)"/>
+                <t t-set="count_paye" t-value="len([d for d in docs if d.state == 'paid'])"/>
+                <t t-set="count_valide" t-value="len([d for d in docs if d.state in ('approved_1', 'approved_2')])"/>
+                <t t-set="count_soumis" t-value="len([d for d in docs if d.state == 'submitted'])"/>
+                <t t-set="count_brouillon" t-value="len([d for d in docs if d.state == 'draft'])"/>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
+                    <tr>
+                        <td style="width: 25%; padding: 3px;">
+                            <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #1e3a8a; padding: 5px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #1e3a8a; text-transform: uppercase; font-weight: bold;">Total Montant Brut</div>
+                                <div style="font-size: 11px; font-weight: bold; color: #1e3a8a;">
+                                    <span t-esc="'{:,.2f}'.format(total_brut).replace(',', ' ')"/> DH
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width: 25%; padding: 3px;">
+                            <div style="background-color: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; padding: 5px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #92400e; text-transform: uppercase; font-weight: bold;">Total Retenue Source 75%</div>
+                                <div style="font-size: 11px; font-weight: bold; color: #92400e;">
+                                    <span t-esc="'{:,.2f}'.format(total_ras).replace(',', ' ')"/> DH
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width: 25%; padding: 3px;">
+                            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; padding: 5px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #166534; text-transform: uppercase; font-weight: bold;">Total Net à Payer</div>
+                                <div style="font-size: 11px; font-weight: bold; color: #166534;">
+                                    <span t-esc="'{:,.2f}'.format(total_net).replace(',', ' ')"/> DH
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width: 25%; padding: 3px;">
+                            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #64748b; padding: 5px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #475569; text-transform: uppercase; font-weight: bold;">Répartition par État</div>
+                                <div style="font-size: 9px; font-weight: bold; color: #334155;">
+                                    <span style="color:#166534;"><t t-esc="count_paye"/> Payé(s)</span> | 
+                                    <span style="color:#1e40af;"><t t-esc="count_valide"/> Validé(s)</span> | 
+                                    <span style="color:#d97706;"><t t-esc="count_soumis"/> Soumis</span> | 
+                                    <span style="color:#64748b;"><t t-esc="count_brouillon"/> Brouillon</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- TABLEAU PRINCIPAL DES ORDRES DE PAIEMENT -->
+                <table style="width: 100%; border-collapse: collapse; font-size: 7.5px; border: 1px solid #cbd5e1;">
+                    <thead>
+                        <tr style="background-color: #1e3a8a; color: #ffffff; text-align: center; font-weight: bold;">
+                            <th style="border: 1px solid #cbd5e1; padding: 4px 2px; width: 8%;">N° OP</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px 2px; width: 6%;">Date OP</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px 2px; width: 16%;">Bénéficiaire</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px 2px; width: 18%;">Objet prestation</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px 2px; width: 5%;">Ex.</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px 2px; width: 13%;">Imputation / Rubrique</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px 2px; width: 9%;">Montant Brut (DH)</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px 2px; width: 7%;">RAS 75% (DH)</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px 2px; width: 10%;">Net à Payer (DH)</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px 2px; width: 8%;">État</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="row_idx" t-value="0"/>
+                        <tr t-foreach="docs" t-as="doc" t-attf-style="background-color: #{'#f8fafc' if row_idx % 2 == 1 else '#ffffff'};">
+                            <t t-set="row_idx" t-value="row_idx + 1"/>
+                            
+                            <!-- 1. N° OP -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; font-weight: bold; text-align: center;">
+                                <span t-esc="doc.numero_op or ('ID ' + str(doc.id))"/>
+                            </td>
+                            <!-- 2. Date OP -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <span t-esc="doc.date_op.strftime('%d/%m/%Y') if doc.date_op else '-'"/>
+                            </td>
+                            <!-- 3. Bénéficiaire -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 3px;">
+                                <span t-esc="doc.beneficiaire_id.name or '-'"/>
+                            </td>
+                            <!-- 4. Objet prestation -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 3px;">
+                                <span t-esc="(doc.objet_prestation or doc.reference_engagement or '-')[:60]"/>
+                            </td>
+                            <!-- 5. Ex. Budgétaire -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <span t-esc="doc.exercice_budgetaire or '-'"/>
+                            </td>
+                            <!-- 6. Imputation / Rubrique -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <t t-if="doc.budget_rubrique_id">
+                                    <span t-esc="doc.budget_abreviation or ''"/> - <span t-esc="doc.budget_rubrique_id.rubrique_code or doc.budget_rubrique_id.intitule_rubrique"/>
+                                </t>
+                                <t t-elif="doc.budget_abreviation">
+                                    <span t-esc="doc.budget_abreviation"/>
+                                </t>
+                                <t t-else="">-</t>
+                            </td>
+                            <!-- 7. Montant Brut -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: right; font-weight: bold;">
+                                <span t-esc="'{:,.2f}'.format(doc.montant_chiffre or 0.0).replace(',', ' ')"/>
+                            </td>
+                            <!-- 8. RAS 75% -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: right;">
+                                <span t-esc="'{:,.2f}'.format(doc.ras_75 or 0.0).replace(',', ' ')"/>
+                            </td>
+                            <!-- 9. Net à Payer -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: right; font-weight: bold; color: #166534;">
+                                <span t-esc="'{:,.2f}'.format(doc.montant_a_payer or 0.0).replace(',', ' ')"/>
+                            </td>
+                            <!-- 10. État -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <t t-if="doc.state == 'draft'">
+                                    <span style="background-color: #f1f5f9; color: #475569; padding: 1px 4px; border-radius: 3px; font-weight: bold;">Brouillon</span>
+                                </t>
+                                <t t-elif="doc.state == 'submitted'">
+                                    <span style="background-color: #fef3c7; color: #92400e; padding: 1px 4px; border-radius: 3px; font-weight: bold;">Soumis</span>
+                                </t>
+                                <t t-elif="doc.state == 'approved_1'">
+                                    <span style="background-color: #e0e7ff; color: #3730a3; padding: 1px 4px; border-radius: 3px; font-weight: bold;">Val. S-Ordo</span>
+                                </t>
+                                <t t-elif="doc.state == 'approved_2'">
+                                    <span style="background-color: #dbeafe; color: #1e40af; padding: 1px 4px; border-radius: 3px; font-weight: bold;">Val. Fondé</span>
+                                </t>
+                                <t t-elif="doc.state == 'paid'">
+                                    <span style="background-color: #dcfce7; color: #166534; padding: 1px 4px; border-radius: 3px; font-weight: bold;">Payé</span>
+                                </t>
+                                <t t-elif="doc.state == 'cancel'">
+                                    <span style="background-color: #fee2e2; color: #991b1b; padding: 1px 4px; border-radius: 3px; font-weight: bold;">Annulé</span>
+                                </t>
+                                <t t-else="">
+                                    <span t-esc="doc.state"/>
+                                </t>
+                            </td>
+                        </tr>
+                    </tbody>
+                    
+                    <!-- LIGNE TOTAUX -->
+                    <tfoot>
+                        <tr style="background-color: #e2e8f0; font-weight: bold; border-top: 2px solid #94a3b8;">
+                            <td colspan="6" style="border: 1px solid #cbd5e1; padding: 4px 4px; text-align: right; text-transform: uppercase;">
+                                TOTAL GÉNÉRAL (<t t-esc="len(docs)"/> OP) :
+                            </td>
+                            <td style="border: 1px solid #cbd5e1; padding: 4px 2px; text-align: right; color: #1e3a8a;">
+                                <span t-esc="'{:,.2f}'.format(total_brut).replace(',', ' ')"/> DH
+                            </td>
+                            <td style="border: 1px solid #cbd5e1; padding: 4px 2px; text-align: right; color: #92400e;">
+                                <span t-esc="'{:,.2f}'.format(total_ras).replace(',', ' ')"/> DH
+                            </td>
+                            <td style="border: 1px solid #cbd5e1; padding: 4px 2px; text-align: right; color: #166534;">
+                                <span t-esc="'{:,.2f}'.format(total_net).replace(',', ' ')"/> DH
+                            </td>
+                            <td style="border: 1px solid #cbd5e1; padding: 4px 2px; text-align: center;">-</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+            </div>
+        </t>
+    </template>
+</odoo>

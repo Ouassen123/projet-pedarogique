@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="report_master_liste_template">
+        <t t-call="web.html_container">
+            <t t-set="company" t-value="env.company"/>
+            <t t-set="merit_version" t-value="env.context.get('merit_lists')"/>
+            <t t-foreach="docs" t-as="liste">
+
+                <!-- En-tête établissement -->
+                <div style="border-bottom: 3px solid #1a5276; padding-bottom: 12px; margin-bottom: 25px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 110px; vertical-align: middle;">
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 90px; max-width: 100px;" alt="Logo"/>
+                            </td>
+                            <td style="text-align: center; vertical-align: middle;">
+                                <h2 style="margin: 0; font-size: 20px; color: #1a5276;"><t t-esc="company.name"/></h2>
+                                <p style="margin: 4px 0; font-size: 11px; color: #666;">
+                                    <span t-if="company.street"><t t-esc="company.street"/></span>
+                                    <span t-if="company.city">, <t t-esc="company.city"/></span>
+                                    <span t-if="company.phone"> - Tél : <t t-esc="company.phone"/></span>
+                                </p>
+                            </td>
+                            <td style="width: 110px;"></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="page">
+                    <h3 style="text-align: center; margin: 0 0 4px 0;">
+                        Master <t t-esc="liste.filiere_id.nom_filiere_fr or ''"/>
+                    </h3>
+                    <p style="text-align: center; color: #666; margin-bottom: 20px; font-size: 11px;">
+                        <t t-if="liste.annee_universitaire">Année universitaire : <t t-esc="liste.annee_universitaire"/></t>
+                    </p>
+
+                    <!-- ============ LISTE DES ADMIS ============ -->
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 6px;">
+                        <tr>
+                            <td style="background-color: #1a5276; color: #fff; padding: 6px 10px; font-weight: bold; font-size: 12pt;">
+                                Liste des admis (<t t-esc="len(liste.admis_alpha_ids)"/>)
+                                <span t-if="merit_version" style="font-weight: normal; font-size: 9pt;"> — ordre de mérite</span>
+                                <span t-else="" style="font-weight: normal; font-size: 9pt;"> — ordre alphabétique</span>
+                            </td>
+                        </tr>
+                    </table>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+                        <thead>
+                            <tr style="background-color: #eaf1f8;">
+                                <th style="border: 1px solid #999; padding: 5px; width: 12%; text-align: center;">Rang mérite</th>
+                                <th style="border: 1px solid #999; padding: 5px; width: 33%; text-align: left;">Nom</th>
+                                <th style="border: 1px solid #999; padding: 5px; width: 33%; text-align: left;">Prénom</th>
+                                <th style="border: 1px solid #999; padding: 5px; width: 22%; text-align: center;">CNE</th>
+                                <th t-if="merit_version" style="border: 1px solid #999; padding: 5px; width: 14%; text-align: center;">Note dossier</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="admis_lines" t-value="merit_version and liste.admis_merite_ids or liste.admis_alpha_ids"/>
+                            <tr t-foreach="admis_lines" t-as="line">
+                                <td style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.rang_merite"/></td>
+                                <td style="border: 1px solid #999; padding: 5px;"><t t-esc="line.nom or ''"/></td>
+                                <td style="border: 1px solid #999; padding: 5px;"><t t-esc="line.prenom or ''"/></td>
+                                <td style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.cne or ''"/></td>
+                                <td t-if="merit_version" style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.note_merite"/></td>
+                            </tr>
+                            <tr t-if="not admis_lines">
+                                <td colspan="5" style="border: 1px solid #999; padding: 8px; text-align: center; color: #888;">Aucun admis</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- ============ LISTE D'ATTENTE ============ -->
+                    <div style="page-break-before: always;">
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 6px;">
+                            <tr>
+                                <td style="background-color: #7d6608; color: #fff; padding: 6px 10px; font-weight: bold; font-size: 12pt;">
+                                    Liste d'attente (<t t-esc="len(liste.attente_line_ids)"/>) — ordre de mérite
+                                </td>
+                            </tr>
+                        </table>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+                            <thead>
+                                <tr style="background-color: #f7f3e3;">
+                                    <th style="border: 1px solid #999; padding: 5px; width: 12%; text-align: center;">Rang mérite</th>
+                                    <th style="border: 1px solid #999; padding: 5px; width: 33%; text-align: left;">Nom</th>
+                                    <th style="border: 1px solid #999; padding: 5px; width: 33%; text-align: left;">Prénom</th>
+                                    <th style="border: 1px solid #999; padding: 5px; width: 22%; text-align: center;">CNE</th>
+                                    <th t-if="merit_version" style="border: 1px solid #999; padding: 5px; width: 14%; text-align: center;">Note dossier</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="liste.attente_line_ids" t-as="line">
+                                    <td style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.rang_merite"/></td>
+                                    <td style="border: 1px solid #999; padding: 5px;"><t t-esc="line.nom or ''"/></td>
+                                    <td style="border: 1px solid #999; padding: 5px;"><t t-esc="line.prenom or ''"/></td>
+                                    <td style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.cne or ''"/></td>
+                                    <td t-if="merit_version" style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.note_merite"/></td>
+                                </tr>
+                                <tr t-if="not liste.attente_line_ids">
+                                    <td colspan="5" style="border: 1px solid #999; padding: 8px; text-align: center; color: #888;">Liste vide</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ============ CANDIDATS REJETÉS ============ -->
+                    <div style="page-break-before: always;">
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 6px;">
+                            <tr>
+                                <td style="background-color: #a93226; color: #fff; padding: 6px 10px; font-weight: bold; font-size: 12pt;">
+                                    Liste des rejetés (<t t-esc="len(liste.rejete_line_ids)"/>)
+                                </td>
+                            </tr>
+                        </table>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+                            <thead>
+                                <tr style="background-color: #f9e6e4;">
+                                    <th style="border: 1px solid #999; padding: 5px; width: 33%; text-align: left;">Nom</th>
+                                    <th style="border: 1px solid #999; padding: 5px; width: 33%; text-align: left;">Prénom</th>
+                                    <th style="border: 1px solid #999; padding: 5px; width: 16%; text-align: center;">CNE</th>
+                                    <th t-if="merit_version" style="border: 1px solid #999; padding: 5px; width: 12%; text-align: center;">Note dossier</th>
+                                    <th style="border: 1px solid #999; padding: 5px; width: 18%; text-align: left;">Motif</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="liste.rejete_line_ids" t-as="line">
+                                    <td style="border: 1px solid #999; padding: 5px;"><t t-esc="line.nom or ''"/></td>
+                                    <td style="border: 1px solid #999; padding: 5px;"><t t-esc="line.prenom or ''"/></td>
+                                    <td style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.cne or ''"/></td>
+                                    <td t-if="merit_version" style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.note_merite"/></td>
+                                    <td style="border: 1px solid #999; padding: 5px;"><t t-esc="line.rejete_motif or 'Rejeté'"/></td>
+                                </tr>
+                                <tr t-if="not liste.rejete_line_ids">
+                                    <td colspan="4" style="border: 1px solid #999; padding: 8px; text-align: center; color: #888;">Aucun rejeté</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ============ CANDIDATS NON RETENUS (EXCLUS) ============ -->
+                    <div style="page-break-before: always;">
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 6px;">
+                            <tr>
+                                <td style="background-color: #555; color: #fff; padding: 6px 10px; font-weight: bold; font-size: 12pt;">
+                                    Liste des non retenus (<t t-esc="len(liste.exclu_line_ids)"/>)
+                                </td>
+                            </tr>
+                        </table>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+                            <thead>
+                                <tr style="background-color: #eee;">
+                                    <th style="border: 1px solid #999; padding: 5px; width: 12%; text-align: center;">Rang mérite</th>
+                                    <th style="border: 1px solid #999; padding: 5px; width: 30%; text-align: left;">Nom</th>
+                                    <th style="border: 1px solid #999; padding: 5px; width: 30%; text-align: left;">Prénom</th>
+                                    <th style="border: 1px solid #999; padding: 5px; width: 14%; text-align: center;">CNE</th>
+                                    <th t-if="merit_version" style="border: 1px solid #999; padding: 5px; width: 12%; text-align: center;">Note dossier</th>
+                                    <th style="border: 1px solid #999; padding: 5px; width: 14%; text-align: center;">Motif</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="liste.exclu_line_ids" t-as="line">
+                                    <td style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.rang_merite"/></td>
+                                    <td style="border: 1px solid #999; padding: 5px;"><t t-esc="line.nom or ''"/></td>
+                                    <td style="border: 1px solid #999; padding: 5px;"><t t-esc="line.prenom or ''"/></td>
+                                    <td style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.cne or ''"/></td>
+                                    <td t-if="merit_version" style="border: 1px solid #999; padding: 5px; text-align: center;"><t t-esc="line.note_merite"/></td>
+                                    <td style="border: 1px solid #999; padding: 5px; text-align: center;">Non retenu</td>
+                                </tr>
+                                <tr t-if="not liste.exclu_line_ids">
+                                    <td colspan="5" style="border: 1px solid #999; padding: 8px; text-align: center; color: #888;">Aucun</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="footer" style="border-top: 1px solid #ccc; padding-top: 10px; margin-top: 30px; font-size: 10px; color: #666; text-align: center;">
+                        <p>
+                            Page <span class="page"/> sur <span class="topage"/>
+                        </p>
+                    </div>
+                </div>
+                <div t-if="not liste_last" style="page-break-after: always;"></div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_master_liste" model="ir.actions.report">
+        <field name="name">Master Liste (PDF)</field>
+        <field name="model">master.liste</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_master_liste_template</field>
+        <field name="report_file">gestion_des_masters.report_master_liste_template</field>
+        <field name="print_report_name">'Master_Liste'</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_master_liste"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

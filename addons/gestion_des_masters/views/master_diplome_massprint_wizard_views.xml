@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_master_diplome_massprint_wizard_form" model="ir.ui.view">
+        <field name="name">master.diplome.massprint.wizard.form</field>
+        <field name="model">master.diplome.massprint.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Impression en masse des diplômes">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        <b>1.</b> Choisissez le cycle, l'année et les étudiants.
+                        <b>2.</b> Cliquez sur <b>Générer les diplômes</b>.
+                        <b>3.</b> Vérifiez chaque diplôme avec <b>Modifier</b> ou
+                        <b>Aperçu</b>, puis <b>Imprimer la sélection</b>.
+                    </div>
+                    <group>
+                        <group string="Paramètres">
+                            <field name="cycle"/>
+                            <field name="annee_universitaire"/>
+                            <field name="date_delivrance"/>
+                            <field name="lieu_signature"/>
+                        </group>
+                        <group string="Textes officiels (reportés sur les diplômes)">
+                            <field name="accreditation_numero"/>
+                            <field name="date_conseil_universite"/>
+                            <field name="date_jury"/>
+                            <field name="mention"/>
+                        </group>
+                        <group string="Compteurs">
+                            <field name="nb_selection"/>
+                            <field name="nb_crees"/>
+                            <field name="nb_existants"/>
+                            <field name="nb_erreurs"/>
+                            <field name="nb_a_imprimer"/>
+                        </group>
+                    </group>
+                    <group string="Ajouter des étudiants">
+                        <button name="action_charger_cycle" type="object"
+                                string="Charger tous les étudiants du cycle"
+                                class="btn-primary"/>
+                        <field name="filiere_helper_id"
+                               domain="[('cycle', '=', cycle)]"/>
+                        <button name="action_ajouter_filiere" type="object"
+                                string="Ajouter tous les étudiants de cette filière"
+                                class="btn-secondary"/>
+                        <button name="action_vider_selection" type="object"
+                                string="Vider la sélection"
+                                class="btn-link"/>
+                    </group>
+                    <group string="Étudiants à traiter (votre propre sélection)">
+                        <field name="candidate_ids" nolabel="1">
+                            <list editable="bottom" create="false">
+                                <field name="nom"/>
+                                <field name="prenom"/>
+                                <field name="cne"/>
+                                <field name="date_naissance"/>
+                                <field name="lieu_naissance"/>
+                                <field name="lieu_naissance_ar"/>
+                                <field name="state" widget="badge"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Diplômes générés">
+                        <field name="line_ids" nolabel="1">
+                            <list editable="top"
+                                  decoration-danger="statut == 'erreur'"
+                                  decoration-success="statut == 'cree'"
+                                  decoration-info="statut == 'existant'">
+                                <field name="a_imprimer"/>
+                                <field name="nom"/>
+                                <field name="prenom"/>
+                                <field name="cne"/>
+                                <field name="numero"/>
+                                <field name="filiere"/>
+                                <field name="statut" widget="badge"
+                                       decoration-success="statut == 'cree'"
+                                       decoration-info="statut == 'existant'"
+                                       decoration-danger="statut == 'erreur'"/>
+                                <field name="diplome_state" widget="badge"/>
+                                <field name="detail" optional="hide"/>
+                                <button name="action_apercu" type="object"
+                                        string="Aperçu" icon="fa-eye"
+                                        invisible="not diplome_id"/>
+                                <button name="action_modifier" type="object"
+                                        string="Modifier" icon="fa-pencil"
+                                        invisible="not diplome_id"/>
+                                <field name="diplome_id" invisible="1"/>
+                                <field name="candidate_id" invisible="1"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_generer" type="object"
+                            string="Générer les diplômes" class="btn-primary"/>
+                    <button name="action_imprimer_selection" type="object"
+                            string="Imprimer la sélection" class="btn-success"/>
+                    <button name="action_imprimer_selection_word" type="object"
+                            string="Imprimer Word" class="btn-info"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_diplome_massprint_wizard" model="ir.actions.act_window">
+        <field name="name">Impression diplômes en masse</field>
+        <field name="res_model">master.diplome.massprint.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

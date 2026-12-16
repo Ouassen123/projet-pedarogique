@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- FORMAT PAPIER PORTRAIT POUR LA SITUATION DE TRÉSORERIE (A4) -->
+    <record id="paperformat_situation_tresorerie" model="report.paperformat">
+        <field name="name">Format Portrait Situation de Trésorerie (A4)</field>
+        <field name="default" eval="True"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">8</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- ACTION DE RAPPORT PDF QWEB DE LA SITUATION DE TRÉSORERIE -->
+    <record id="action_report_situation_tresorerie" model="ir.actions.report">
+        <field name="name">Situation de Trésorerie (PDF)</field>
+        <field name="model">situation.tresorerie</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordre_paiement.report_situation_tresorerie_document</field>
+        <field name="report_file">ordre_paiement.report_situation_tresorerie_document</field>
+        <field name="paperformat_id" ref="paperformat_situation_tresorerie"/>
+        <field name="binding_model_id" ref="model_situation_tresorerie"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Situation_Tresorerie_%s' % (object.exercice or 'Arrete')</field>
+    </record>
+
+</odoo>

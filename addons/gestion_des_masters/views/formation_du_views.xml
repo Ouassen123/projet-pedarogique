@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_formation_du_session_list" model="ir.ui.view">
+        <field name="name">formation.du.session.list</field>
+        <field name="model">formation.du.session</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="filiere_id"/>
+                <field name="cycle" widget="badge"/>
+                <field name="annee_session"/>
+                <field name="duree_formation_mois"/>
+                <field name="frais_inscription_diplome"/>
+                <field name="volume_horaire"/>
+                <field name="total_inscrits"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_formation_du_session_form" model="ir.ui.view">
+        <field name="name">formation.du.session.form</field>
+        <field name="model">formation.du.session</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print_liste_inscrits" type="object" string="Imprimer la liste" class="btn-primary"/>
+                    <button name="%(action_formation_du_session_import_wizard)d" type="action" string="Importer" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="filiere_id"/>
+                            <field name="cycle" readonly="1"/>
+                            <field name="annee_session"/>
+                        </group>
+                        <group>
+                            <field name="duree_formation_mois"/>
+                            <field name="frais_inscription_diplome"/>
+                            <field name="volume_horaire"/>
+                            <field name="total_inscrits" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Inscrits">
+                            <field name="inscription_ids" context="{'default_session_id': id, 'default_filiere_id': filiere_id}">
+                                <list>
+                                    <field name="etudiant_id" domain="[('filiere_id', '=', context.get('default_filiere_id'))]"/>
+                                    <field name="valide_diplome" widget="boolean_toggle" optional="show"/>
+                                    <field name="nom" readonly="1"/>
+                                    <field name="prenom" readonly="1"/>
+                                    <field name="date_naissance" readonly="1"/>
+                                    <field name="cin" readonly="1"/>
+                                    <field name="cne" readonly="1"/>
+                                    <field name="nationalite" readonly="1"/>
+                                    <field name="genre" readonly="1"/>
+                                    <field name="annee_obtention_bac" readonly="1"/>
+                                    <field name="diplome_acces" readonly="1"/>
+                                    <field name="handicap" readonly="1"/>
+                                    <field name="type_inscription" widget="badge" readonly="1"/>
+                                </list>
+                                <form>
+                                    <sheet>
+                                        <group>
+                                            <field name="session_id" readonly="1"/>
+                                            <field name="etudiant_id" domain="[('filiere_id', '=', context.get('default_filiere_id'))]"/>
+                                        </group>
+                                        <group>
+                                            <field name="valide_diplome"/>
+                                            <field name="nationalite"/>
+                                            <field name="genre" readonly="1"/>
+                                            <field name="diplome_acces"/>
+                                            <field name="type_inscription"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_formation_du_session" model="ir.actions.act_window">
+        <field name="name">Sessions DU</field>
+        <field name="res_model">formation.du.session</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_dca_formation_du_session" model="ir.actions.act_window">
+        <field name="name">Sessions DU (DCA)</field>
+        <field name="res_model">formation.du.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("cycle", "=", "dca")]</field>
+        <field name="context">{"default_cycle": "dca"}</field>
+    </record>
+
+    <record id="action_dcess_formation_du_session" model="ir.actions.act_window">
+        <field name="name">Sessions DU (DCESS)</field>
+        <field name="res_model">formation.du.session</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("cycle", "=", "dcess")]</field>
+        <field name="context">{"default_cycle": "dcess"}</field>
+    </record>
+
+</odoo>

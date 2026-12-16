@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="report_convention_stage_template">
+        <t t-set="head">
+            <meta charset="utf-8"/>
+            <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+            <style type="text/css">
+                @page { margin: 5mm 5mm 5mm 5mm; }
+                body { margin: 0; padding: 0; }
+                .page { margin-top: 0 !important; padding-top: 0 !important; page-break-after: always; page-break-inside: avoid; }
+                .header, .footer { display: none !important; height: 0 !important; }
+                .article { margin-top: 0 !important; padding-top: 0 !important; }
+            </style>
+        </t>
+
+        <t t-call="web.html_container">
+            <style type="text/css">
+                @page { margin: 5mm 5mm 5mm 5mm; }
+                body { margin: 0; padding: 0; }
+                .page { margin-top: 0 !important; padding-top: 0 !important; page-break-after: always; page-break-inside: avoid; }
+                .header, .footer { display: none !important; height: 0 !important; }
+                .article { margin-top: 0 !important; padding-top: 0 !important; }
+            </style>
+            <t t-foreach="docs" t-as="o">
+                <t t-set="filiere_name" t-value="o.filiere_id.nom_filiere_fr if o.filiere_id else ''"/>
+
+                <div class="page" style="border: 2px solid #000; padding: 14px; font-family: DejaVu Serif, 'Times New Roman', serif; margin: 0 !important;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 110px; vertical-align: top;">
+                                <img t-if="env.company.report_logo_left or env.company.logo" t-att-src="image_data_uri(env.company.report_logo_left or env.company.logo)" style="max-height: 70px; max-width: 110px;" alt="Logo"/>
+                            </td>
+                            <td style="text-align: center; vertical-align: top; line-height: 1.2;">
+                                <div style="font-weight: 700; font-size: 12px;">UNIVERSITE ABDELMALEK ESSAADI</div>
+                                <div style="font-weight: 700; font-size: 11px;">FACULTE DES SCIENCES JURIDIQUES, ECONOMIQUES ET</div>
+                                <div style="font-weight: 700; font-size: 11px;">SOCIALES</div>
+                                <div style="font-weight: 700; font-size: 11px;">TANGER</div>
+                            </td>
+                            <td style="width: 110px; text-align: right; vertical-align: top;">
+                                <img t-if="env.company.report_logo_right or env.company.logo" t-att-src="image_data_uri(env.company.report_logo_right or env.company.logo)" style="max-height: 70px; max-width: 110px;" alt="Logo"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div style="border-top: 2px solid #000; margin: 8px 0 10px 0;"></div>
+
+                    <h1 style="text-align: center; font-size: 28px; margin: 6px 0 16px 0; font-weight: 700;">CONVENTION DE STAGE</h1>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 6px;">
+                        <tr>
+                            <td style="white-space: nowrap; font-weight: 700; text-decoration: underline;">Article 1 :</td>
+                            <td style="width: 100%; padding-left: 10px; vertical-align: middle;">
+                                <div style="height: 12px; background: #000;"></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <p style="margin: 8px 0 8px 0;"><t t-raw="'La pr&amp;#233;sente convention r&amp;#232;gle les rapports de l&amp;#8217;organisme d&amp;#8217;accueil :'"/></p>
+
+                    <div style="border: 1px solid #000; padding: 8px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 100%;" colspan="2"><strong>Raison sociale :</strong> <t t-esc="o.organisme_nom"/></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 100%;" colspan="2"><strong>Adresse :</strong> <t t-esc="o.organisme_adresse"/></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 50%; vertical-align: top;"><strong>Tel :</strong> <t t-esc="o.organisme_tel"/></td>
+                                <td style="width: 50%; vertical-align: top;"><strong>Fax :</strong> <t t-esc="o.organisme_fax"/></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 50%; vertical-align: top;"><strong>Site Web:</strong> <t t-esc="o.organisme_site"/></td>
+                                <td style="width: 50%; vertical-align: top;"><strong>Email:</strong> <t t-esc="o.organisme_email"/></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <p style="margin: 10px 0 0 0;"><strong><t t-raw="'Repr&amp;#233;sent&amp;#233; (e) par :'"/></strong> <t t-esc="o.organisme_representant"/></p>
+
+                    <div style="text-align: center; margin: 10px 0 10px 0; font-weight: 700;">Avec</div>
+
+                    <div style="text-align: center; font-weight: 700;"><t t-raw="'La Facult&amp;#233; des Sciences Juridiques, Economiques et Sociales de Tanger'"/></div>
+                    <div style="text-align: center;">BP : 1373 poste principale, Complexe Universitaire de Boukhalef</div>
+                    <div style="text-align: center;"><t t-raw="'90000 Tanger  T&amp;#233;l : 039 39 39 32/18- Fax : 039 39 39 70  www.fsjest.ma'"/></div>
+
+                    <p style="margin-top: 10px;"><t t-raw="'Repr&amp;#233;sent&amp;#233;e par son doyen Concernant le stage effectu&amp;#233; au sein de l&amp;#8217;organisme d&amp;#8217;accueil ci-dessus cit&amp;#233; par l&amp;#8217;&amp;#233;tudiant(e) :'"/></p>
+
+                    <div style="border: 1px solid #000; padding: 8px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 100%;" colspan="2"><strong><t t-raw="'Nom et Pr&amp;#233;nom :'"/></strong> <t t-esc="o.etudiant_nom"/></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 100%;" colspan="2"><strong>Adresse :</strong> <t t-esc="o.etudiant_adresse"/></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 50%; vertical-align: top;"><strong>Tel :</strong> <t t-esc="o.etudiant_tel"/></td>
+                                <td style="width: 50%; vertical-align: top;"><strong>Email :</strong> <t t-esc="o.etudiant_email"/></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <p style="margin-top: 10px;">
+                        <t t-raw="'R&amp;#233;guli&amp;#232;rement inscrit (e) en Master'"/>
+                        <span style="display: inline-block; min-width: 260px; border-bottom: 1px dotted #000;">
+                            <t t-esc="filiere_name"/>
+                        </span>
+                        <t t-raw="'&amp;#224; la Facult&amp;#233; durant l&amp;#8217;ann&amp;#233;e universitaire en cours.'"/>
+                        <t t-raw="'La pr&amp;#233;sente convention est valable pour la dur&amp;#233;e du stage qui se d&amp;#233;roulera du'"/>
+                        <span style="display: inline-block; min-width: 90px; border-bottom: 1px dotted #000;">
+                            <span t-if="o.stage_date_debut" t-field="o.stage_date_debut"/>
+                        </span>
+                        au
+                        <span style="display: inline-block; min-width: 90px; border-bottom: 1px dotted #000;">
+                            <span t-if="o.stage_date_fin" t-field="o.stage_date_fin"/>
+                        </span>.
+                    </p>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                        <tr>
+                            <td style="white-space: nowrap; font-weight: 700; text-decoration: underline;">Article 2 :</td>
+                            <td style="width: 100%; padding-left: 10px; vertical-align: middle;">
+                                <div style="height: 12px; background: #000;"></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 8px;"><t t-raw="'La pr&amp;#233;sente convention de stage a pour objet essentiel d&amp;#8217;assurer &amp;#224; l&amp;#8217;&amp;#233;tudiant, l&amp;#8217;application pratique de l&amp;#8217;enseignement donn&amp;#233; &amp;#224; la Facult&amp;#233; en cours d&amp;#8217;ann&amp;#233;e universitaire. Elle doit &amp;#233;galement repr&amp;#233;senter une plus-value intellectuelle pour l&amp;#8217;&amp;#233;tudiant stagiaire.'"/></p>
+
+                    <p><strong><t t-raw="'Th&amp;#232;me du Stage :'"/></strong>
+                        <span style="display: inline-block; min-width: 320px; border-bottom: 1px dotted #000;">
+                            <t t-esc="o.stage_theme"/>
+                        </span>
+                    </p>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                        <tr>
+                            <td style="white-space: nowrap; font-weight: 700; text-decoration: underline;">Article 3 :</td>
+                            <td style="width: 100%; padding-left: 10px; vertical-align: middle;">
+                                <div style="height: 12px; background: #000;"></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 8px;"><t t-raw="'Les interventions de l&amp;#8217;&amp;#233;tudiant durant toute la p&amp;#233;riode du stage auront lieu, d&amp;#8217;un commun accord, les jours ouvr&amp;#233;s de chaque semaine. En aucun cas l&amp;#8217;organisme d&amp;#8217;accueil ne pourra exiger la pr&amp;#233;sence de l&amp;#8217;&amp;#233;tudiant stagiaire pour d&amp;#8217;autre jour que ceux convenus.'"/></p>
+                </div>
+
+                <div class="page" style="border: 2px solid #000; padding: 14px; font-family: DejaVu Serif, 'Times New Roman', serif; margin: 0 !important; page-break-before: always;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 110px; vertical-align: top;">
+                                <img t-if="env.company.report_logo_left or env.company.logo" t-att-src="image_data_uri(env.company.report_logo_left or env.company.logo)" style="max-height: 70px; max-width: 110px;" alt="Logo"/>
+                            </td>
+                            <td style="text-align: center; vertical-align: top; line-height: 1.2;">
+                                <div style="font-weight: 700; font-size: 12px;">UNIVERSITE ABDELMALEK ESSAADI</div>
+                                <div style="font-weight: 700; font-size: 11px;">FACULTE DES SCIENCES JURIDIQUES, ECONOMIQUES ET</div>
+                                <div style="font-weight: 700; font-size: 11px;">SOCIALES</div>
+                                <div style="font-weight: 700; font-size: 11px;">TANGER</div>
+                            </td>
+                            <td style="width: 110px; text-align: right; vertical-align: top;">
+                                <img t-if="env.company.report_logo_right or env.company.logo" t-att-src="image_data_uri(env.company.report_logo_right or env.company.logo)" style="max-height: 70px; max-width: 110px;" alt="Logo"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div style="border-top: 2px solid #000; margin: 8px 0 12px 0;"></div>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 6px;">
+                        <tr>
+                            <td style="white-space: nowrap; font-weight: 700; text-decoration: underline;">Article 4 :</td>
+                            <td style="width: 100%; padding-left: 10px; vertical-align: middle;">
+                                <div style="height: 12px; background: #000;"></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 8px;"><t t-raw="'Durant le partenariat, l&amp;#8217;&amp;#233;tudiant stagiaire sera soumis &amp;#224; la discipline de l&amp;#8217;organisme d&amp;#8217;accueil, notamment en ce qui concerne les visites m&amp;#233;dicales et les horaires.'"/></p>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                        <tr>
+                            <td style="white-space: nowrap; font-weight: 700; text-decoration: underline;">Article 5 :</td>
+                            <td style="width: 100%; padding-left: 10px; vertical-align: middle;">
+                                <div style="height: 12px; background: #000;"></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 8px;"><t t-raw="'En cas de manquement &amp;#224; la discipline, le Chef de l&amp;#8217;organisme d&amp;#8217;accueil ou le Responsable du stage se r&amp;#233;serve le droit de mettre fin &amp;#224; la pr&amp;#233;sente convention apr&amp;#232;s avoir pr&amp;#233;venu le d&amp;#233;canat de la Facult&amp;#233;. Avant le d&amp;#233;part de l&amp;#8217;&amp;#233;tudiant, le Chef de l&amp;#8217;organisme d&amp;#8217;accueil ou le responsable du stage devra s&amp;#8217;assurer que l&amp;#8217;avertissement adress&amp;#233; &amp;#224; la Direction de la facult&amp;#233; a bien &amp;#233;t&amp;#233; re&amp;#231;u.'"/></p>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                        <tr>
+                            <td style="white-space: nowrap; font-weight: 700; text-decoration: underline;">Article 6 :</td>
+                            <td style="width: 100%; padding-left: 10px; vertical-align: middle;">
+                                <div style="height: 12px; background: #000;"></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 8px;"><t t-raw="'Pendant le stage, le stagiaire demeure &amp;#233;tudiant et souscrit une assurance couvrant sa responsabilit&amp;#233; civile et ses accidents de travail aupr&amp;#232;s d&amp;#8217;un organisme d&amp;#8217;assurance.'"/></p>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                        <tr>
+                            <td style="white-space: nowrap; font-weight: 700; text-decoration: underline;">Article 7 :</td>
+                            <td style="width: 100%; padding-left: 10px; vertical-align: middle;">
+                                <div style="height: 12px; background: #000;"></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 8px;"><t t-raw="'Le d&amp;#233;canat de la Facult&amp;#233; demandera au Chef de l&amp;#8217;organisme d&amp;#8217;accueil ou au responsable du stage son appr&amp;#233;ciation sur le travail de l&amp;#8217;&amp;#233;tudiant stagiaire. L&amp;#8217;organisme d&amp;#8217;accueil s&amp;#8217;engage aussi &amp;#224; remettre tant &amp;#224; l&amp;#8217;&amp;#233;tudiant stagiaire qu&amp;#8217;&amp;#224; la Facult&amp;#233; un certificat indiquant la nature, le contenu et la dur&amp;#233;e des missions.'"/></p>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                        <tr>
+                            <td style="white-space: nowrap; font-weight: 700; text-decoration: underline;">Article 8 :</td>
+                            <td style="width: 100%; padding-left: 10px; vertical-align: middle;">
+                                <div style="height: 12px; background: #000;"></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 8px;"><t t-raw="'A l&amp;#8217;issue de son stage, l&amp;#8217;&amp;#233;tudiant stagiaire devra r&amp;#233;aliser un rapport complet. Une copie de ce rapport sera communiqu&amp;#233;e &amp;#224; la Direction de l&amp;#8217;organisme d&amp;#8217;accueil ou le responsable de stage, pour appr&amp;#233;ciation. Le rapport de stage donnera lieu &amp;#224; une &amp;#233;valuation au sein de la Facult&amp;#233;.'"/></p>
+
+                    <p style="margin-top: 18px;">
+                        <t t-raw="'Fait &amp;#224;'"/>
+                        <span style="display: inline-block; min-width: 240px; border-bottom: 1px dotted #000;">
+                            <t t-esc="o.lieu_signature"/>
+                        </span>
+                        , le
+                        <span style="display: inline-block; min-width: 140px; border-bottom: 1px dotted #000;">
+                            <span t-if="o.date_signature" t-field="o.date_signature"/>
+                        </span>
+                    </p>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 50px;">
+                        <tr>
+                            <td style="width: 50%; text-align: center; vertical-align: top;">
+                                <div style="font-style: italic;"><t t-raw="'Signature et cachet de l&amp;#8217;organisme d&amp;#8217;accueil'"/></div>
+                            </td>
+                            <td style="width: 50%; text-align: center; vertical-align: top;">
+                                <div style="font-style: italic;"><t t-raw="'Signature et cachet du Doyen de la Facult&amp;#233;'"/></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div style="text-align: center; margin-top: 70px; font-style: italic;"><t t-raw="'Signature de l&amp;#8217;&amp;#233;tudiant'"/></div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="paperformat_convention_stage" model="report.paperformat">
+        <field name="name">Convention de stage - Marges reduites</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">5</field>
+        <field name="margin_bottom">5</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_convention_stage" model="ir.actions.report">
+        <field name="name">Convention de stage (PDF)</field>
+        <field name="model">master.convention.stage</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_convention_stage_template</field>
+        <field name="report_file">gestion_des_masters.report_convention_stage_template</field>
+        <field name="print_report_name">'Convention_de_stage'</field>
+        <field name="paperformat_id" ref="gestion_des_masters.paperformat_convention_stage"/>
+        <field name="binding_model_id" ref="gestion_des_masters.model_master_convention_stage"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

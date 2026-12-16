@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_dca_fac_01_informatique_gestion" model="master.module">
+        <field name="code_module">DCA-FAC-M01</field>
+        <field name="nom_module">Informatique de Gestion</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dca_finance_audit_controle"/>
+    </record>
+    <record id="element_dca_fac_01_01_logiciel_base_donnees" model="master.element.module">
+        <field name="nom">Logiciel de base de données</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_01_informatique_gestion')])]"/>
+    </record>
+    <record id="element_dca_fac_01_02_logiciel_comptabilite" model="master.element.module">
+        <field name="nom">Logiciel de comptabilité</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_01_informatique_gestion')])]"/>
+    </record>
+
+    <record id="module_dca_fac_02_finance" model="master.module">
+        <field name="code_module">DCA-FAC-M02</field>
+        <field name="nom_module">Finance</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dca_finance_audit_controle"/>
+    </record>
+    <record id="element_dca_fac_02_01_finance_entreprise" model="master.element.module">
+        <field name="nom">Finance d’entreprise</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_02_finance')])]"/>
+    </record>
+    <record id="element_dca_fac_02_02_finance_internationale" model="master.element.module">
+        <field name="nom">Finance internationale</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_02_finance')])]"/>
+    </record>
+
+    <record id="module_dca_fac_03_controle_gestion" model="master.module">
+        <field name="code_module">DCA-FAC-M03</field>
+        <field name="nom_module">Contrôle de gestion</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dca_finance_audit_controle"/>
+    </record>
+    <record id="element_dca_fac_03_01_technique_budgetaire" model="master.element.module">
+        <field name="nom">Technique budgétaire</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_03_controle_gestion')])]"/>
+    </record>
+    <record id="element_dca_fac_03_02_controle_gestion" model="master.element.module">
+        <field name="nom">Contrôle de gestion</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_03_controle_gestion')])]"/>
+    </record>
+
+    <record id="module_dca_fac_04_missions_audit_controle" model="master.module">
+        <field name="code_module">DCA-FAC-M04</field>
+        <field name="nom_module">Missions d’audit et du contrôle</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dca_finance_audit_controle"/>
+    </record>
+    <record id="element_dca_fac_04_01_audit_controle_interne" model="master.element.module">
+        <field name="nom">Audit et contrôle interne</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_04_missions_audit_controle')])]"/>
+    </record>
+    <record id="element_dca_fac_04_02_audit_comptable_financier" model="master.element.module">
+        <field name="nom">Audit comptable et financier</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_04_missions_audit_controle')])]"/>
+    </record>
+
+    <record id="module_dca_fac_05_droit_social_remuneration" model="master.module">
+        <field name="code_module">DCA-FAC-M05</field>
+        <field name="nom_module">Droit social et gestion de la rémunération</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dca_finance_audit_controle"/>
+    </record>
+    <record id="element_dca_fac_05_01_droit_travail_securite" model="master.element.module">
+        <field name="nom">Droit du travail et de la Sécurité Sociale</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_05_droit_social_remuneration')])]"/>
+    </record>
+    <record id="element_dca_fac_05_02_gestion_juridique_fiscale_sociale" model="master.element.module">
+        <field name="nom">Gestion juridique, fiscale et sociale de la rémunération</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_05_droit_social_remuneration')])]"/>
+    </record>
+
+    <record id="module_dca_fac_06_stage_memoire" model="master.module">
+        <field name="code_module">DCA-FAC-M06</field>
+        <field name="nom_module">Stage et mémoire</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dca_finance_audit_controle"/>
+    </record>
+    <record id="element_dca_fac_06_01_stage_rapport" model="master.element.module">
+        <field name="nom">Stage ou rapport professionnel</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_06_stage_memoire')])]"/>
+    </record>
+    <record id="element_dca_fac_06_02_memoire_fin_etude" model="master.element.module">
+        <field name="nom">Mémoire de fin d’étude</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dca_fac_06_stage_memoire')])]"/>
+    </record>
+
+    <record id="module_dcess_afcg_01_consolidation_ifrs" model="master.module">
+        <field name="code_module">DCESS-AFCG-M01</field>
+        <field name="nom_module">CONSOLIDATION ET NORMES IFRS</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dcess_audit_finance_cg"/>
+    </record>
+    <record id="element_dcess_afcg_01_01_compta_internationale_ifrs" model="master.element.module">
+        <field name="nom">Comptabilité internationale : Normes IFRS</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_01_consolidation_ifrs')])]"/>
+    </record>
+    <record id="element_dcess_afcg_01_02_consolidation_comptes" model="master.element.module">
+        <field name="nom">Consolidation des comptes</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_01_consolidation_ifrs')])]"/>
+    </record>
+
+    <record id="module_dcess_afcg_02_finance" model="master.module">
+        <field name="code_module">DCESS-AFCG-M02</field>
+        <field name="nom_module">FINANCE</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dcess_audit_finance_cg"/>
+    </record>
+    <record id="element_dcess_afcg_02_01_finance_entreprise_approfondie" model="master.element.module">
+        <field name="nom">Finance d’entreprise approfondie</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_02_finance')])]"/>
+    </record>
+    <record id="element_dcess_afcg_02_02_finance_marche" model="master.element.module">
+        <field name="nom">Finance du marché</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_02_finance')])]"/>
+    </record>
+
+    <record id="module_dcess_afcg_03_management_controle_gestion" model="master.module">
+        <field name="code_module">DCESS-AFCG-M03</field>
+        <field name="nom_module">MANAGEMENT ET CONTRÔLE DE GESTION</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dcess_audit_finance_cg"/>
+    </record>
+    <record id="element_dcess_afcg_03_01_management_strategique_cg" model="master.element.module">
+        <field name="nom">Management stratégique et contrôle de gestion</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_03_management_controle_gestion')])]"/>
+    </record>
+    <record id="element_dcess_afcg_03_02_changement_org_pilotage_perf" model="master.element.module">
+        <field name="nom">Changement organisationnel et pilotage de la performance</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_03_management_controle_gestion')])]"/>
+    </record>
+
+    <record id="module_dcess_afcg_04_evaluation_fusion" model="master.module">
+        <field name="code_module">DCESS-AFCG-M04</field>
+        <field name="nom_module">EVALUATION ET FUSION DES SOCIÉTÉS</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dcess_audit_finance_cg"/>
+    </record>
+    <record id="element_dcess_afcg_04_01_evaluation_entreprises" model="master.element.module">
+        <field name="nom">Evaluation des entreprises</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_04_evaluation_fusion')])]"/>
+    </record>
+    <record id="element_dcess_afcg_04_02_fusion_acquisition" model="master.element.module">
+        <field name="nom">Fusion-Acquisition</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_04_evaluation_fusion')])]"/>
+    </record>
+
+    <record id="module_dcess_afcg_05_audit_certification" model="master.module">
+        <field name="code_module">DCESS-AFCG-M05</field>
+        <field name="nom_module">AUDIT ET CERTIFICATION DES COMPTES</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dcess_audit_finance_cg"/>
+    </record>
+    <record id="element_dcess_afcg_05_01_audit_controle_interne" model="master.element.module">
+        <field name="nom">Audit et contrôle interne</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_05_audit_certification')])]"/>
+    </record>
+    <record id="element_dcess_afcg_05_02_audit_contractuel_cac" model="master.element.module">
+        <field name="nom">Audit contractuel et commissariat aux comptes</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_05_audit_certification')])]"/>
+    </record>
+
+    <record id="module_dcess_afcg_06_msi_digitalisation" model="master.module">
+        <field name="code_module">DCESS-AFCG-M06</field>
+        <field name="nom_module">MANAGEMENT DES SYSTÈMES D’INFORMATION ET DIGITALISATION</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dcess_audit_finance_cg"/>
+    </record>
+    <record id="element_dcess_afcg_06_01_management_si" model="master.element.module">
+        <field name="nom">Management des systèmes d’information</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_06_msi_digitalisation')])]"/>
+    </record>
+    <record id="element_dcess_afcg_06_02_transformation_digitale" model="master.element.module">
+        <field name="nom">Transformation digitale des entreprises</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_06_msi_digitalisation')])]"/>
+    </record>
+
+    <record id="module_dcess_afcg_07_droit_fiscal_social_affaires" model="master.module">
+        <field name="code_module">DCESS-AFCG-M07</field>
+        <field name="nom_module">DROIT FISCAL, SOCIAL ET DES AFFAIRES</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dcess_audit_finance_cg"/>
+    </record>
+    <record id="element_dcess_afcg_07_01_droit_fiscal" model="master.element.module">
+        <field name="nom">Droit fiscal</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_07_droit_fiscal_social_affaires')])]"/>
+    </record>
+    <record id="element_dcess_afcg_07_02_droit_social_affaires" model="master.element.module">
+        <field name="nom">Droit social et des affaires</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_07_droit_fiscal_social_affaires')])]"/>
+    </record>
+
+    <record id="module_dcess_afcg_08_methodologie_analyse_donnees" model="master.module">
+        <field name="code_module">DCESS-AFCG-M08</field>
+        <field name="nom_module">MÉTHODOLOGIE DE RECHERCHE ET ANALYSE DE DONNÉES</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dcess_audit_finance_cg"/>
+    </record>
+    <record id="element_dcess_afcg_08_01_methodologie_recherche" model="master.element.module">
+        <field name="nom">Méthodologie de recherche</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_08_methodologie_analyse_donnees')])]"/>
+    </record>
+    <record id="element_dcess_afcg_08_02_logiciels_analyse_stats" model="master.element.module">
+        <field name="nom">Logiciels d’analyse de données statistiques</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_08_methodologie_analyse_donnees')])]"/>
+    </record>
+
+    <record id="module_dcess_afcg_09_cycle_seminaires_conference" model="master.module">
+        <field name="code_module">DCESS-AFCG-M09</field>
+        <field name="nom_module">CYCLE DE SÉMINAIRES ET CONFÉRENCE</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dcess_audit_finance_cg"/>
+    </record>
+    <record id="element_dcess_afcg_09_01_seminaires_conference" model="master.element.module">
+        <field name="nom">Séminaires, conférence et/ou journées de formation</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_09_cycle_seminaires_conference')])]"/>
+    </record>
+
+    <record id="module_dcess_afcg_10_projet_fin_formation" model="master.module">
+        <field name="code_module">DCESS-AFCG-M10</field>
+        <field name="nom_module">PROJET DE FIN DE FORMATION</field>
+        <field name="filiere_id" ref="gestion_des_masters.filiere_dcess_audit_finance_cg"/>
+    </record>
+    <record id="element_dcess_afcg_10_01_stage_memoire_projet" model="master.element.module">
+        <field name="nom">Stage professionnel, Mémoire ou projet</field>
+        <field name="module_ids" eval="[(6, 0, [ref('gestion_des_masters.module_dcess_afcg_10_projet_fin_formation')])]"/>
+    </record>
+</odoo>

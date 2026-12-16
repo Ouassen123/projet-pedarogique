@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- Vue de configuration pour les paramètres de sécurité -->
+        <record id="res_config_settings_view_form" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.inherit.ordre.paiement</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form" position="inside">
+                    <app data-string="Ordres de Paiement" string="Ordres de Paiement" name="ordre_paiement">
+                        <block title="Sécurité" id="ordre_paiement_security_block">
+                            <setting help="Activer les record rules par état pour restreindre l'accès aux ordres de paiement selon le rôle de l'utilisateur.">
+                                <field name="enable_record_rules"/>
+                            </setting>
+                        </block>
+                    </app>
+                </xpath>
+            </field>
+        </record>
+        
+    </data>
+</odoo>

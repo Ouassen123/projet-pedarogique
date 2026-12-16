@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_formation_diplome_delete_wizard_form" model="ir.ui.view">
+        <field name="name">formation.diplome.delete.wizard.form</field>
+        <field name="model">formation.diplome.delete.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirmer la suppression">
+                <sheet>
+                    <div class="alert alert-warning" role="alert">
+                        Vous êtes sur le point de supprimer
+                        <strong><field name="diplome_count" readonly="1"/></strong>
+                        diplôme(s). Cette action est irréversible.
+                    </div>
+                    <group>
+                        <field name="confirm"/>
+                        <field name="diplome_ids" invisible="1"/>
+                        <field name="diplome_count" invisible="1"/>
+                    </group>
+                    <group string="Diplômes sélectionnés">
+                        <field name="diplome_ids" nolabel="1" readonly="1">
+                            <list>
+                                <field name="numero"/>
+                                <field name="cycle"/>
+                                <field name="etudiant_id"/>
+                                <field name="filiere_id"/>
+                                <field name="annee_universitaire"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_confirm_delete" string="Supprimer définitivement" type="object"
+                            class="btn-danger" invisible="not confirm"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_formation_diplome_delete_wizard" model="ir.actions.act_window">
+        <field name="name">Supprimer les diplômes</field>
+        <field name="res_model">formation.diplome.delete.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_formation_diplome"/>
+        <field name="binding_type">action</field>
+    </record>
+</odoo>

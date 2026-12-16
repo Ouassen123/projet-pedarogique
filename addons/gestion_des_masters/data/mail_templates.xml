@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Notification : Présélectionné -->
+    <record id="mail_template_candidaliste_preselectionne" model="mail.template">
+        <field name="name">Candidaliste : Présélectionné</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="subject">Présélection à votre candidature - {{ object.filiere_id.nom_filiere_fr or '' }}</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin:0px; padding: 12px; font-family: Arial, sans-serif; font-size: 14px;">
+                <p>Bonjour <strong t-out="object.nom + ' ' + object.prenom">Candidat</strong>,</p>
+                <p>Nous avons le plaisir de vous informer que votre candidature (Dossier n° <strong t-out="object.num_dossier">N/A</strong>) a été <strong>présélectionnée</strong> pour le Master <strong t-out="object.filiere_id.nom_filiere_fr or ''">N/A</strong>.</p>
+                <p>Vous serez contacté(e) prochainement pour la suite du processus de sélection.</p>
+                <p>Cordialement,<br/>Service des Masters</p>
+            </div>
+        </field>
+        <field name="lang">fr_FR</field>
+    </record>
+
+    <!-- Notification : Sélectionné -->
+    <record id="mail_template_candidaliste_selectionne" model="mail.template">
+        <field name="name">Candidaliste : Sélectionné</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="subject">Sélection à votre candidature - {{ object.filiere_id.nom_filiere_fr or '' }}</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin:0px; padding: 12px; font-family: Arial, sans-serif; font-size: 14px;">
+                <p>Bonjour <strong t-out="object.nom + ' ' + object.prenom">Candidat</strong>,</p>
+                <p>Félicitations ! Votre candidature (Dossier n° <strong t-out="object.num_dossier">N/A</strong>) a été <strong>sélectionnée</strong> pour le Master <strong t-out="object.filiere_id.nom_filiere_fr or ''">N/A</strong>.</p>
+                <p>Vous êtes convoqué(e) pour la suite du processus d'admission. Les détails vous seront communiqués ultérieurement.</p>
+                <p>Cordialement,<br/>Service des Masters</p>
+            </div>
+        </field>
+        <field name="lang">fr_FR</field>
+    </record>
+
+    <!-- Notification : Admis -->
+    <record id="mail_template_candidaliste_admis" model="mail.template">
+        <field name="name">Candidaliste : Admis</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="subject">Admission au Master - {{ object.filiere_id.nom_filiere_fr or '' }}</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin:0px; padding: 12px; font-family: Arial, sans-serif; font-size: 14px;">
+                <p>Bonjour <strong t-out="object.nom + ' ' + object.prenom">Candidat</strong>,</p>
+                <p>Félicitations ! Vous avez été <strong>admis(e)</strong> au Master <strong t-out="object.filiere_id.nom_filiere_fr or ''">N/A</strong> (Dossier n° <strong t-out="object.num_dossier">N/A</strong>).</p>
+                <p>Veuillez vous présenter au service des Masters pour finaliser votre inscription dans les plus brefs délais.</p>
+                <p>Cordialement,<br/>Service des Masters</p>
+            </div>
+        </field>
+        <field name="lang">fr_FR</field>
+    </record>
+
+    <!-- Notification : Liste d'attente -->
+    <record id="mail_template_candidaliste_attente" model="mail.template">
+        <field name="name">Candidaliste : Liste d'attente</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="subject">Liste d'attente - Candidature Master {{ object.filiere_id.nom_filiere_fr or '' }}</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin:0px; padding: 12px; font-family: Arial, sans-serif; font-size: 14px;">
+                <p>Bonjour <strong t-out="object.nom + ' ' + object.prenom">Candidat</strong>,</p>
+                <p>Votre candidature (Dossier n° <strong t-out="object.num_dossier">N/A</strong>) a été placée sur la <strong>liste d'attente</strong> pour le Master <strong t-out="object.filiere_id.nom_filiere_fr or ''">N/A</strong>.</p>
+                <p>Vous serez contacté(e) si une place se libère.</p>
+                <p>Cordialement,<br/>Service des Masters</p>
+            </div>
+        </field>
+        <field name="lang">fr_FR</field>
+    </record>
+
+    <!-- Notification : Refusé -->
+    <record id="mail_template_candidaliste_refuse" model="mail.template">
+        <field name="name">Candidaliste : Refusé</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="subject">Réponse à votre candidature - Master {{ object.filiere_id.nom_filiere_fr or '' }}</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin:0px; padding: 12px; font-family: Arial, sans-serif; font-size: 14px;">
+                <p>Bonjour <strong t-out="object.nom + ' ' + object.prenom">Candidat</strong>,</p>
+                <p>Nous regrettons de vous informer que votre candidature (Dossier n° <strong t-out="object.num_dossier">N/A</strong>) n'a pas été retenue pour le Master <strong t-out="object.filiere_id.nom_filiere_fr or ''">N/A</strong>.</p>
+                <p t-if="object.motif">Motif : <span t-out="object.motif">N/A</span></p>
+                <p>Nous vous souhaitons pleine réussite dans vos futurs projets.</p>
+                <p>Cordialement,<br/>Service des Masters</p>
+            </div>
+        </field>
+        <field name="lang">fr_FR</field>
+    </record>
+
+    <!-- Notification : Alerte modules sans enseignant -->
+    <record id="mail_template_alert_modules_sans_enseignant" model="mail.template">
+        <field name="name">Alerte : Modules sans enseignant</field>
+        <field name="model_id" ref="model_master_cron_alerts"/>
+        <field name="subject">Alerte - Modules sans enseignant affecté</field>
+        <field name="email_to">{{ ctx.get('email_to', '') }}</field>
+        <field name="body_html" type="html">
+            <div style="margin:0px; padding: 12px; font-family: Arial, sans-serif; font-size: 14px;">
+                <h3 style="color: #dc2626;">Alerte : Modules sans enseignant</h3>
+                <p>Les modules suivants n'ont aucun enseignant affecté :</p>
+                <ul>
+                    <li t-foreach="ctx.get('modules', [])" t-as="m">
+                        <strong t-out="m.get('name')">Module</strong> (<span t-out="m.get('code')">—</span>) — Filière : <span t-out="m.get('filiere')">—</span>
+                    </li>
+                </ul>
+                <p>Merci d'affecter un enseignant à ces modules dans les plus brefs délais.</p>
+                <p>Cordialement,<br/>Système de gestion des Masters</p>
+            </div>
+        </field>
+        <field name="lang">fr_FR</field>
+    </record>
+
+    <!-- Notification : Alerte accréditations à renouveler -->
+    <record id="mail_template_alert_accreditations" model="mail.template">
+        <field name="name">Alerte : Accréditations à renouveler</field>
+        <field name="model_id" ref="model_master_cron_alerts"/>
+        <field name="subject">Alerte - Accréditations à renouveler</field>
+        <field name="email_to">{{ ctx.get('email_to', '') }}</field>
+        <field name="body_html" type="html">
+            <div style="margin:0px; padding: 12px; font-family: Arial, sans-serif; font-size: 14px;">
+                <h3 style="color: #d97706;">Alerte : Accréditations à renouveler</h3>
+                <p>Les accréditations suivantes nécessitent une action :</p>
+                <ul>
+                    <li t-foreach="ctx.get('accreditations', [])" t-as="a">
+                        <strong t-out="a.get('name')">Accréditation</strong> — État : <span t-out="a.get('state')">—</span> — Filière : <span t-out="a.get('filiere')">—</span>
+                    </li>
+                </ul>
+                <p>Merci de traiter ces accréditations dans les plus brefs délais.</p>
+                <p>Cordialement,<br/>Système de gestion des Masters</p>
+            </div>
+        </field>
+        <field name="lang">fr_FR</field>
+    </record>
+
+    <!-- Notification : Alerte candidats admis non validés -->
+    <record id="mail_template_alert_admis_non_valides" model="mail.template">
+        <field name="name">Alerte : Candidats admis non validés</field>
+        <field name="model_id" ref="model_master_cron_alerts"/>
+        <field name="subject">Alerte - Candidats admis non validés</field>
+        <field name="email_to">{{ ctx.get('email_to', '') }}</field>
+        <field name="body_html" type="html">
+            <div style="margin:0px; padding: 12px; font-family: Arial, sans-serif; font-size: 14px;">
+                <h3 style="color: #2563eb;">Alerte : Candidats admis non validés</h3>
+                <p>Les candidats suivants sont admis mais leur diplôme n'est pas validé :</p>
+                <ul>
+                    <li t-foreach="ctx.get('candidats', [])" t-as="c">
+                        <strong t-out="c.get('name')">Candidat</strong> — Dossier : <span t-out="c.get('dossier')">—</span> — Filière : <span t-out="c.get('filiere')">—</span>
+                    </li>
+                </ul>
+                <p>Merci de valider les diplômes de ces candidats.</p>
+                <p>Cordialement,<br/>Système de gestion des Masters</p>
+            </div>
+        </field>
+        <field name="lang">fr_FR</field>
+    </record>
+</odoo>

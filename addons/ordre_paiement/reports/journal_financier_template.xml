@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_journal_financier_document">
+        <t t-call="web.html_container">
+            <div class="article" t-att-data-oe-model="'journal.financier.ligne'" style="font-family: Arial, Helvetica, sans-serif; font-size: 7.5px; color: #1e293b;">
+                
+                <!-- EN-TÊTE DU RAPPORT -->
+                <div style="border-bottom: 2px solid #1e293b; padding-bottom: 6px; margin-bottom: 10px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 60%; vertical-align: middle;">
+                                <div style="font-size: 8px; color: #64748b; font-weight: bold; text-transform: uppercase;">
+                                    Royaume du Maroc — Université Abdelmalek Essaâdi — FSJES Tanger
+                                </div>
+                                <h2 style="margin: 2px 0 0 0; color: #1e293b; font-size: 14px; font-weight: bold; text-transform: uppercase;">
+                                    Journal Financier des Opérations de Trésorerie
+                                </h2>
+                                <div style="margin-top: 2px; color: #475569; font-size: 8.5px;">
+                                    <strong>Compte :</strong> <span t-esc="env.context.get('compte_label') or (docs and docs[0].compte_financier == 'subvention_exploitation' and 'Subventions d\'exploitation' or docs and docs[0].compte_financier == 'fonds_propres' and 'Fonds propres' or 'Tous les comptes')"/>
+                                    &amp;nbsp;|&amp;nbsp;
+                                    <strong>Période :</strong> <span t-esc="env.context.get('periode_label') or 'Toutes les dates'"/>
+                                </div>
+                            </td>
+                            <td style="width: 40%; text-align: right; vertical-align: middle;">
+                                <div style="font-size: 8px; color: #64748b;">
+                                    <strong>Date d'édition :</strong> <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/><br/>
+                                    <strong>Nombre d'écritures :</strong> <span t-esc="len(docs)"/> ligne(s)
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- BLOCS DE SYNTHÈSE (KPIs) -->
+                <t t-set="total_recettes" t-value="sum(doc.montant_recette or 0.0 for doc in docs)"/>
+                <t t-set="total_depenses" t-value="sum(doc.montant_depense or 0.0 for doc in docs)"/>
+                <t t-set="solde_fin" t-value="docs and docs[-1].solde_cumule or 0.0"/>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
+                    <tr>
+                        <td style="width: 33.3%; padding: 3px;">
+                            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; padding: 5px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #15803d; text-transform: uppercase; font-weight: bold;">Total Recettes de la Période</div>
+                                <div style="font-size: 11px; font-weight: bold; color: #15803d;">
+                                    <span t-esc="'{:,.2f}'.format(total_recettes).replace(',', ' ')"/> DH
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width: 33.3%; padding: 3px;">
+                            <div style="background-color: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626; padding: 5px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #b91c1c; text-transform: uppercase; font-weight: bold;">Total Dépenses de la Période</div>
+                                <div style="font-size: 11px; font-weight: bold; color: #b91c1c;">
+                                    <span t-esc="'{:,.2f}'.format(total_depenses).replace(',', ' ')"/> DH
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width: 33.3%; padding: 3px;">
+                            <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; padding: 5px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #1d4ed8; text-transform: uppercase; font-weight: bold;">Solde Continu de Clôture</div>
+                                <div style="font-size: 11px; font-weight: bold; color: #1d4ed8;">
+                                    <span t-esc="'{:,.2f}'.format(solde_fin).replace(',', ' ')"/> DH
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- GRILLE DES 19 COLONNES DU JOURNAL FINANCIER -->
+                <table style="width: 100%; border-collapse: collapse; margin-top: 4px;">
+                    <thead>
+                        <tr style="background-color: #1e293b; color: #ffffff; text-align: center; font-weight: bold;">
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 6%;">A - N° OP</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 4%;">B - Cpt</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 8%;">C - Rubrique</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 3%;">D - An</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 3%;">E - Cl</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 14%;">F - Bénéficiaire / Désignation</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 5%;">G - N° Avis</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 4%;">H - Dt Avis</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 4%;">I - Dt Nom</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 4%;">J - Dt Ouv</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 4%;">K - Dt BC</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 6%;">L - N° Engag.</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 5%;">M - Facture</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 5%;">N - Réf. Pmt</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 5%;">O - Date Op.</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 7%;">P - Recettes</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 7%;">Q - Dépenses</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 8%;">R - Solde Cumulé</th>
+                            <th style="border: 1px solid #334155; padding: 3px 2px; width: 4%;">S - Dt Déc.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="line">
+                            <tr t-att-style="'background-color: %s;' % ('#f8fafc' if line_index % 2 == 1 else '#ffffff')">
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center; font-weight: bold;">
+                                    <span t-esc="line.numero_op or '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.compte_numero or '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px;">
+                                    <span t-esc="(line.nature_rubrique or '-')[:18]"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.annee_origine or '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.colonne_libre or '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px;">
+                                    <span t-esc="line.libelle"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.avis_achat_numero or '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.avis_achat_date.strftime('%d/%m/%y') if line.avis_achat_date else '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.date_pv_nomination.strftime('%d/%m/%y') if line.date_pv_nomination else '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.date_pv_ouverture.strftime('%d/%m/%y') if line.date_pv_ouverture else '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.date_bc.strftime('%d/%m/%y') if line.date_bc else '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.numero_bc or '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.numero_facture or '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.reference_paiement or '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center; font-weight: bold;">
+                                    <span t-esc="line.date_operation.strftime('%d/%m/%Y') if line.date_operation else '-'"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: right; color: #16a34a;">
+                                    <t t-if="line.montant_recette &gt; 0">
+                                        <span t-esc="'{:,.2f}'.format(line.montant_recette).replace(',', ' ')"/>
+                                    </t>
+                                    <t t-else="">-</t>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: right; color: #dc2626;">
+                                    <t t-if="line.montant_depense &gt; 0">
+                                        <span t-esc="'{:,.2f}'.format(line.montant_depense).replace(',', ' ')"/>
+                                    </t>
+                                    <t t-else="">-</t>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: right; font-weight: bold; background-color: #f1f5f9;">
+                                    <span t-esc="'{:,.2f}'.format(line.solde_cumule).replace(',', ' ')"/>
+                                </td>
+                                <td style="border: 1px solid #cbd5e1; padding: 2px; text-align: center;">
+                                    <span t-esc="line.date_decaissement.strftime('%d/%m/%y') if line.date_decaissement else '-'"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: #e2e8f0; font-weight: bold; border-top: 2px solid #1e293b;">
+                            <td colspan="15" style="border: 1px solid #94a3b8; padding: 4px; text-align: right; text-transform: uppercase;">
+                                Totaux des Flux &amp; Solde de Clôture :
+                            </td>
+                            <td style="border: 1px solid #94a3b8; padding: 4px; text-align: right; color: #15803d;">
+                                <span t-esc="'{:,.2f}'.format(total_recettes).replace(',', ' ')"/> DH
+                            </td>
+                            <td style="border: 1px solid #94a3b8; padding: 4px; text-align: right; color: #b91c1c;">
+                                <span t-esc="'{:,.2f}'.format(total_depenses).replace(',', ' ')"/> DH
+                            </td>
+                            <td style="border: 1px solid #94a3b8; padding: 4px; text-align: right; color: #1d4ed8; font-size: 8.5px;">
+                                <span t-esc="'{:,.2f}'.format(solde_fin).replace(',', ' ')"/> DH
+                            </td>
+                            <td style="border: 1px solid #94a3b8; padding: 4px; text-align: center;">-</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+            </div>
+        </t>
+    </template>
+
+</odoo>

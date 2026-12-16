@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- VUE FORMULAIRE DU WIZARD D'EXPORT DES OP -->
+    <record id="view_ordre_paiement_export_wizard_form" model="ir.ui.view">
+        <field name="name">ordre.paiement.export.wizard.form</field>
+        <field name="model">ordre.paiement.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Exporter les Ordres de Paiement">
+                <field name="state" invisible="1"/>
+
+                <!-- Étape 1 : Choix du Format et des Critères -->
+                <sheet invisible="state != 'choose'">
+                    <div class="oe_title">
+                        <h2>État Récapitulatif &amp; Exportation des OP</h2>
+                        <p class="text-muted">
+                            Générez l'état récapitulatif PDF ou exportez les 16 colonnes sous format Excel (.xlsx) / CSV (.csv).
+                        </p>
+                    </div>
+                    <group>
+                        <group string="1. Format de sortie">
+                            <field name="export_type" widget="radio"/>
+                            <field name="type_compte"/>
+                            <field name="state_filter"/>
+                            <field name="categorie_depense"/>
+                        </group>
+                        <group string="2. Exercice &amp; Période">
+                            <field name="exercice_budgetaire"/>
+                            <field name="exercice_origine"/>
+                            <field name="date_debut"/>
+                            <field name="date_fin"/>
+                            <field name="beneficiaire_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+
+                <!-- Étape 2 : Téléchargement du Fichier Généré -->
+                <sheet invisible="state != 'get'">
+                    <div class="oe_title text-center my-4">
+                        <h3 class="text-success">
+                            <i class="fa fa-check-circle"/> Votre fichier a été généré avec succès !
+                        </h3>
+                        <p class="text-muted">
+                            Cliquez sur le lien ci-dessous pour télécharger votre export des 16 colonnes.
+                        </p>
+                    </div>
+                    <group>
+                        <field name="file_name" invisible="1"/>
+                        <field name="file_data" filename="file_name" widget="binary" string="Télécharger le fichier" readonly="1"/>
+                    </group>
+                </sheet>
+
+                <!-- Boutons du Pied de page -->
+                <footer>
+                    <button name="action_generate_export" string="Générer l'export" type="object" class="btn-primary" invisible="state != 'choose'"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel" invisible="state != 'choose'"/>
+                    <button string="Terminer" class="btn-primary" special="cancel" invisible="state != 'get'"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION POUR OUVRIR LE WIZARD D'EXPORT -->
+    <record id="action_ordre_paiement_export_wizard" model="ir.actions.act_window">
+        <field name="name">Exporter Ordres de Paiement</field>
+        <field name="res_model">ordre.paiement.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="ordre_paiement.model_ordre_paiement"/>
+        <field name="binding_view_types">list,form</field>
+    </record>
+
+</odoo>

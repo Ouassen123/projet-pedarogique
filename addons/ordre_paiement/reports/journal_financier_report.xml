@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- FORMAT PAPIER PAYSAGE POUR LES 19 COLONNES DU JOURNAL -->
+    <record id="paperformat_journal_financier" model="report.paperformat">
+        <field name="name">Format Paysage Journal Financier (A4)</field>
+        <field name="default" eval="True"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">4</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- ACTION DE RAPPORT PDF QWEB DU JOURNAL FINANCIER -->
+    <record id="action_report_journal_financier" model="ir.actions.report">
+        <field name="name">Journal Financier (PDF)</field>
+        <field name="model">journal.financier.ligne</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordre_paiement.report_journal_financier_document</field>
+        <field name="report_file">ordre_paiement.report_journal_financier_document</field>
+        <field name="paperformat_id" ref="paperformat_journal_financier"/>
+        <field name="binding_model_id" ref="model_journal_financier_ligne"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Journal_Financier_%s' % (time.strftime('%Y%m%d_%H%M%S'))</field>
+    </record>
+
+</odoo>

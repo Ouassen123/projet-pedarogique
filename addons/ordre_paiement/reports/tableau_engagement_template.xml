@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_tableau_engagement_document">
+        <t t-call="web.html_container">
+            <div class="article" t-att-data-oe-model="'tableau.engagement.consolide'" style="font-family: Arial, Helvetica, sans-serif; font-size: 8px; color: #212529;">
+                
+                <!-- EN-TÊTE DU RAPPORT -->
+                <div style="border-bottom: 2px solid #1a365d; padding-bottom: 8px; margin-bottom: 12px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 60%; vertical-align: middle;">
+                                <h2 style="margin: 0; color: #1a365d; font-size: 16px; font-weight: bold; text-transform: uppercase;">
+                                    Tableau d'Engagement Consolidé
+                                </h2>
+                                <p style="margin: 2px 0 0 0; color: #4a5568; font-size: 9px;">
+                                    Restitution multi-sources : Avis d'achat, Dépenses urgentes, Conventions &amp; Marchés publics
+                                </p>
+                            </td>
+                            <td style="width: 40%; text-align: right; vertical-align: middle;">
+                                <div style="font-size: 8px; color: #4a5568;">
+                                    <strong>Date d'édition :</strong> <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/><br/>
+                                    <strong>Lignes :</strong> <span t-esc="len(docs)"/> enregistrement(s)
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- BLOCS DE SYNTHÈSE (KPIs) -->
+                <t t-set="total_montant" t-value="sum(doc.montant or 0.0 for doc in docs)"/>
+                <t t-set="total_rap" t-value="sum(doc.rap or 0.0 for doc in docs)"/>
+                <t t-set="count_paye" t-value="len([d for d in docs if d.etat == 'paye'])"/>
+                <t t-set="count_en_cours" t-value="len([d for d in docs if d.etat == 'en_cours'])"/>
+                <t t-set="count_impayee" t-value="len([d for d in docs if d.etat == 'impayee'])"/>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
+                    <tr>
+                        <td style="width: 25%; padding: 4px;">
+                            <div style="background-color: #f7fafc; border: 1px solid #e2e8f0; border-left: 4px solid #1a365d; padding: 6px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #718096; text-transform: uppercase; font-weight: bold;">Total Montant Engagé</div>
+                                <div style="font-size: 11px; font-weight: bold; color: #1a365d;">
+                                    <span t-esc="'{:,.2f}'.format(total_montant).replace(',', ' ')"/> DH
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width: 25%; padding: 4px;">
+                            <div style="background-color: #f0fff4; border: 1px solid #c6f6d5; border-left: 4px solid #38a169; padding: 6px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #276749; text-transform: uppercase; font-weight: bold;">Engagements Payés</div>
+                                <div style="font-size: 11px; font-weight: bold; color: #276749;">
+                                    <span t-esc="count_paye"/> ligne(s)
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width: 25%; padding: 4px;">
+                            <div style="background-color: #fffaf0; border: 1px solid #feebc8; border-left: 4px solid #dd6b20; padding: 6px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #9c4221; text-transform: uppercase; font-weight: bold;">En Cours d'Exécution</div>
+                                <div style="font-size: 11px; font-weight: bold; color: #9c4221;">
+                                    <span t-esc="count_en_cours"/> ligne(s)
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width: 25%; padding: 4px;">
+                            <div style="background-color: #fff5f5; border: 1px solid #fed7d7; border-left: 4px solid #e53e3e; padding: 6px; border-radius: 4px;">
+                                <div style="font-size: 7px; color: #9b2c2c; text-transform: uppercase; font-weight: bold;">Non Payées / Impayées</div>
+                                <div style="font-size: 11px; font-weight: bold; color: #9b2c2c;">
+                                    <span t-esc="count_impayee"/> ligne(s)
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- GRILLE DES 16 COLONNES OFFICIELLES -->
+                <table style="width: 100%; border-collapse: collapse; font-size: 7.5px; border: 1px solid #cbd5e0;">
+                    <thead>
+                        <tr style="background-color: #1a365d; color: #ffffff; text-align: center;">
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 5%;">N° OP</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 4%;">Exercice</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 4%;">Rubrique</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 5%;">RAP</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 8%;">Nature Dépense</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 9%;">Intitulé Rubrique</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 11%;">Libellé</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 6%;">Mode</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 8%;">N° Réf.</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 5%;">Date Eng.</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 6%;">N° Facture</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 5%;">État</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 6%;">Réf. Paiement</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 5%;">Date Paiem.</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 8%;">Montant</th>
+                            <th style="border: 1px solid #cbd5e0; padding: 4px 2px; width: 5%;">Date Décais.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="row_idx" t-value="0"/>
+                        <tr t-foreach="docs" t-as="line" t-attf-style="background-color: #{'#f8fafc' if row_idx % 2 == 1 else '#ffffff'};">
+                            <t t-set="row_idx" t-value="row_idx + 1"/>
+                            <!-- 1. N° OP -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center; font-weight: bold;">
+                                <span t-esc="line.numero_op or '-'"/>
+                            </td>
+                            <!-- 2. Exercice d'origine -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <span t-esc="line.exercice_origine or '-'"/>
+                            </td>
+                            <!-- 3. Rubrique -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <span t-esc="line.rubrique or '-'"/>
+                            </td>
+                            <!-- 4. RAP -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: right;">
+                                <span t-esc="'{:,.2f}'.format(line.rap or 0.0).replace(',', ' ')"/>
+                            </td>
+                            <!-- 5. Nature Dépense -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px;">
+                                <span t-esc="line.nature_depense_id.name or '-'"/>
+                            </td>
+                            <!-- 6. Intitulé Rubrique -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px;">
+                                <span t-esc="line.intitule_rubrique or '-'"/>
+                            </td>
+                            <!-- 7. Libellé -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px;">
+                                <span t-esc="line.libelle or '-'"/>
+                            </td>
+                            <!-- 8. Mode d'engagement -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <t t-if="line.mode_engagement == 'avis_achat'">Avis d'achat</t>
+                                <t t-elif="line.mode_engagement == 'depense_urgence'">Dépense urgente</t>
+                                <t t-elif="line.mode_engagement == 'convention'">Convention</t>
+                                <t t-elif="line.mode_engagement == 'marche'">Marché public</t>
+                                <t t-else="">-</t>
+                            </td>
+                            <!-- 9. N° Engagement -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center; font-weight: bold;">
+                                <span t-esc="line.numero_engagement or '-'"/>
+                            </td>
+                            <!-- 10. Date Engagement -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <span t-esc="line.date_engagement.strftime('%d/%m/%Y') if line.date_engagement else '-'"/>
+                            </td>
+                            <!-- 11. N° Facture -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <span t-esc="line.numero_facture or '-'"/>
+                            </td>
+                            <!-- 12. État & Situation Financière -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center; font-weight: bold;">
+                                <t t-if="line.etat == 'paye'">
+                                    <span style="color: #22543d; background-color: #c6f6d5; padding: 1px 3px; border-radius: 3px;">Payé</span>
+                                </t>
+                                <t t-elif="line.etat == 'en_cours'">
+                                    <span style="color: #744210; background-color: #feebc8; padding: 1px 3px; border-radius: 3px;">En cours</span>
+                                </t>
+                                <t t-elif="line.etat == 'impayee'">
+                                    <span style="color: #742a2a; background-color: #fed7d7; padding: 1px 3px; border-radius: 3px;">Impayée</span>
+                                </t>
+                                <t t-else="">-</t>
+                                <t t-if="line.situation_financiere">
+                                    <div style="font-size: 6px; margin-top: 2px;">
+                                        <t t-if="line.situation_financiere == 'solde'">
+                                            <span style="color: #276749;">[Soldé]</span>
+                                        </t>
+                                        <t t-elif="line.situation_financiere == 'partiellement_paye'">
+                                            <span style="color: #2b6cb0;">[Partiel]</span>
+                                        </t>
+                                        <t t-elif="line.situation_financiere == 'non_paye'">
+                                            <span style="color: #718096;">[Non payé]</span>
+                                        </t>
+                                        <t t-elif="line.situation_financiere == 'depassement'">
+                                            <span style="color: #c53030; font-weight: bold;">[Dépassement]</span>
+                                        </t>
+                                    </div>
+                                </t>
+                            </td>
+                            <!-- 13. Référence Paiement -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <span t-esc="line.reference_paiement or '-'"/>
+                            </td>
+                            <!-- 14. Date Paiement -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <span t-esc="line.date_paiement.strftime('%d/%m/%Y') if line.date_paiement else '-'"/>
+                            </td>
+                            <!-- 15. Montant -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: right; font-weight: bold;">
+                                <span t-esc="'{:,.2f}'.format(line.montant or 0.0).replace(',', ' ')"/>
+                            </td>
+                            <!-- 16. Date Décaissement -->
+                            <td style="border: 1px solid #e2e8f0; padding: 3px 2px; text-align: center;">
+                                <span t-esc="line.date_decaissement.strftime('%d/%m/%Y') if line.date_decaissement else '-'"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <!-- LIGNE TOTAUX -->
+                    <tfoot>
+                        <tr style="background-color: #edf2f7; font-weight: bold; border-top: 2px solid #a0aec0;">
+                            <td colspan="3" style="border: 1px solid #cbd5e0; padding: 4px 2px; text-align: right;">TOTAL :</td>
+                            <td style="border: 1px solid #cbd5e0; padding: 4px 2px; text-align: right;">
+                                <span t-esc="'{:,.2f}'.format(total_rap).replace(',', ' ')"/>
+                            </td>
+                            <td colspan="10" style="border: 1px solid #cbd5e0; padding: 4px 2px;"></td>
+                            <td style="border: 1px solid #cbd5e0; padding: 4px 2px; text-align: right; color: #1a365d;">
+                                <span t-esc="'{:,.2f}'.format(total_montant).replace(',', ' ')"/> DH
+                            </td>
+                            <td style="border: 1px solid #cbd5e0; padding: 4px 2px;"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+            </div>
+        </t>
+    </template>
+
+</odoo>

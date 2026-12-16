@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- VUE LISTE DE LA SITUATION DE TRÉSORERIE -->
+    <record id="view_situation_tresorerie_tree" model="ir.ui.view">
+        <field name="name">situation.tresorerie.list</field>
+        <field name="model">situation.tresorerie</field>
+        <field name="arch" type="xml">
+            <list string="Situations de Trésorerie" default_order="date_arrete desc, id desc">
+                <field name="exercice" string="Exercice"/>
+                <field name="type_arrete" string="Type"/>
+                <field name="date_arrete" string="Date d'Arrêté"/>
+                <field name="name" string="Intitulé de la Situation"/>
+                <field name="subvention_solde_final" string="Solde Subventions (DH)" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="fonds_propres_solde_final" string="Solde Fonds Propres (DH)" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="solde_global" string="Solde Global Consolidé (DH)" widget="monetary" options="{'currency_field': 'currency_id'}" decoration-bf="1"/>
+                <field name="state" string="État"
+                       widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- VUE FORMULAIRE DE LA SITUATION DE TRÉSORERIE -->
+    <record id="view_situation_tresorerie_form" model="ir.ui.view">
+        <field name="name">situation.tresorerie.form</field>
+        <field name="model">situation.tresorerie</field>
+        <field name="arch" type="xml">
+            <form string="Situation de Trésorerie">
+                <header>
+                    <button name="action_confirm" string="Confirmer l'arrêté" type="object" class="btn-primary" invisible="state != 'draft'" icon="fa-check"/>
+                    <button name="action_draft" string="Remettre en brouillon" type="object" class="btn-secondary" invisible="state != 'confirmed'" icon="fa-undo"/>
+                    <button name="action_recompute" string="Recalculer les flux" type="object" class="btn-secondary" invisible="state != 'draft'" icon="fa-refresh"/>
+                    <button name="%(action_report_situation_tresorerie)d" string="Imprimer la Situation (PDF)" type="action" class="btn-secondary" icon="fa-print"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Intitulé de l'arrêté"/>
+                        <h1>
+                            <field name="name" placeholder="Ex: Situation de Trésorerie au 30/11/2026" readonly="state == 'confirmed'"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="1. Période &amp; Type d'Arrêté">
+                            <field name="type_arrete" widget="radio" readonly="state == 'confirmed'"/>
+                            <field name="exercice" readonly="state == 'confirmed'"/>
+                            <field name="mois" invisible="type_arrete != 'mensuel'" readonly="state == 'confirmed'"/>
+                            <field name="date_arrete" readonly="type_arrete in ('mensuel', 'annuel') or state == 'confirmed'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <!-- SYNTHÈSE GLOBALE CONSOLIDÉE (CARTOUCHES KPIs EN TÊTE) -->
+                    <div class="card mb-4 border-primary shadow-sm" style="background-color: #f8fafc; border-left: 5px solid #1e293b;">
+                        <div class="card-body py-3">
+                            <h4 class="card-title text-uppercase font-weight-bold text-dark mb-3">
+                                <i class="fa fa-university me-2"/> Synthèse Globale Consolidée (2 Comptes)
+                            </h4>
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <div class="p-2 border rounded bg-white">
+                                        <div class="text-muted small text-uppercase">Disponible Initial Total</div>
+                                        <div class="h5 font-weight-bold text-dark mb-0">
+                                            <field name="total_disponible_initial_global" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="p-2 border rounded bg-white">
+                                        <div class="text-muted small text-uppercase text-success">Total Recettes Globales</div>
+                                        <div class="h5 font-weight-bold text-success mb-0">
+                                            <field name="total_recettes_globales" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="p-2 border rounded bg-white">
+                                        <div class="text-muted small text-uppercase text-danger">Total Dépenses Globales</div>
+                                        <div class="h5 font-weight-bold text-danger mb-0">
+                                            <field name="total_depenses_globales" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="p-2 border rounded" style="background-color: #eff6ff; border-color: #bfdbfe;">
+                                        <div class="text-muted small text-uppercase text-primary font-weight-bold">Solde Global Consolidé</div>
+                                        <div class="h4 font-weight-bold text-primary mb-0">
+                                            <field name="solde_global" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOCS DÉTAILLÉS DES DEUX COMPTES FINANCIERS -->
+                    <div class="row">
+                        <!-- BLOC 1 : SUBVENTIONS D'EXPLOITATION -->
+                        <div class="col-md-6">
+                            <div class="card h-100 border-info shadow-sm" style="border-left: 4px solid #0284c7;">
+                                <div class="card-header bg-light font-weight-bold text-info">
+                                    <i class="fa fa-folder-open me-2"/> 1. Compte Subventions d'exploitation
+                                </div>
+                                <div class="card-body">
+                                    <group>
+                                        <field name="subvention_disponible_initial" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        <field name="subvention_total_recettes" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        <field name="subvention_total_depenses" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        <field name="subvention_solde_final" widget="monetary" options="{'currency_field': 'currency_id'}" decoration-bf="1" class="text-info"/>
+                                    </group>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOC 2 : FONDS PROPRES -->
+                        <div class="col-md-6">
+                            <div class="card h-100 border-success shadow-sm" style="border-left: 4px solid #16a34a;">
+                                <div class="card-header bg-light font-weight-bold text-success">
+                                    <i class="fa fa-briefcase me-2"/> 2. Compte Fonds Propres
+                                </div>
+                                <div class="card-body">
+                                    <group>
+                                        <field name="fonds_propres_disponible_initial" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        <field name="fonds_propres_total_recettes" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        <field name="fonds_propres_total_depenses" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        <field name="fonds_propres_solde_final" widget="monetary" options="{'currency_field': 'currency_id'}" decoration-bf="1" class="text-success"/>
+                                    </group>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <group string="Notes &amp; Observations" class="mt-4">
+                        <field name="notes" placeholder="Commentaires ou justificatifs d'arrêté..." nolabel="1" readonly="state == 'confirmed'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- VUE RECHERCHE DE LA SITUATION DE TRÉSORERIE -->
+    <record id="view_situation_tresorerie_search" model="ir.ui.view">
+        <field name="name">situation.tresorerie.search</field>
+        <field name="model">situation.tresorerie</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Situations de Trésorerie">
+                <field name="name" string="Intitulé"/>
+                <field name="exercice" string="Exercice"/>
+                <field name="date_arrete" string="Date d'arrêté"/>
+
+                <separator/>
+                <filter name="filter_mensuel" string="Arrêtés Mensuels" domain="[('type_arrete', '=', 'mensuel')]"/>
+                <filter name="filter_annuel" string="Arrêtés Annuels" domain="[('type_arrete', '=', 'annuel')]"/>
+                
+                <separator/>
+                <filter name="filter_draft" string="Brouillons" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_confirmed" string="Validés" domain="[('state', '=', 'confirmed')]"/>
+
+                <separator/>
+                <filter name="filter_current_year" string="Exercice en cours"
+                        domain="[('date_arrete', '&gt;=', (context_today()).strftime('%Y-01-01')), ('date_arrete', '&lt;=', (context_today()).strftime('%Y-12-31'))]"/>
+
+                <group>
+                    <filter name="group_by_exercice" string="Exercice" context="{'group_by': 'exercice'}"/>
+                    <filter name="group_by_type" string="Type d'Arrêté" context="{'group_by': 'type_arrete'}"/>
+                    <filter name="group_by_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_date_arrete" string="Mois d'Arrêté" context="{'group_by': 'date_arrete:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION SITUATION DE TRÉSORERIE -->
+    <record id="action_situation_tresorerie" model="ir.actions.act_window">
+        <field name="name">Situation de Trésorerie</field>
+        <field name="res_model">situation.tresorerie</field>
+        <field name="view_mode">list,form,search</field>
+        <field name="search_view_id" ref="view_situation_tresorerie_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Établissez un nouvel arrêté de Situation de Trésorerie
+            </p>
+            <p>
+                Visualisez la situation financière consolidée sur les Subventions d'exploitation et les Fonds propres issue directement du Journal Financier.
+            </p>
+        </field>
+    </record>
+
+</odoo>

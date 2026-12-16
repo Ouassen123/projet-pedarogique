@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_master_candidaliste_dossier_wizard_form" model="ir.ui.view">
+        <field name="name">master.candidaliste.dossier.wizard.form</field>
+        <field name="model">master.candidaliste.dossier.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Dossier">
+                <group>
+                    <field name="dossier_incomplet"/>
+                    <field name="dossier_motif_incomplet" invisible="not dossier_incomplet"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Appliquer" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_candidaliste_refus_wizard_form" model="ir.ui.view">
+        <field name="name">master.candidaliste.refus.wizard.form</field>
+        <field name="model">master.candidaliste.refus.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Refuser">
+                <group>
+                    <field name="refus_type"/>
+                    <field name="motif"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Appliquer" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_candidaliste_top_wizard_form" model="ir.ui.view">
+        <field name="name">master.candidaliste.top.wizard.form</field>
+        <field name="model">master.candidaliste.top.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Sélection Top N">
+                <group>
+                    <field name="filiere_id"/>
+                    <field name="stage"/>
+                    <field name="ordering"/>
+                    <field name="nb"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Appliquer" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_candidaliste_admission_wizard_form" model="ir.ui.view">
+        <field name="name">master.candidaliste.admission.wizard.form</field>
+        <field name="model">master.candidaliste.admission.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Admission (Top N)">
+                <group>
+                    <field name="filiere_id"/>
+                    <field name="ordering"/>
+                    <field name="nb_admis"/>
+                    <field name="nb_attente"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Appliquer" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_candidaliste_print_wizard_form" model="ir.ui.view">
+        <field name="name">master.candidaliste.print.wizard.form</field>
+        <field name="model">master.candidaliste.print.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Imprimer les listes">
+                <group>
+                    <field name="stage"/>
+                    <field name="ordering"/>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Imprimer" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

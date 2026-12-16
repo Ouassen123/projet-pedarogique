@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    
+    <!-- Template QWeb pour le rapport -->
+    <template id="report_candidaliste_template">
+        <t t-call="web.html_container">
+            <t t-set="company" t-value="env.company"/>
+            <div class="header" style="border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="width: 100px;">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 80px; max-width: 100px;" alt="Logo"/>
+                    </div>
+                    <div style="text-align: center; flex-grow: 1;">
+                        <h3 style="margin: 0; font-size: 18px;"><t t-esc="company.name"/></h3>
+                        <p style="margin: 5px 0; font-size: 12px; color: #666;">
+                            <span t-if="company.street"><t t-esc="company.street"/></span>
+                            <span t-if="company.city">, <t t-esc="company.city"/></span>
+                        </p>
+                    </div>
+                    <div style="width: 100px;"></div>
+                </div>
+            </div>
+            <div class="page">
+                <t t-set="first" t-value="docs[:1]"/>
+                <t t-set="filiere_name" t-value="(first and (first.filiere_id and first.filiere_id.nom_filiere_fr) or first.filiere)"/>
+                <t t-set="stage_label" t-value="'Liste des candidats au Master'"/>
+                <t t-if="first and first.state == 'présélectionné'" t-set="stage_label" t-value="'Liste des candidats convoqués à l\'écrit'"/>
+                <t t-if="first and first.state == 'sélectionné'" t-set="stage_label" t-value="'Liste des candidats convoqués à l\'oral'"/>
+                <t t-if="first and first.state == 'admis'" t-set="stage_label" t-value="'Liste des admis finaux'"/>
+                <t t-if="first and first.state == 'attente'" t-set="stage_label" t-value="'Liste d\'attente'"/>
+                <t t-if="first and first.refus_type == 'dossier'" t-set="stage_label" t-value="'Liste des refusés - dossier incomplet'"/>
+                <t t-if="first and first.refus_type == 'ecrit'" t-set="stage_label" t-value="'Liste des refusés - concours écrit'"/>
+                <t t-if="first and first.refus_type == 'oral'" t-set="stage_label" t-value="'Liste des refusés - concours oral'"/>
+                <t t-if="first and first.refus_type == 'admin'" t-set="stage_label" t-value="'Liste des refusés - décision administrative'"/>
+                <h2 style="text-align: center; margin-top: 10px;">
+                    <t t-esc="stage_label"/>
+                    <t t-if="filiere_name"> - Filiere : <t t-esc="filiere_name"/></t>
+                </h2>
+                    
+                    <p t-if="env.context.get('active_domain')">
+                        <strong>Filtres appliqués</strong>
+                    </p>
+                    
+                    <table class="table table-sm table-bordered" style="font-size: 8pt;">
+                        <thead style="background-color: #f0f0f0;">
+                            <tr>
+                                <th>N° Dossier</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>CNE</th>
+                                <th>CIN</th>
+                                <th>Filière</th>
+                                <th>Dossier</th>
+                                <th>Note 1</th>
+                                <th>Note 2</th>
+                                <th>Mérite</th>
+                                <th>Régime</th>
+                                <th>Refus</th>
+                                <th>État</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="candidat">
+                                <td><span t-field="candidat.num_dossier"/></td>
+                                <td><span t-field="candidat.nom"/></td>
+                                <td><span t-field="candidat.prenom"/></td>
+                                <td><span t-field="candidat.cne"/></td>
+                                <td><span t-field="candidat.cin"/></td>
+                                <td><span t-field="candidat.filiere"/></td>
+                                <td>
+                                    <t t-if="candidat.dossier_incomplet">Incomplet</t>
+                                    <t t-else="">Complet</t>
+                                </td>
+                                <td><span t-field="candidat.note_dossier_1"/></td>
+                                <td><span t-field="candidat.note_dossier_2"/></td>
+                                <td><span t-field="candidat.score_merite"/></td>
+                                <td>
+                                    <t t-if="candidat.temps_regime == 'normal'">Temps normal</t>
+                                    <t t-if="candidat.temps_regime == 'amenage'">Temps aménagé</t>
+                                </td>
+                                <td>
+                                    <t t-if="candidat.refus_type == 'dossier'">Dossier incomplet</t>
+                                    <t t-if="candidat.refus_type == 'ecrit'">Concours écrit</t>
+                                    <t t-if="candidat.refus_type == 'oral'">Concours oral</t>
+                                    <t t-if="candidat.refus_type == 'admin'">Décision administrative</t>
+                                </td>
+                                <td><span t-field="candidat.state"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <p style="text-align: right; margin-top: 20px;">
+                        <strong>Total: <t t-esc="len(docs)"/> candidats</strong>
+                    </p>
+                    
+                    <div class="footer" style="border-top: 1px solid #ccc; padding-top: 10px; margin-top: 30px; font-size: 10px; color: #666; text-align: center;">
+                        <p>
+                            Page <span class="page"/> sur <span class="topage"/>
+                        </p>
+                    </div>
+                </div>
+        </t>
+    </template>
+
+    <!-- Action de rapport -->
+    <record id="action_report_candidaliste" model="ir.actions.report">
+        <field name="name">Liste Candidats (PDF)</field>
+        <field name="model">master.candidaliste</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_candidaliste_template</field>
+        <field name="report_file">gestion_des_masters.report_candidaliste_template</field>
+        <field name="print_report_name">'Liste_Candidats'</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_master_candidaliste"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Report: Liste Présélectionnés (convocation écrit) -->
+    <record id="action_report_candidaliste_preselection" model="ir.actions.report">
+        <field name="name">Liste Présélectionnés (PDF)</field>
+        <field name="model">master.candidaliste</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_candidaliste_template</field>
+        <field name="report_file">gestion_des_masters.report_candidaliste_template</field>
+        <field name="print_report_name">'Liste_Preselectionnes'</field>
+        <field name="domain">[('state', '=', 'présélectionné')]</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_master_candidaliste"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Report: Liste Sélectionnés (convocation oral) -->
+    <record id="action_report_candidaliste_selection" model="ir.actions.report">
+        <field name="name">Liste Sélectionnés (PDF)</field>
+        <field name="model">master.candidaliste</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_candidaliste_template</field>
+        <field name="report_file">gestion_des_masters.report_candidaliste_template</field>
+        <field name="print_report_name">'Liste_Selectionnes'</field>
+        <field name="domain">[('state', '=', 'sélectionné')]</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_master_candidaliste"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Report: Liste Admis -->
+    <record id="action_report_candidaliste_admis" model="ir.actions.report">
+        <field name="name">Liste Admis (PDF)</field>
+        <field name="model">master.candidaliste</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_candidaliste_template</field>
+        <field name="report_file">gestion_des_masters.report_candidaliste_template</field>
+        <field name="print_report_name">'Liste_Admis'</field>
+        <field name="domain">[('state', '=', 'admis')]</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_master_candidaliste"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Report: Liste d'attente -->
+    <record id="action_report_candidaliste_attente" model="ir.actions.report">
+        <field name="name">Liste d'attente (PDF)</field>
+        <field name="model">master.candidaliste</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_candidaliste_template</field>
+        <field name="report_file">gestion_des_masters.report_candidaliste_template</field>
+        <field name="print_report_name">'Liste_Attente'</field>
+        <field name="domain">[('state', '=', 'attente')]</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_master_candidaliste"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

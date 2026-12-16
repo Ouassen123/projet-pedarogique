@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Applications Odoo non utilisées par l'établissement : masquées pour simplifier l'interface -->
+    <record id="account.menu_finance" model="ir.ui.menu"><field name="active" eval="False"/></record>
+    <record id="hr.menu_hr_root" model="ir.ui.menu"><field name="active" eval="False"/></record>
+    <record id="mail.menu_root_discuss" model="ir.ui.menu"><field name="active" eval="False"/></record>
+    <record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" model="ir.ui.menu"><field name="active" eval="False"/></record>
+    <record id="base.menu_management" model="ir.ui.menu"><field name="active" eval="False"/></record>
+    <record id="base.menu_tests" model="ir.ui.menu"><field name="active" eval="False"/></record>
+</odoo>

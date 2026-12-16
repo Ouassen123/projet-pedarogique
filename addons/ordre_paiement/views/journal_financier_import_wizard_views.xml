@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- VUE FORMULAIRE DU WIZARD D'IMPORT JOURNAL FINANCIER -->
+    <record id="view_journal_financier_import_wizard_form" model="ir.ui.view">
+        <field name="name">journal.financier.import.wizard.form</field>
+        <field name="model">journal.financier.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Importer le Journal Financier Excel">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,preview,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Importation Sécurisée du Journal Financier</h1>
+                        <p class="text-muted">Intégration contrôlée des écritures historiques 19 colonnes (Exercice 2025).</p>
+                    </div>
+
+                    <!-- ÉTAPE 1 : SÉLECTION DU FICHIER -->
+                    <group invisible="state != 'draft'">
+                        <group string="Fichier source">
+                            <field name="file" filename="filename" widget="binary"/>
+                            <field name="filename" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <!-- ÉTAPE 2 & 3 : APERÇU ET CONTRÔLE DE COHÉRENCE -->
+                    <div invisible="state == 'draft'">
+                        <group string="Synthèse des données">
+                            <group>
+                                <field name="lignes_valides_count" string="Écritures valides"/>
+                                <field name="lignes_ignorees_count" string="Lignes ignorées"/>
+                                <field name="total_lignes_excel" string="Lignes lues"/>
+                            </group>
+                            <group>
+                                <field name="solde_ouverture" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="total_recettes" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="total_depenses" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="solde_final_calcule" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="solde_final_excel" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="has_duplicates" invisible="1"/>
+                                <field name="has_errors" invisible="1"/>
+                            </group>
+                        </group>
+
+                        <separator string="Rapport d'analyse et contrôles anti-doublons"/>
+                        <field name="log_details" widget="html" nolabel="1"/>
+                    </div>
+                </sheet>
+
+                <footer>
+                    <!-- Bouton Étape 1 -->
+                    <button name="action_preview" string="Analyser &amp; Contrôler le fichier" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    
+                    <!-- Bouton Étape 2 (Validation finale) -->
+                    <button name="action_import" string="Confirmer l'Importation Définitive" type="object" class="btn-success" invisible="state != 'preview' or has_duplicates or has_errors" confirm="Êtes-vous sûr de vouloir importer ces écritures dans le Journal Financier ?"/>
+                    
+                    <button name="action_reset" string="Choisir un autre fichier" type="object" class="btn-secondary" invisible="state != 'preview'"/>
+                    
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION DU WIZARD D'IMPORT DU JOURNAL FINANCIER -->
+    <record id="action_journal_financier_import_wizard" model="ir.actions.act_window">
+        <field name="name">Importer Journal Financier Excel</field>
+        <field name="res_model">journal.financier.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

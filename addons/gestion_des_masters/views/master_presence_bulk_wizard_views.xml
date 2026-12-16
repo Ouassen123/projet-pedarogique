@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_master_presence_bulk_wizard_form" model="ir.ui.view">
+        <field name="name">master.presence.bulk.wizard.form</field>
+        <field name="model">master.presence.bulk.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Mise à jour groupée des présences">
+                <sheet>
+                    <div class="alert alert-info" role="status">
+                        Sélectionnez une ou plusieurs lignes de présence, puis appliquez le statut souhaité.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="emploi_temps_id" readonly="1"/>
+                            <field name="state" widget="radio"/>
+                        </group>
+                        <group>
+                            <field name="presence_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_apply" type="object" string="Appliquer" class="btn-primary oe_highlight"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_master_presence_bulk_wizard" model="ir.actions.act_window">
+        <field name="name">Présences groupées</field>
+        <field name="res_model">master.presence.bulk.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{}</field>
+    </record>
+
+</odoo>

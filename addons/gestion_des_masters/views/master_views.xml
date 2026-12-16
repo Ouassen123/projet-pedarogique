@@ -1,0 +1,2048 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_master_annee_list" model="ir.ui.view">
+        <field name="name">master.annee.list</field>
+        <field name="model">master.annee</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="annee"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_document_affectation_search" model="ir.ui.view">
+        <field name="name">master.document.affectation.search</field>
+        <field name="model">master.document.affectation</field>
+        <field name="arch" type="xml">
+            <search string="Documents d'affectation">
+                <field name="nom_document"/>
+                <field name="type_document"/>
+                <field name="annee_id"/>
+                <field name="filiere_id"/>
+                <field name="module_id"/>
+                <field name="enseignant_id"/>
+                <field name="enseignant_to_id"/>
+                <field name="departement_id"/>
+                <field name="langue_document"/>
+                <filter string="Passations" name="type_passation" domain="[('type_document','=','passation')]"/>
+                <filter string="Résignations" name="type_resignation" domain="[('type_document','=','resignation')]"/>
+                <filter string="Renonciations" name="type_renonciation" domain="[('type_document','=','renonciation')]"/>
+                <filter string="PV" name="type_pv" domain="[('type_document','=','pv')]"/>
+                <filter string="Signés" name="signes" domain="[('fichier_signe','!=',False)]"/>
+                <separator/>
+                <filter string="Année" name="group_by_annee" context="{'group_by':'annee_id'}"/>
+                <filter string="Filière" name="group_by_filiere" context="{'group_by':'filiere_id'}"/>
+                <filter string="Module" name="group_by_module" context="{'group_by':'module_id'}"/>
+                <filter string="Enseignant" name="group_by_enseignant" context="{'group_by':'enseignant_id'}"/>
+                <filter string="Transféré à" name="group_by_enseignant_to" context="{'group_by':'enseignant_to_id'}"/>
+                <filter string="Département" name="group_by_departement" context="{'group_by':'departement_id'}"/>
+                <filter string="Langue" name="group_by_langue" context="{'group_by':'langue_document'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_master_document_passation" model="ir.actions.act_window">
+        <field name="name">Documents Passation</field>
+        <field name="res_model">master.document.affectation</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="domain">[("type_document", "=", "passation"), ("enseignant_to_id", "!=", False)]</field>
+        <field name="context">{"group_by": ["module_id"], "search_default_group_by_module_id": 1}</field>
+        <field name="search_view_id" ref="view_master_document_affectation_search"/>
+    </record>
+
+    <record id="action_master_document_conflit" model="ir.actions.act_window">
+        <field name="name">Conflits &amp; Remplacements</field>
+        <field name="res_model">master.document.affectation</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="domain">[("type_document", "in", ["passation", "resignation", "renonciation"])]</field>
+        <field name="context">{"group_by": ["departement_id", "annee_id", "module_id"], "search_default_group_by_module_id": 1}</field>
+        <field name="search_view_id" ref="view_master_document_affectation_search"/>
+    </record>
+
+    <record id="action_master_document_passation_enseignant" model="ir.actions.act_window">
+        <field name="name">Passations</field>
+        <field name="res_model">master.document.affectation</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="domain">[("type_document", "=", "passation"), ("enseignant_to_id", "!=", False), "|", ("enseignant_id", "=", active_id), ("enseignant_to_id", "=", active_id)]</field>
+        <field name="context">{"group_by": ["module_id"], "search_default_group_by_module_id": 1}</field>
+        <field name="search_view_id" ref="view_master_document_affectation_search"/>
+    </record>
+
+    <record id="action_import_candidalistes_dca" model="ir.actions.act_window">
+        <field name="name">Importer Candidalistes (DCA)</field>
+        <field name="res_model">master.candidaliste.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{"default_cycle": "dca"}</field>
+    </record>
+
+    <record id="action_import_candidalistes_dcess" model="ir.actions.act_window">
+        <field name="name">Importer Candidalistes (DCESS)</field>
+        <field name="res_model">master.candidaliste.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{"default_cycle": "dcess"}</field>
+    </record>
+
+    <record id="action_import_modules" model="ir.actions.act_window">
+        <field name="name">Importer Modules</field>
+        <field name="res_model">master.module.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_import_modules_dca" model="ir.actions.act_window">
+        <field name="name">Importer Modules (DCA)</field>
+        <field name="res_model">master.module.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{"default_cycle": "dca"}</field>
+    </record>
+
+    <record id="action_import_modules_dcess" model="ir.actions.act_window">
+        <field name="name">Importer Modules (DCESS)</field>
+        <field name="res_model">master.module.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{"default_cycle": "dcess"}</field>
+    </record>
+
+    <record id="view_master_module_import" model="ir.ui.view">
+        <field name="name">master.module.import.form</field>
+        <field name="model">master.module.import</field>
+        <field name="arch" type="xml">
+            <form string="Importer Modules">
+                <sheet>
+                    <group>
+                        <field name="nom_fichier" invisible="1"/>
+                        <field name="fichier" filename="nom_fichier"/>
+                        <field name="format_fichier"/>
+                        <field name="filiere_id" required="1" domain="context.get('default_cycle') and [('cycle', '=', context.get('default_cycle'))] or []"/>
+                        <field name="update_existing"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_importer" type="object" string="Importer" class="btn-primary"/>
+                    <button special="cancel" string="Annuler" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_master_annee_form" model="ir.ui.view">
+        <field name="name">master.annee.form</field>
+        <field name="model">master.annee</field>
+        <field name="arch" type="xml"><form><sheet><group><field name="annee"/></group></sheet></form></field>
+    </record>
+    <record id="action_master_annee" model="ir.actions.act_window">
+        <field name="name">Années</field><field name="res_model">master.annee</field><field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_master_semestre_list" model="ir.ui.view"><field name="name">master.semestre.list</field><field name="model">master.semestre</field><field name="arch" type="xml"><list><field name="code_semestre"/></list></field></record>
+    <record id="view_master_semestre_form" model="ir.ui.view"><field name="name">master.semestre.form</field><field name="model">master.semestre</field><field name="arch" type="xml"><form><sheet><group><field name="code_semestre"/></group></sheet></form></field></record>
+    <record id="action_master_semestre" model="ir.actions.act_window"><field name="name">Semestres</field><field name="res_model">master.semestre</field><field name="view_mode">list,form</field></record>
+
+    <record id="view_master_grade_list" model="ir.ui.view"><field name="name">master.grade.list</field><field name="model">master.grade</field><field name="arch" type="xml"><list><field name="grade"/><field name="taux_horaire"/></list></field></record>
+    <record id="view_master_grade_form" model="ir.ui.view"><field name="name">master.grade.form</field><field name="model">master.grade</field><field name="arch" type="xml"><form><sheet><group><field name="grade"/><field name="taux_horaire"/></group></sheet></form></field></record>
+    <record id="action_master_grade" model="ir.actions.act_window"><field name="name">Grades</field><field name="res_model">master.grade</field><field name="view_mode">list,form</field></record>
+
+    <record id="view_master_specialite_list" model="ir.ui.view"><field name="name">master.specialite.list</field><field name="model">master.specialite</field><field name="arch" type="xml"><list><field name="specialite"/></list></field></record>
+    <record id="view_master_specialite_form" model="ir.ui.view"><field name="name">master.specialite.form</field><field name="model">master.specialite</field><field name="arch" type="xml"><form><sheet><group><field name="specialite"/></group></sheet></form></field></record>
+    <record id="action_master_specialite" model="ir.actions.act_window"><field name="name">Spécialités</field><field name="res_model">master.specialite</field><field name="view_mode">list,form</field></record>
+
+    <record id="view_master_nature_list" model="ir.ui.view"><field name="name">master.nature.list</field><field name="model">master.nature</field><field name="arch" type="xml"><list><field name="nature"/></list></field></record>
+    <record id="view_master_nature_form" model="ir.ui.view"><field name="name">master.nature.form</field><field name="model">master.nature</field><field name="arch" type="xml"><form><sheet><group><field name="nature"/></group></sheet></form></field></record>
+    <record id="action_master_nature" model="ir.actions.act_window"><field name="name">Natures</field><field name="res_model">master.nature</field><field name="view_mode">list,form</field></record>
+
+    <record id="view_master_departement_list" model="ir.ui.view"><field name="name">master.departement.list</field><field name="model">master.departement</field><field name="arch" type="xml"><list><field name="nom"/><field name="domaine"/></list></field></record>
+    <record id="view_master_departement_form" model="ir.ui.view"><field name="name">master.departement.form</field><field name="model">master.departement</field><field name="arch" type="xml"><form><sheet><group><field name="nom"/><field name="domaine"/></group></sheet></form></field></record>
+    <record id="action_master_departement" model="ir.actions.act_window"><field name="name">Départements</field><field name="res_model">master.departement</field><field name="view_mode">list,form</field></record>
+
+    <record id="view_master_partenaire_list" model="ir.ui.view"><field name="name">master.partenaire.list</field><field name="model">master.partenaire</field><field name="arch" type="xml"><list><field name="partenaire"/><field name="logo" widget="image" options="{'size': [64, 64]}"/></list></field></record>
+    <record id="view_master_partenaire_form" model="ir.ui.view"><field name="name">master.partenaire.form</field><field name="model">master.partenaire</field><field name="arch" type="xml"><form><sheet><group><field name="partenaire"/><field name="logo" widget="image"/></group></sheet></form></field></record>
+    <record id="view_master_partenaire_kanban" model="ir.ui.view">
+        <field name="name">master.partenaire.kanban</field>
+        <field name="model">master.partenaire</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="partenaire"/>
+                <field name="logo"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click d-flex flex-column align-items-center p-3 h-100">
+                            <div class="mb-3 d-flex align-items-center justify-content-center" style="width: 140px; height: 140px;">
+                                <field name="logo" widget="image" options="{'preview_image': 'logo', 'size': [128, 128]}" t-if="record.logo.raw_value"/>
+                                <div t-else="" class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 128px; height: 128px;">
+                                    <i class="fa fa-building fa-3x text-muted" title="Bâtiment"/>
+                                </div>
+                            </div>
+                            <div class="text-center mt-auto">
+                                <strong class="fs-5"><field name="partenaire"/></strong>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="action_master_partenaire" model="ir.actions.act_window"><field name="name">Partenaires</field><field name="res_model">master.partenaire</field><field name="view_mode">list,form,kanban</field></record>
+
+    <!-- Actions pour Enseignants -->
+    <record id="action_master_affectation_enseignant" model="ir.actions.act_window">
+        <field name="name">Modules enseignés</field>
+        <field name="res_model">master.affectation</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('enseignant_id', '=', active_id)]</field>
+        <field name="context">{'default_enseignant_id': active_id}</field>
+    </record>
+    <record id="action_master_module_enseignant" model="ir.actions.act_window">
+        <field name="name">Modules</field>
+        <field name="res_model">master.module</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('affectation_ids.enseignant_id', '=', active_id)]</field>
+    </record>
+
+    <!-- Vue Liste Enseignants -->
+    <record id="view_master_enseignant_list" model="ir.ui.view">
+        <field name="name">master.enseignant.list</field>
+        <field name="model">master.enseignant</field>
+        <field name="arch" type="xml">
+            <list decoration-info="statut == 'vacataire'" decoration-muted="active == False">
+                <field name="nom"/>
+                <field name="prenom"/>
+                <field name="grade_nom" string="Grade"/>
+                <field name="departement_nom" string="Département" optional="show"/>
+                <field name="statut" widget="badge" decoration-success="statut == 'titulaire'" decoration-warning="statut == 'vacataire'" decoration-info="statut == 'associe'"/>
+                <field name="telephone" optional="hide"/>
+                <field name="email" optional="hide"/>
+                <field name="affectation_count" optional="show"/>
+                <field name="total_heures" optional="show"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vue Search Enseignants -->
+    <record id="view_master_enseignant_search" model="ir.ui.view">
+        <field name="name">master.enseignant.search</field>
+        <field name="model">master.enseignant</field>
+        <field name="arch" type="xml">
+            <search string="Enseignants">
+                <field name="nom"/>
+                <field name="prenom"/>
+                <field name="cin"/>
+                <field name="email"/>
+                <field name="telephone"/>
+                <field name="etablissement_attache"/>
+                <field name="grade_id"/>
+                <field name="specialite_id"/>
+                <field name="departement_id"/>
+                <separator/>
+                <filter string="Actifs" name="actifs" domain="[('active','=',True)]"/>
+                <filter string="Inactifs" name="inactifs" domain="[('active','=',False)]"/>
+                <separator/>
+                <filter string="Titulaires" name="titulaires" domain="[('statut','=','titulaire')]"/>
+                <filter string="Vacataires" name="vacataires" domain="[('statut','=','vacataire')]"/>
+                <filter string="Associés" name="associes" domain="[('statut','=','associe')]"/>
+                <filter string="Visiteurs" name="visiteurs" domain="[('statut','=','visiteur')]"/>
+                <separator/>
+                <filter string="Hommes" name="hommes" domain="[('sexe','=','homme')]"/>
+                <filter string="Femmes" name="femmes" domain="[('sexe','=','femme')]"/>
+                <separator/>
+                <filter string="Grade" name="group_by_grade" context="{'group_by':'grade_id'}"/>
+                <filter string="Spécialité" name="group_by_specialite" context="{'group_by':'specialite_id'}"/>
+                <filter string="Département" name="group_by_departement" context="{'group_by':'departement_id'}"/>
+                <filter string="Statut" name="group_by_statut" context="{'group_by':'statut'}"/>
+                <filter string="Établissement" name="group_by_etablissement" context="{'group_by':'etablissement_attache'}"/>
+
+                <searchpanel>
+                    <field name="grade_id" enable_counters="1"/>
+                    <field name="specialite_id" enable_counters="1"/>
+                    <field name="departement_id" enable_counters="1"/>
+                    <field name="statut" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Vue Form Enseignants -->
+    <record id="view_master_enseignant_form" model="ir.ui.view">
+        <field name="name">master.enseignant.form</field>
+        <field name="model">master.enseignant</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_nouvelle_passation" type="object" string="Nouvelle passation" class="oe_highlight"/>
+                    <button name="action_print_fiche" type="object" string="Imprimer fiche" class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_master_affectation_enseignant)d" type="action" class="oe_stat_button" icon="fa-book">
+                            <field name="affectation_count" widget="statinfo" string="Modules"/>
+                        </button>
+                        <button name="%(action_master_module_enseignant)d" type="action" class="oe_stat_button" icon="fa-clock-o">
+                            <field name="total_heures" widget="statinfo" string="Heures"/>
+                        </button>
+                        <button name="%(action_master_document_passation_enseignant)d" type="action" class="oe_stat_button" icon="fa-exchange">
+                            <field name="passation_count" widget="statinfo" string="Passations"/>
+                        </button>
+                        <button name="action_voir_emploi_temps" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="emploi_temps_count" widget="statinfo" string="Séances"/>
+                        </button>
+                        <button name="action_voir_conflits_economiques" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="economic_conflict_ids" widget="statinfo" string="Conflits"/>
+                        </button>
+                        <button name="action_voir_remplacements" type="object" class="oe_stat_button" icon="fa-random">
+                            <field name="replacement_initial_ids" widget="statinfo" string="Remplacements"/>
+                        </button>
+                        <button name="action_voir_paiements" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="payment_ids" widget="statinfo" string="Paiements"/>
+                        </button>
+                        <button name="action_nouvelle_passation" type="object" class="oe_stat_button" icon="fa-plus">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Nouvelle passation</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title mb24">
+                        <field name="image" widget="image" class="oe_avatar oe_avatar_mo" options="{'preview_image': 'image', 'size': [90, 90]}" invisible="not image"/>
+                        <field name="image" widget="image" class="oe_avatar oe_avatar_mo" options="{'preview_image': 'avatar_128', 'size': [90, 90]}" invisible="image"/>
+                        <div class="oe_title">
+                            <h1 class="d-flex flex-row">
+                                <field name="nom" placeholder="Nom" class="oe_inline me-2"/>
+                                <field name="prenom" placeholder="Prénom" class="oe_inline"/>
+                            </h1>
+                            <h3>
+                                <field name="statut" widget="badge" decoration-success="statut == 'titulaire'" decoration-warning="statut == 'vacataire'" decoration-info="statut == 'associe'" decoration-secondary="statut == 'visiteur'"/>
+                            </h3>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Résumé">
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="statut" widget="badge" decoration-success="statut == 'titulaire'" decoration-warning="statut == 'vacataire'" decoration-info="statut == 'associe'" decoration-secondary="statut == 'visiteur'"/>
+                            <field name="grade_id"/>
+                            <field name="specialite_id"/>
+                            <field name="departement_id"/>
+                            <field name="date_recrutement"/>
+                        </group>
+                        <group string="Coordonnées rapides">
+                            <field name="telephone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="etablissement_attache"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Identité et contact">
+                            <group>
+                                <group string="Informations personnelles">
+                                    <field name="cin"/>
+                                    <field name="sexe" widget="radio"/>
+                                    <field name="date_naissance"/>
+                                    <field name="lieu_naissance"/>
+                                </group>
+                                <group string="Contact détaillé">
+                                    <field name="adresse"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Documents">
+                            <group>
+                                <group string="CV">
+                                    <field name="cv_file" filename="cv_file_name" widget="binary"/>
+                                    <field name="cv_file_name" invisible="1"/>
+                                </group>
+                                <group string="Fiche signée">
+                                    <field name="fiche_signee" filename="fiche_signee_filename" widget="binary"/>
+                                    <field name="fiche_signee_filename" invisible="1"/>
+                                    <field name="fiche_signee_date" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Ressources humaines">
+                            <group>
+                                <group string="Synchronisation RH">
+                                    <field name="grade_id" readonly="1"/>
+                                    <field name="specialite_id" readonly="1"/>
+                                    <field name="departement_id" readonly="1"/>
+                                    <field name="master_scale_id" readonly="1"/>
+                                    <field name="master_step_id" readonly="1"/>
+                                    <field name="master_recruitment_method_id" readonly="1"/>
+                                    <field name="statut" readonly="1"/>
+                                    <field name="cin" readonly="1"/>
+                                    <field name="date_naissance" readonly="1"/>
+                                    <field name="lieu_naissance" readonly="1"/>
+                                    <field name="adresse" readonly="1"/>
+                                    <field name="sexe" readonly="1"/>
+                                    <field name="date_recrutement" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Charge de travail">
+                            <group>
+                                <group string="Séances">
+                                    <field name="seances_planifiees"/>
+                                    <field name="seances_realisees"/>
+                                    <field name="seances_annulees"/>
+                                </group>
+                                <group string="Heures">
+                                    <field name="heures_planifiees" widget="float_time"/>
+                                    <field name="heures_realisees" widget="float_time"/>
+                                    <field name="charge_hebdo_moyenne" widget="float_time"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Taux de réalisation">
+                                    <field name="taux_realisation" widget="progressbar"/>
+                                </group>
+                            </group>
+                            <separator string="Emploi du temps"/>
+                            <field name="emploi_temps_ids" context="{'default_enseignant_id': id}" mode="list,calendar">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="heure_debut" widget="float_time"/>
+                                    <field name="heure_fin" widget="float_time"/>
+                                    <field name="module_nom" string="Module"/>
+                                    <field name="filiere_nom" string="Filière"/>
+                                    <field name="salle_nom" string="Salle"/>
+                                    <field name="type_seance" widget="badge"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'realise'" decoration-warning="state == 'planifie'" decoration-danger="state == 'annule'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Modules enseignés">
+                            <field name="affectation_ids" context="{'default_enseignant_id': id}" mode="list,kanban">
+                                <kanban class="o_kanban_small_column">
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="d-flex flex-column gap-2 p-2">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="badge bg-primary"><field name="module_id"/></span>
+                                                </div>
+                                                <div class="d-flex flex-column gap-1">
+                                                    <span class="text-muted small"><i class="fa fa-university me-1" title="Filière"/> <field name="filiere_id"/></span>
+                                                    <span class="text-muted small"><i class="fa fa-calendar me-1" title="Année"/> <field name="annee_id"/></span>
+                                                    <span class="text-muted small"><i class="fa fa-book me-1" title="Élément"/> <field name="element_module_id"/></span>
+                                                </div>
+                                                <div class="mt-2">
+                                                    <span class="badge bg-success"><i class="fa fa-clock me-1" title="Heures"/> <field name="volume_horaire_attribue"/> heures</span>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <list>
+                                    <field name="module_id"/>
+                                    <field name="filiere_id"/>
+                                    <field name="annee_id"/>
+                                    <field name="element_module_id"/>
+                                    <field name="volume_horaire_attribue" sum="Total heures"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Documents">
+                            <field name="document_ids" context="{'default_enseignant_id': id}" mode="list,kanban">
+                                <kanban class="o_kanban_small_column">
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="d-flex flex-column gap-2">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <i class="fa fa-file-pdf-o fa-2x text-danger" title="PDF"/>
+                                                    <div class="d-flex flex-column">
+                                                        <strong><field name="nom_document"/></strong>
+                                                        <span class="text-muted"><field name="type_document"/></span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex flex-column gap-1">
+                                                    <span><i class="fa fa-calendar me-1" title="Date"/> <field name="date_creation"/></span>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <list>
+                                    <field name="nom_document"/>
+                                    <field name="type_document"/>
+                                    <field name="date_creation"/>
+                                    <field name="fichier" widget="binary" filename="fichier_nom"/>
+                                    <field name="fichier_signe" widget="binary" filename="fichier_signe_nom"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_candidaliste_search" model="ir.ui.view">
+        <field name="name">master.candidaliste.search</field>
+        <field name="model">master.candidaliste</field>
+        <field name="arch" type="xml">
+            <search string="Candidalistes">
+                <field name="num_dossier"/>
+                <field name="nom"/>
+                <field name="prenom"/>
+                <field name="cne"/>
+                <field name="cin"/>
+                <field name="filiere_id"/>
+                <field name="temps_regime"/>
+                <field name="refus_type"/>
+                <field name="parcours"/>
+                <field name="groupe_etude"/>
+                <field name="valide_diplome"/>
+                <field name="note_dossier_2" string="Note dossier 2 (≤)" filter_domain="[('note_dossier_2','&lt;=', self)]"/>
+                <filter string="Dossier complet" name="dossier_complet" domain="[('dossier_incomplet','=',False)]"/>
+                <filter string="Dossier incomplet" name="dossier_incomplet" domain="[('dossier_incomplet','=',True)]"/>
+                <filter string="Filière manquante" name="filiere_manquante" domain="[('filiere_id','=',False)]"/>
+                <filter string="Temps normal" name="temps_normal" domain="[('temps_regime','=','normal')]"/>
+                <filter string="Temps aménagé" name="temps_amenage" domain="[('temps_regime','=','amenage')]"/>
+                <filter string="Payant" name="payant" domain="[('est_payant','=',True)]"/>
+                <filter string="Non payant" name="non_payant" domain="[('est_payant','=',False)]"/>
+                <filter string="Validé" name="valide_diplome" domain="[('valide_diplome','=',True)]"/>
+                <filter string="Non validé" name="non_valide_diplome" domain="[('valide_diplome','=',False)]"/>
+                <separator/>
+                <filter string="Candidats" name="state_candidat" domain="[('state','=','candidat')]"/>
+                <filter string="Convocation écrit" name="state_preselectionne" domain="[('state','=','présélectionné')]"/>
+                <filter string="Convocation oral" name="state_selectionne" domain="[('state','=','sélectionné')]"/>
+                <filter string="Admis" name="state_admis" domain="[('state','=','admis')]"/>
+                <filter string="DCA — Admis sans diplôme" name="dca_admis_sans_diplome" domain="[('filiere_id.cycle','=','dca'),('state','=','admis'),('valide_diplome','=',True),('dossier_complet','=',True),('has_dca_diplome','=',False)]"/>
+                <filter string="DCA — Admis avec diplôme" name="dca_admis_avec_diplome" domain="[('filiere_id.cycle','=','dca'),('state','=','admis'),('valide_diplome','=',True),('dossier_complet','=',True),('has_dca_diplome','=',True)]"/>
+                <filter string="Liste d'attente" name="state_attente" domain="[('state','=','attente')]"/>
+                <filter string="Refusés" name="state_refuse" domain="[('state','=','refusé')]"/>
+                <filter string="Refus dossier" name="refus_dossier" domain="[('refus_type','=','dossier')]"/>
+                <filter string="Refus écrit" name="refus_ecrit" domain="[('refus_type','=','ecrit')]"/>
+                <filter string="Refus oral" name="refus_oral" domain="[('refus_type','=','oral')]"/>
+                <filter string="Refus admin" name="refus_admin" domain="[('refus_type','=','admin')]"/>
+                <separator/>
+                <filter string="Note ≥ 60" name="note_60" domain="[('note_dossier_2','&gt;=',60)]"/>
+                <filter string="Note ≥ 80" name="note_80" domain="[('note_dossier_2','&gt;=',80)]"/>
+                <filter string="Note ≥ 100" name="note_100" domain="[('note_dossier_2','&gt;=',100)]"/>
+                <separator/>
+                <filter string="Admis non validé" name="admis_non_valide" domain="[('state','=','admis'),('valide_diplome','=',False)]"/>
+                <separator/>
+                <filter string="Parcours" name="group_by_parcours" context="{'group_by':'parcours'}"/>
+                <filter string="Groupe / Section" name="group_by_groupe_etude" context="{'group_by':'groupe_etude'}"/>
+                <filter string="Régime" name="group_by_regime" context="{'group_by':'temps_regime'}"/>
+                <filter string="Motif refus" name="group_by_refus_type" context="{'group_by':'refus_type'}"/>
+                <filter string="Filière" name="group_by_filiere" context="{'group_by':'filiere_id'}"/>
+                <filter string="État" name="group_by_state" context="{'group_by':'state'}"/>
+
+                <searchpanel>
+                    <field name="filiere_id" enable_counters="1"/>
+                    <field name="temps_regime" enable_counters="1"/>
+                    <field name="refus_type" enable_counters="1"/>
+                    <field name="valide_diplome_status" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Vue Kanban Enseignants (Style Employés) -->
+    <record id="view_master_enseignant_kanban" model="ir.ui.view">
+        <field name="name">master.enseignant.kanban</field>
+        <field name="model">master.enseignant</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_small_column" default_group_by="grade_id">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex flex-column gap-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <field name="image" widget="image" options="{'preview_image': 'image', 'size': [56, 56]}" class="rounded"/>
+                                <div class="d-flex flex-column">
+                                    <strong class="fs-5"><field name="prenom"/> <field name="nom"/></strong>
+                                    <span class="text-muted"><field name="grade_nom"/></span>
+                                    <span class="badge bg-secondary mt-1" t-if="record.statut.raw_value"><field name="statut"/></span>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column gap-1">
+                                <span><i class="fa fa-building me-1" title="Établissement"/> <field name="etablissement_attache"/></span>
+                                <span><i class="fa fa-graduation-cap me-1" title="Spécialité"/> <field name="specialite_nom"/></span>
+                                <span t-if="record.telephone.raw_value"><i class="fa fa-phone me-1" title="Téléphone"/> <field name="telephone"/></span>
+                                <span t-if="record.email.raw_value"><i class="fa fa-envelope me-1" title="Email"/> <field name="email"/></span>
+                            </div>
+                            <div class="d-flex gap-2 mt-1">
+                                <span class="badge bg-primary"><i class="fa fa-book me-1" title="Modules"/> <field name="affectation_count"/> modules</span>
+                                <span class="badge bg-success"><i class="fa fa-clock-o me-1" title="Heures"/> <field name="total_heures"/> h</span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    
+    <record id="action_master_enseignant" model="ir.actions.act_window">
+        <field name="name">Enseignants</field>
+        <field name="res_model">master.enseignant</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="search_view_id" ref="view_master_enseignant_search"/>
+        <field name="context">{'form_view_initial_mode': 'edit'}</field>
+    </record>
+
+    <record id="view_master_document_accreditation_list" model="ir.ui.view">
+        <field name="name">master.document.accreditation.list</field>
+        <field name="model">master.document.accreditation</field>
+        <field name="arch" type="xml">
+            <list decoration-info="type_document == 'accreditation'" decoration-warning="type_document == 'rapport'">
+                <field name="nom_document" string="Nom du document"/>
+                <field name="type_document" string="Type" widget="badge"/>
+                <field name="accreditation_id" string="Accréditation"/>
+                <field name="annee_id" string="Année"/>
+                <field name="coordonnateur_id" string="Coordonnateur"/>
+                <field name="fichier_nom" string="Fichier"/>
+                <field name="fichier" widget="binary" filename="fichier_nom" string="Télécharger"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_master_document_accreditation_form" model="ir.ui.view">
+        <field name="name">master.document.accreditation.form</field>
+        <field name="model">master.document.accreditation</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nom_document" placeholder="Nom du document"/></h1>
+                    </div>
+                    <group>
+                        <group string="Informations">
+                            <field name="type_document"/>
+                            <field name="accreditation_id"/>
+                            <field name="annee_id"/>
+                            <field name="coordonnateur_id" readonly="1"/>
+                        </group>
+                        <group string="Fichier">
+                            <field name="fichier" widget="binary" filename="fichier_nom"/>
+                            <field name="fichier_nom"/>
+                        </group>
+                    </group>
+                    <div class="mt-4" invisible="not fichier">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="fa fa-file-pdf-o fa-lg text-danger" title="PDF"/>
+                            <strong>Aperçu du document :</strong>
+                            <span class="text-muted"><field name="fichier_nom" readonly="1"/></span>
+                        </div>
+                        <field name="fichier" widget="pdf_viewer" style="width:100%; height:700px; border:1px solid #dee2e6; border-radius:8px;"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_master_document_accreditation" model="ir.actions.act_window">
+        <field name="name">Documents d'accréditation</field>
+        <field name="res_model">master.document.accreditation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_master_accreditation_search" model="ir.ui.view">
+        <field name="name">master.accreditation.search</field>
+        <field name="model">master.accreditation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nom" string="Nom"/>
+                <field name="filiere_id" string="Filière"/>
+                <field name="annee_id" string="Année"/>
+                <field name="state" string="État"/>
+                <field name="responsable_id" string="Coordonnateur"/>
+                <filter name="filter_brouillon" string="Brouillon" domain="[('state', '=', 'brouillon')]"/>
+                <filter name="filter_validee" string="Validées" domain="[('state', '=', 'validee')]"/>
+                <filter name="filter_accreditee" string="Accréditées" domain="[('state', '=', 'accreditee')]"/>
+                <filter name="filter_a_renouveler" string="À renouveler" domain="[('state', 'in', ['brouillon', 'validee'])]"/>
+                <separator/>
+                <filter name="group_filiere" string="Regrouper par filière" context="{'group_by': 'filiere_id'}"/>
+                <filter name="group_annee" string="Regrouper par année" context="{'group_by': 'annee_id'}"/>
+                <filter name="group_state" string="Regrouper par état" context="{'group_by': 'state'}"/>
+                <searchpanel>
+                    <field name="filiere_id" string="Filière" enable_counters="1"/>
+                    <field name="state" string="État" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_master_accreditation_list" model="ir.ui.view">
+        <field name="name">master.accreditation.list</field>
+        <field name="model">master.accreditation</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'brouillon'" decoration-warning="state == 'validee'" decoration-success="state == 'accreditee'">
+                <field name="nom"/>
+                <field name="filiere_id"/>
+                <field name="annee_id"/>
+                <field name="departement_id"/>
+                <field name="responsable_id"/>
+                <field name="partenaire_ids" widget="many2many_tags"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_master_accreditation_form" model="ir.ui.view">
+        <field name="name">master.accreditation.form</field>
+        <field name="model">master.accreditation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_valider" string="Valider" type="object" class="btn-primary" invisible="state != 'brouillon'"/>
+                    <button name="action_accrediter" string="Accréditer" type="object" class="btn-secondary" invisible="state == 'accreditee'"/>
+                    <button name="action_remettre_brouillon" string="Remettre en brouillon" type="object" invisible="state == 'brouillon'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,validee,accreditee"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nom" placeholder="Accréditation"/></h1>
+                    </div>
+                    <group>
+                        <group string="Informations">
+                            <field name="filiere_id"/>
+                            <field name="annee_id"/>
+                            <field name="departement_id" string="Domaine" readonly="1"/>
+                            <field name="responsable_id" string="Coordonnateur" readonly="1"/>
+                        </group>
+                        <group string="Partenaires">
+                            <field name="partenaire_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Modules accrédités">
+                            <field name="module_ids" context="{'default_accreditation_id': id, 'default_filiere_id': filiere_id}">
+                                <list>
+                                    <field name="code_module"/>
+                                    <field name="nom_module"/>
+                                    <field name="semestre_id"/>
+                                    <field name="credits"/>
+                                    <field name="vh_cours"/>
+                                    <field name="vh_td"/>
+                                    <field name="vh_tp"/>
+                                    <field name="vh_evaluation"/>
+                                    <field name="vh_global"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Documents">
+                            <field name="document_ids" context="{'default_accreditation_id': id}" mode="list,form">
+                                <list>
+                                    <field name="nom_document"/>
+                                    <field name="type_document"/>
+                                    <field name="annee_id"/>
+                                    <field name="fichier_nom" string="Nom fichier"/>
+                                    <field name="fichier" widget="binary" filename="fichier_nom" string="Télécharger"/>
+                                </list>
+                                <form string="Document d'accréditation">
+                                    <sheet>
+                                        <div class="oe_title">
+                                            <h1><field name="nom_document" placeholder="Nom du document"/></h1>
+                                        </div>
+                                        <group>
+                                            <group string="Informations">
+                                                <field name="type_document"/>
+                                                <field name="accreditation_id" readonly="1"/>
+                                                <field name="annee_id"/>
+                                            </group>
+                                            <group string="Fichier PDF">
+                                                <field name="fichier" widget="binary" filename="fichier_nom"/>
+                                                <field name="fichier_nom"/>
+                                            </group>
+                                        </group>
+                                        <div class="mt-4" invisible="not fichier">
+                                            <div class="d-flex align-items-center gap-2 mb-2">
+                                                <i class="fa fa-file-pdf-o fa-lg text-danger" title="PDF"/>
+                                                <strong>Aperçu PDF</strong>
+                                                <span class="text-muted"><field name="fichier_nom" readonly="1"/></span>
+                                            </div>
+                                            <field name="fichier" widget="pdf_viewer" style="width:100%; height:650px; border:1px solid #dee2e6; border-radius:8px;"/>
+                                        </div>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Description">
+                            <field name="descriptive" invisible="1"/>
+                            <field name="descriptive_html" widget="html" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_master_accreditation" model="ir.actions.act_window">
+        <field name="name">Accréditations</field>
+        <field name="res_model">master.accreditation</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+        <field name="search_view_id" ref="view_master_accreditation_search"/>
+    </record>
+
+    <record id="view_master_filiere_search" model="ir.ui.view">
+        <field name="name">master.filiere.search</field>
+        <field name="model">master.filiere</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nom_filiere_fr" string="Nom filière"/>
+                <field name="code_filiere" string="Code"/>
+                <field name="cycle" string="Cycle"/>
+                <field name="accreditation_id" string="Accréditation"/>
+                <field name="departement_id" string="Département"/>
+                <field name="responsable_id" string="Responsable"/>
+                <field name="state" string="État"/>
+                <filter name="filter_master" string="Master" domain="[('cycle', '=', 'master')]"/>
+                <filter name="filter_dca" string="DCA" domain="[('cycle', '=', 'dca')]"/>
+                <filter name="filter_dcess" string="DCESS" domain="[('cycle', '=', 'dcess')]"/>
+                <filter name="filter_accreditee" string="Accréditées" domain="[('state', 'in', ['accreditee', 'renouvelee'])]"/>
+                <filter name="filter_sans_accreditation" string="Sans accréditation" domain="[('accreditation_id', '=', False)]"/>
+                <separator/>
+                <filter name="group_cycle" string="Regrouper par cycle" context="{'group_by': 'cycle'}"/>
+                <filter name="group_accreditation" string="Regrouper par accréditation" context="{'group_by': 'accreditation_id'}"/>
+                <filter name="group_state" string="Regrouper par état" context="{'group_by': 'state'}"/>
+                <filter name="group_departement" string="Regrouper par département" context="{'group_by': 'departement_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_master_filiere_list" model="ir.ui.view">
+        <field name="name">master.filiere.list</field>
+        <field name="model">master.filiere</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'brouillon'" decoration-warning="state == 'validee'" decoration-success="state in ('accreditee', 'renouvelee')">
+                <field name="code_filiere"/>
+                <field name="cycle" optional="show"/>
+                <field name="nom_filiere_fr"/>
+                <field name="nom_filiere_ar"/>
+                <field name="langue_principale"/>
+                <field name="departement_nom" string="Département"/>
+                <field name="responsable_nom" string="Responsable"/>
+                <field name="responsable_prenom" string="Prénom"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_master_filiere_form" model="ir.ui.view">
+        <field name="name">master.filiere.form</field>
+        <field name="model">master.filiere</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_valider" string="Valider" type="object" class="btn-primary" invisible="state != 'brouillon'"/>
+                    <button name="action_accrediter" string="Marquer accréditée" type="object" class="btn-secondary" invisible="state == 'brouillon'"/>
+                    <button name="action_remettre_brouillon" string="Remettre en brouillon" type="object" invisible="state == 'brouillon'"/>
+                    <field name="nb_accreditations" invisible="1"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,validee,accreditee,renouvelee" invisible="nb_accreditations &lt; 2"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,validee,accreditee" invisible="nb_accreditations &gt;= 2"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_candidalistes" type="object" class="oe_stat_button" icon="fa-users" invisible="est_divisee">
+                            <field name="candidaliste_count" widget="statinfo" string="Candidalistes"/>
+                        </button>
+                        <button name="%(action_master_emploi_temps_filiere)d" type="action" class="oe_stat_button" icon="fa-calendar" invisible="est_divisee">
+                            <field name="emploi_temps_count" widget="statinfo" string="Séances"/>
+                        </button>
+                        <button name="action_open_etudiants_tn" type="object" class="oe_stat_button" icon="fa-users" invisible="not est_divisee">
+                            <field name="candidaliste_tn_count" widget="statinfo" string="Étudiants TN"/>
+                        </button>
+                        <button name="action_open_etudiants_ta" type="object" class="oe_stat_button" icon="fa-users" invisible="not est_divisee">
+                            <field name="candidaliste_ta_count" widget="statinfo" string="Étudiants TA"/>
+                        </button>
+                        <button name="action_open_emploi_tn" type="object" class="oe_stat_button" icon="fa-calendar" invisible="not est_divisee">
+                            <field name="emploi_temps_tn_count" widget="statinfo" string="Emploi TN"/>
+                        </button>
+                        <button name="action_open_emploi_ta" type="object" class="oe_stat_button" icon="fa-calendar" invisible="not est_divisee">
+                            <field name="emploi_temps_ta_count" widget="statinfo" string="Emploi TA"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="nom_filiere_fr"/>
+                        <h1><field name="nom_filiere_fr" placeholder="Nom de la filière"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="code_filiere"/>
+                            <field name="cycle"/>
+                            <field name="nom_filiere_ar"/>
+                            <field name="langue_principale"/>
+                            <field name="est_divisee"/>
+                        </group>
+                        <group string="Responsabilité">
+                            <field name="departement_id"/>
+                            <field name="responsable_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Accréditations">
+                            <field name="accreditation_ids" context="{'default_filiere_id': id}">
+                                <list decoration-info="state == 'brouillon'" decoration-warning="state == 'validee'" decoration-success="state == 'accreditee'">
+                                    <field name="nom"/>
+                                    <field name="annee_id"/>
+                                    <field name="partenaire_ids" widget="many2many_tags"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                                <form>
+                                    <header>
+                                        <button name="action_valider" string="Valider" type="object" class="btn-primary" invisible="state != 'brouillon'"/>
+                                        <button name="action_accrediter" string="Accréditer" type="object" class="btn-secondary" invisible="state == 'accreditee'"/>
+                                        <field name="state" widget="statusbar" statusbar_visible="brouillon,validee,accreditee"/>
+                                    </header>
+                                    <sheet>
+                                        <group>
+                                            <field name="nom"/>
+                                            <field name="filiere_id"/>
+                                            <field name="annee_id"/>
+                                            <field name="partenaire_ids" widget="many2many_tags"/>
+                                        </group>
+                                        <notebook>
+                                            <page string="Description"><field name="descriptive"/></page>
+                                            <page string="Modules"><field name="module_ids"><list><field name="code_module"/><field name="nom_module"/><field name="semestre_id"/><field name="credits"/><field name="vh_global"/></list></field></page>
+                                        </notebook>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Modules">
+                            <field name="module_ids" context="{'default_filiere_id': id}">
+                                <list>
+                                    <field name="code_module"/>
+                                    <field name="nom_module"/>
+                                    <field name="semestre_id"/>
+                                    <field name="accreditation_id"/>
+                                    <field name="credits"/>
+                                    <field name="vh_cours"/>
+                                    <field name="vh_td"/>
+                                    <field name="vh_tp"/>
+                                    <field name="vh_evaluation"/>
+                                    <field name="vh_global" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Emploi TN">
+                            <field name="emploi_temps_ids" domain="[('temps_regime','in',('normal','les_deux'))]" context="{'default_filiere_id': id, 'default_temps_regime': 'normal'}">
+                                <calendar string="Emploi TN"
+                                          date_start="date_start_datetime"
+                                          date_stop="date_stop_datetime"
+                                          mode="week"
+                                          color="color"
+                                          event_open_popup="true"
+                                          quick_create="true"
+                                          form_view_id="view_master_emploi_temps_form_quick"
+                                          scales="day,week,month"
+                                          create="true"
+                                          delete="true">
+                                    <field name="calendar_display"/>
+                                    <field name="module_id"/>
+                                    <field name="enseignant_id"/>
+                                    <field name="salle_id"/>
+                                    <field name="type_seance"/>
+                                    <field name="heure_debut" widget="float_time"/>
+                                    <field name="heure_fin" widget="float_time"/>
+                                    <field name="color"/>
+                                </calendar>
+                            </field>
+                        </page>
+                        <page string="Emploi TA">
+                            <field name="emploi_temps_ids" domain="[('temps_regime','in',('amenage','les_deux'))]" context="{'default_filiere_id': id, 'default_temps_regime': 'amenage'}">
+                                <calendar string="Emploi TA"
+                                          date_start="date_start_datetime"
+                                          date_stop="date_stop_datetime"
+                                          mode="week"
+                                          color="color"
+                                          event_open_popup="true"
+                                          quick_create="true"
+                                          form_view_id="view_master_emploi_temps_form_quick"
+                                          scales="day,week,month"
+                                          create="true"
+                                          delete="true">
+                                    <field name="calendar_display"/>
+                                    <field name="module_id"/>
+                                    <field name="enseignant_id"/>
+                                    <field name="salle_id"/>
+                                    <field name="type_seance"/>
+                                    <field name="heure_debut" widget="float_time"/>
+                                    <field name="heure_fin" widget="float_time"/>
+                                    <field name="color"/>
+                                </calendar>
+                            </field>
+                        </page>
+                        <page string="Étudiants TN">
+                            <field name="candidaliste_ids" domain="[('temps_regime','=','normal')]" context="{'default_filiere_id': id, 'default_temps_regime': 'normal'}">
+                                <list>
+                                    <field name="num_dossier"/>
+                                    <field name="nom"/>
+                                    <field name="prenom"/>
+                                    <field name="cne"/>
+                                    <field name="cin" optional="hide"/>
+                                    <field name="groupe_etude" optional="show"/>
+                                    <field name="temps_regime" widget="badge"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="valide_diplome" widget="boolean_toggle" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Étudiants TA">
+                            <field name="candidaliste_ids" domain="[('temps_regime','=','amenage')]" context="{'default_filiere_id': id, 'default_temps_regime': 'amenage'}">
+                                <list>
+                                    <field name="num_dossier"/>
+                                    <field name="nom"/>
+                                    <field name="prenom"/>
+                                    <field name="cne"/>
+                                    <field name="cin" optional="hide"/>
+                                    <field name="groupe_etude" optional="show"/>
+                                    <field name="temps_regime" widget="badge"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="valide_diplome" widget="boolean_toggle" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_master_filiere" model="ir.actions.act_window">
+        <field name="name">Filières</field>
+        <field name="res_model">master.filiere</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("cycle", "=", "master")]</field>
+        <field name="search_view_id" ref="view_master_filiere_search"/>
+    </record>
+
+    <record id="action_dca_filiere" model="ir.actions.act_window">
+        <field name="name">Filières (DCA)</field>
+        <field name="res_model">master.filiere</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("cycle", "=", "dca")]</field>
+        <field name="context">{"default_cycle": "dca"}</field>
+        <field name="search_view_id" ref="view_master_filiere_search"/>
+    </record>
+
+    <record id="action_dcess_filiere" model="ir.actions.act_window">
+        <field name="name">Filières (DCESS)</field>
+        <field name="res_model">master.filiere</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("cycle", "=", "dcess")]</field>
+        <field name="context">{"default_cycle": "dcess"}</field>
+        <field name="search_view_id" ref="view_master_filiere_search"/>
+    </record>
+
+    <record id="view_master_type_cycle_list" model="ir.ui.view"><field name="name">master.type.cycle.list</field><field name="model">master.type.cycle</field><field name="arch" type="xml"><list><field name="nom"/><field name="filiere_id"/></list></field></record>
+    <record id="view_master_type_cycle_form" model="ir.ui.view"><field name="name">master.type.cycle.form</field><field name="model">master.type.cycle</field><field name="arch" type="xml"><form><sheet><group><field name="nom"/><field name="filiere_id"/></group></sheet></form></field></record>
+    <record id="action_master_type_cycle" model="ir.actions.act_window"><field name="name">Types de cycle</field><field name="res_model">master.type.cycle</field><field name="view_mode">list,form</field></record>
+
+    <!-- ============================================
+         IMPORT CANDIDALISTES (définir avant les vues qui l'utilisent)
+         ============================================ -->
+    <record id="action_import_candidalistes" model="ir.actions.act_window">
+        <field name="name">Importer Candidalistes</field>
+        <field name="res_model">master.candidaliste.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ============================================
+         CANDIDALISTES
+         ============================================ -->
+
+    <record id="view_master_candidaliste_kanban" model="ir.ui.view">
+        <field name="name">master.candidaliste.kanban</field>
+        <field name="model">master.candidaliste</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_small_column" default_group_by="state" default_order="num_dossier" on_create="quick_create" group_create="false" group_delete="false" archivable="false">
+                <field name="num_dossier"/>
+                <field name="nom"/>
+                <field name="prenom"/>
+                <field name="filiere_id"/>
+                <field name="temps_regime"/>
+                <field name="score_merite"/>
+                <field name="state"/>
+                <field name="refus_type"/>
+                <field name="valide_diplome"/>
+                <field name="dossier_incomplet"/>
+                <field name="filiere"/>
+                <field name="email"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click o_kanban_record border rounded-3 p-3 shadow-sm bg-white">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div class="d-flex flex-column">
+                                    <strong class="fs-6"><field name="nom"/> <field name="prenom"/></strong>
+                                    <span class="text-muted small">Dossier: <field name="num_dossier"/></span>
+                                </div>
+                                <div class="d-flex flex-column align-items-end gap-1">
+                                    <t t-if="record.state.raw_value == 'candidat'">
+                                        <span class="badge rounded-pill text-bg-secondary">Candidat</span>
+                                    </t>
+                                    <t t-if="record.state.raw_value == 'présélectionné'">
+                                        <span class="badge rounded-pill text-bg-primary">Convocation écrit</span>
+                                    </t>
+                                    <t t-if="record.state.raw_value == 'sélectionné'">
+                                        <span class="badge rounded-pill text-bg-info">Convocation oral</span>
+                                    </t>
+                                    <t t-if="record.state.raw_value == 'admis'">
+                                        <span class="badge rounded-pill text-bg-success">Admis</span>
+                                    </t>
+                                    <t t-if="record.state.raw_value == 'attente'">
+                                        <span class="badge rounded-pill text-bg-warning">Attente</span>
+                                    </t>
+                                    <t t-if="record.state.raw_value == 'refusé'">
+                                        <span class="badge rounded-pill text-bg-danger">Refusé</span>
+                                    </t>
+                                    <t t-if="record.refus_type.raw_value == 'dossier'">
+                                        <span class="badge rounded-pill text-bg-danger-subtle">Dossier incomplet</span>
+                                    </t>
+                                    <t t-if="record.refus_type.raw_value == 'ecrit'">
+                                        <span class="badge rounded-pill text-bg-danger-subtle">Échec écrit</span>
+                                    </t>
+                                    <t t-if="record.refus_type.raw_value == 'oral'">
+                                        <span class="badge rounded-pill text-bg-danger-subtle">Échec oral</span>
+                                    </t>
+                                    <t t-if="record.refus_type.raw_value == 'admin'">
+                                        <span class="badge rounded-pill text-bg-danger-subtle">Décision admin</span>
+                                    </t>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column gap-1 mb-2">
+                                <div class="text-muted"><i class="fa fa-graduation-cap me-1" title="Filière"/> <field name="filiere_id"/></div>
+                                <div>
+                                    <t t-if="record.temps_regime.raw_value == 'normal'">
+                                        <span class="badge rounded-pill text-bg-success">Temps normal</span>
+                                    </t>
+                                    <t t-if="record.temps_regime.raw_value == 'amenage'">
+                                        <span class="badge rounded-pill text-bg-warning">Temps aménagé</span>
+                                    </t>
+                                </div>
+                                <div class="text-muted"><i class="fa fa-star me-1" title="Score"/> <field name="score_merite"/></div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <span t-if="record.valide_diplome.raw_value" class="badge rounded-pill text-bg-success">Validé</span>
+                                <span t-if="!record.valide_diplome.raw_value" class="badge rounded-pill text-bg-warning">Non validé</span>
+                                <span t-if="record.dossier_incomplet.raw_value" class="badge rounded-pill text-bg-danger">Dossier incomplet</span>
+                                <span t-if="!record.dossier_incomplet.raw_value" class="badge rounded-pill text-bg-info">Dossier complet</span>
+                                <span t-if="!record.filiere_id.raw_value" class="badge rounded-pill text-bg-danger">Filière manquante</span>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <button type="object" name="action_set_state_preselectionne" class="btn btn-sm btn-outline-primary" invisible="state == 'présélectionné' or state == 'sélectionné' or state == 'admis' or state == 'attente' or state == 'refusé'">Présélection</button>
+                                <button type="object" name="action_set_state_selectionne" class="btn btn-sm btn-outline-success" invisible="state == 'sélectionné' or state == 'admis'">Sélection</button>
+                                <button type="object" name="action_set_state_admis" class="btn btn-sm btn-success" invisible="state == 'admis'">Admettre</button>
+                                <button type="object" name="action_set_state_attente" class="btn btn-sm btn-outline-warning" invisible="state == 'attente'">Attente</button>
+                                <button type="object" name="action_set_state_refuse" class="btn btn-sm btn-outline-danger" invisible="state == 'refusé'">Refuser</button>
+                                <t t-if="record.valide_diplome.raw_value">
+                                    <button type="object" name="action_toggle_valide_diplome" class="btn btn-sm btn-outline-warning">Annuler validation</button>
+                                </t>
+                                <t t-if="!record.valide_diplome.raw_value">
+                                    <button type="object" name="action_toggle_valide_diplome" class="btn btn-sm btn-outline-success">Valider diplôme</button>
+                                </t>
+                                <t t-if="record.dossier_incomplet.raw_value">
+                                    <button type="object" name="action_toggle_dossier_complet" class="btn btn-sm btn-outline-info">Marquer complet</button>
+                                </t>
+                                <t t-if="!record.dossier_incomplet.raw_value">
+                                    <button type="object" name="action_toggle_dossier_complet" class="btn btn-sm btn-outline-danger">Marquer incomplet</button>
+                                </t>
+                                <a type="open" class="btn btn-sm btn-outline-secondary oe_kanban_action" role="button">Ouvrir</a>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    
+    <record id="view_master_candidaliste_list" model="ir.ui.view">
+        <field name="name">master.candidaliste.list</field>
+        <field name="model">master.candidaliste</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'admis'" decoration-info="state in ('présélectionné', 'sélectionné')" decoration-warning="state == 'attente'" decoration-danger="state == 'refusé' or dossier_incomplet" decoration-muted="state == 'candidat'">
+                <header>
+                    <button name="%(action_import_candidalistes)d" type="action" string="📥 Importer la liste" class="btn-primary"/>
+                    <button name="action_open_dossier_wizard" type="object" string="Dossier" class="btn-secondary"/>
+                    <button name="action_mark_dossier_complet" type="object" string="Marquer complet" class="btn-secondary"/>
+                    <button name="action_mark_all_dossier_complet" type="object" string="Tout marquer complet" class="btn-secondary"/>
+                    <button name="action_open_dossier_incomplet_wizard" type="object" string="Marquer incomplet" class="btn-secondary"/>
+                    <button name="action_open_top_ecrit_wizard" type="object" string="Convocation écrit (Top 500)" class="btn-secondary"/>
+                    <button name="action_open_top_oral_wizard" type="object" string="Convocation oral" class="btn-secondary"/>
+                    <button name="action_open_admission_wizard" type="object" string="Admission finale" class="btn-secondary"/>
+                    <button name="action_open_print_wizard" type="object" string="Imprimer les listes" icon="fa-print" class="btn-secondary" display="always"/>
+                </header>
+                <field name="num_dossier"/>
+                <field name="nom"/>
+                <field name="prenom"/>
+                <field name="state" widget="badge"/>
+                <field name="refus_type" optional="show"/>
+                <field name="temps_regime" widget="badge" optional="show"/>
+                <field name="est_payant" string="Payant" optional="hide"/>
+                <field name="dossier_incomplet" widget="boolean_toggle" optional="show"/>
+                <field name="valide_diplome" widget="boolean_toggle" optional="show"/>
+                <field name="cne"/>
+                <field name="cin"/>
+                <field name="filiere_id" string="Filière" optional="show"/>
+                <field name="filiere" optional="hide"/>
+                <field name="parcours" optional="show"/>
+                <field name="groupe_etude" optional="show"/>
+                <field name="date_naissance" optional="show"/>
+                <field name="lieu_naissance" optional="show"/>
+                <field name="telephone" optional="show"/>
+                <field name="email" optional="show"/>
+                <field name="sexe" optional="show"/>
+                <field name="moy_semestre_1" optional="show"/>
+                <field name="moy_semestre_2" optional="show"/>
+                <field name="moy_semestre_3" optional="show"/>
+                <field name="moy_semestre_4" optional="show"/>
+                <field name="moy_semestre_5" optional="show"/>
+                <field name="moy_semestre_6" optional="show"/>
+                <field name="diplome_bac2" optional="hide"/>
+                <field name="diplome_bac3" optional="hide"/>
+                <field name="annee_obtention_bac" optional="hide"/>
+                <field name="annee_obtention_licence" optional="hide"/>
+                <field name="serie_bac" optional="hide"/>
+                <field name="mention_bac" optional="hide"/>
+                <field name="bac_obtention" optional="hide"/>
+                <field name="situation_pro" optional="show"/>
+                <field name="handicap" optional="show"/>
+                <field name="note_dossier_1" optional="show"/>
+                <field name="note_dossier_2" optional="show"/>
+                <field name="score_merite" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_candidaliste_list_dca" model="ir.ui.view">
+        <field name="name">master.candidaliste.list.dca</field>
+        <field name="model">master.candidaliste</field>
+        <field name="inherit_id" ref="view_master_candidaliste_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/header" position="replace">
+                <header>
+                    <button name="%(action_import_candidalistes_dca)d" type="action" string="📥 Importer CSV" class="btn-primary"/>
+                    <button name="action_open_generate_diplomes_dca_wizard" type="object" string="Générer les diplômes DCA" class="btn-success"/>
+                    <button name="action_open_dossier_wizard" type="object" string="Dossier" class="btn-secondary"/>
+                    <button name="action_mark_dossier_complet" type="object" string="Marquer complet" class="btn-secondary"/>
+                    <button name="action_mark_all_dossier_complet" type="object" string="Tout marquer complet" class="btn-secondary"/>
+                    <button name="action_open_dossier_incomplet_wizard" type="object" string="Marquer incomplet" class="btn-secondary"/>
+                    <button name="action_open_top_ecrit_wizard" type="object" string="Convocation écrit (Top 500)" class="btn-secondary"/>
+                    <button name="action_open_top_oral_wizard" type="object" string="Convocation oral" class="btn-secondary"/>
+                    <button name="action_open_admission_wizard" type="object" string="Admission finale" class="btn-secondary"/>
+                    <button name="action_open_print_wizard" type="object" string="Imprimer les listes" icon="fa-print" class="btn-secondary" display="always"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_master_candidaliste_list_dcess" model="ir.ui.view">
+        <field name="name">master.candidaliste.list.dcess</field>
+        <field name="model">master.candidaliste</field>
+        <field name="inherit_id" ref="view_master_candidaliste_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/header" position="replace">
+                <header>
+                    <button name="%(action_import_candidalistes_dcess)d" type="action" string="📥 Importer CSV" class="btn-primary"/>
+                    <button name="action_open_dossier_wizard" type="object" string="Dossier" class="btn-secondary"/>
+                    <button name="action_mark_dossier_complet" type="object" string="Marquer complet" class="btn-secondary"/>
+                    <button name="action_mark_all_dossier_complet" type="object" string="Tout marquer complet" class="btn-secondary"/>
+                    <button name="action_open_dossier_incomplet_wizard" type="object" string="Marquer incomplet" class="btn-secondary"/>
+                    <button name="action_open_top_ecrit_wizard" type="object" string="Convocation écrit (Top 500)" class="btn-secondary"/>
+                    <button name="action_open_top_oral_wizard" type="object" string="Convocation oral" class="btn-secondary"/>
+                    <button name="action_open_admission_wizard" type="object" string="Admission finale" class="btn-secondary"/>
+                    <button name="action_open_print_wizard" type="object" string="Imprimer les listes" icon="fa-print" class="btn-secondary" display="always"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_master_candidaliste_form" model="ir.ui.view">
+        <field name="name">master.candidaliste.form</field>
+        <field name="model">master.candidaliste</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="%(action_import_candidalistes)d" type="action" string="📥 Importer depuis CSV" class="btn-primary"/>
+                    <button name="action_set_state_candidat" type="object" string="Candidat" class="btn-secondary" invisible="state == 'candidat'"/>
+                    <button name="action_set_state_preselectionne" type="object" string="Convocation écrit" class="btn-outline-primary" invisible="state == 'présélectionné'"/>
+                    <button name="action_set_state_selectionne" type="object" string="Convocation oral" class="btn-outline-success" invisible="state == 'sélectionné'"/>
+                    <button name="action_set_state_admis" type="object" string="Admis final" class="btn-success" invisible="state == 'admis'"/>
+                    <button name="action_set_state_attente" type="object" string="Attente" class="btn-outline-warning" invisible="state == 'attente'"/>
+                    <button name="action_set_state_refuse" type="object" string="Refusé" class="btn-outline-danger" invisible="state == 'refusé'"/>
+                    <button name="action_toggle_valide_diplome" type="object" string="Valider/Annuler validation" class="btn-outline-secondary"/>
+                    <button name="action_toggle_dossier_complet" type="object" string="Dossier complet/incomplet" class="btn-outline-secondary"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="num_dossier" placeholder="N° Dossier"/></h1>
+                        <h2><field name="nom" placeholder="Nom"/> <field name="prenom" placeholder="Prénom"/></h2>
+                    </div>
+                    <group>
+                        <group string="Informations personnelles">
+                            <field name="cne"/>
+                            <field name="cin"/>
+                            <field name="date_naissance"/>
+                            <field name="lieu_naissance"/>
+                            <field name="lieu_naissance_ar" placeholder="مكان الازدياد" style="direction: rtl; text-align: right;"/>
+                            <field name="telephone"/>
+                            <field name="email"/>
+                            <field name="sexe"/>
+                        </group>
+                        <group string="Traductions Arabe">
+                            <field name="nom_ar" placeholder="Nom en arabe" style="direction: rtl; text-align: right;"/>
+                            <field name="prenom_ar" placeholder="Prénom en arabe" style="direction: rtl; text-align: right;"/>
+                        </group>
+                        <group string="Diplômes">
+                            <field name="diplome_bac2"/>
+                            <field name="diplome_bac3"/>
+                            <field name="annee_obtention_bac"/>
+                            <field name="annee_obtention_licence"/>
+                            <field name="serie_bac"/>
+                            <field name="mention_bac"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Moyennes semestres">
+                            <field name="moy_semestre_1"/>
+                            <field name="moy_semestre_2"/>
+                            <field name="moy_semestre_3"/>
+                            <field name="moy_semestre_4"/>
+                            <field name="moy_semestre_5"/>
+                            <field name="moy_semestre_6"/>
+                        </group>
+                        <group string="Notes et décision">
+                            <field name="note_dossier_1"/>
+                            <field name="note_dossier_2"/>
+                            <field name="score_merite" readonly="1"/>
+                            <field name="motif"/>
+                            <field name="refus_type"/>
+                            <field name="valide_diplome"/>
+                            <field name="dossier_incomplet"/>
+                            <field name="dossier_motif_incomplet" invisible="not dossier_incomplet"/>
+                            <field name="state"/>
+                        </group>
+                        <group string="Diplômes délivrés">
+                            <field name="diplome_count" readonly="1"/>
+                            <field name="dca_diplome_count" readonly="1"/>
+                            <field name="dca_diplome_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Parcours">
+                            <field name="filiere"/>
+                            <field name="parcours"/>
+                            <field name="groupe_etude"/>
+                            <field name="temps_regime"/>
+                            <field name="situation_pro"/>
+                            <field name="handicap"/>
+                        </group>
+                        <group string="Documents">
+                            <field name="pdf_file" widget="binary" filename="pdf_filename"/>
+                            <field name="pdf_filename"/>
+                        </group>
+                    </group>
+
+                    <group string="Diplômes délivrés">
+                        <field name="diplome_ids" nolabel="1">
+                            <list>
+                                <field name="numero"/>
+                                <field name="cycle"/>
+                                <field name="filiere_id"/>
+                                <field name="annee_universitaire"/>
+                                <field name="state"/>
+                                <field name="date_delivrance"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers" groups="base.group_user"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    
+    <record id="action_master_candidaliste" model="ir.actions.act_window">
+        <field name="name">Candidalistes</field>
+        <field name="res_model">master.candidaliste</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+        <field name="domain">[("filiere_id.cycle", "=", "master")]</field>
+        <field name="context">{"default_cycle": "master", "search_default_group_by_state": 1}</field>
+        <field name="search_view_id" ref="view_master_candidaliste_search"/>
+    </record>
+
+    <record id="action_dca_candidaliste" model="ir.actions.act_window">
+        <field name="name">Candidalistes (DCA)</field>
+        <field name="res_model">master.candidaliste</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+        <field name="domain">[("filiere_id.cycle", "=", "dca")]</field>
+        <field name="context">{"default_cycle": "dca", "search_default_group_by_state": 1}</field>
+        <field name="search_view_id" ref="view_master_candidaliste_search"/>
+    </record>
+
+    <record id="action_dcess_candidaliste" model="ir.actions.act_window">
+        <field name="name">Candidalistes (DCESS)</field>
+        <field name="res_model">master.candidaliste</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+        <field name="domain">[("filiere_id.cycle", "=", "dcess")]</field>
+        <field name="context">{"default_cycle": "dcess", "search_default_group_by_state": 1}</field>
+        <field name="search_view_id" ref="view_master_candidaliste_search"/>
+    </record>
+
+    <record id="action_master_candidaliste_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_master_candidaliste_kanban"/>
+        <field name="act_window_id" ref="action_master_candidaliste"/>
+    </record>
+    <record id="action_master_candidaliste_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_master_candidaliste_list"/>
+        <field name="act_window_id" ref="action_master_candidaliste"/>
+    </record>
+    <record id="action_master_candidaliste_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_master_candidaliste_form"/>
+        <field name="act_window_id" ref="action_master_candidaliste"/>
+    </record>
+
+    <record id="action_dca_candidaliste_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_master_candidaliste_kanban"/>
+        <field name="act_window_id" ref="action_dca_candidaliste"/>
+    </record>
+    <record id="action_dca_candidaliste_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_master_candidaliste_list_dca"/>
+        <field name="act_window_id" ref="action_dca_candidaliste"/>
+    </record>
+    <record id="action_dca_candidaliste_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_master_candidaliste_form"/>
+        <field name="act_window_id" ref="action_dca_candidaliste"/>
+    </record>
+
+    <record id="action_dcess_candidaliste_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_master_candidaliste_kanban"/>
+        <field name="act_window_id" ref="action_dcess_candidaliste"/>
+    </record>
+    <record id="action_dcess_candidaliste_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_master_candidaliste_list_dcess"/>
+        <field name="act_window_id" ref="action_dcess_candidaliste"/>
+    </record>
+    <record id="action_dcess_candidaliste_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_master_candidaliste_form"/>
+        <field name="act_window_id" ref="action_dcess_candidaliste"/>
+    </record>
+    
+    <!-- ============================================
+         IMPORT WIZARD
+         ============================================ -->
+    <record id="view_master_candidaliste_import" model="ir.ui.view">
+        <field name="name">master.candidaliste.import.form</field>
+        <field name="model">master.candidaliste.import</field>
+        <field name="arch" type="xml">
+            <form string="Importer Candidalistes">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        <h4>📥 Import CSV / Excel - Liste des candidats</h4>
+                        <p><strong>Comment faire :</strong></p>
+                        <ol>
+                            <li>Ouvrez votre fichier Excel</li>
+                            <li>Pour XLSX : chargez le fichier .xlsx directement</li>
+                            <li>Pour CSV : Fichier → Enregistrer sous → CSV (séparateur point-virgule)</li>
+                            <li>Chargez le fichier ci-dessous</li>
+                        </ol>
+                        <p><strong>Colonnes requises :</strong></p>
+                        <ul>
+                            <li><strong>Num Dossier, Nom, Prénom, CNE, CIN</strong></li>
+                            <li><strong>Date naissance, Lieu naissance, Téléphone, Email</strong></li>
+                            <li><strong>Moy. Sem. 1 à 6, Diplôme Bac+2/Bac+3</strong></li>
+                            <li><strong>Année obtention Bac/Licence, Série bac, Mention</strong></li>
+                            <li><strong>Filière, Parcours, Sexe, Situation Pro, Handicap</strong></li>
+                            <li><strong>Note dossier 1/125, Note dossier 2/125</strong></li>
+                        </ul>
+                        <p><strong>Colonnes optionnelles (nouveau) :</strong></p>
+                        <ul>
+                            <li><strong>État / Statut / Admission</strong> — candidat, présélectionné, sélectionné, admis, attente, refusé</li>
+                            <li><strong>Valide diplôme / Diplôme validé</strong> — oui/non, true/false, 1/0</li>
+                            <li><strong>Dossier complet / Dossier incomplet</strong> — oui/non, true/false, 1/0</li>
+                            <li><strong>Année universitaire</strong> — détectée mais non stockée sur le candidat</li>
+                        </ul>
+                        <p class="text-danger"><strong>⚠ Important :</strong> Pour importer en état « admis », les colonnes « valide_diplome » et « dossier_complet » doivent être à True/oui. Sinon le candidat sera bloqué.</p>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="nom_fichier" invisible="1"/>
+                            <field name="fichier" filename="nom_fichier"/>
+                            <field name="format_fichier"/>
+                            <field name="filiere_id" required="1" domain="context.get('default_cycle') and [('cycle', '=', context.get('default_cycle'))] or []"/>
+                        </group>
+                        <group string="Options de mise à jour">
+                            <field name="update_existing"/>
+                            <field name="update_state" invisible="not update_existing"/>
+                            <field name="update_valide_diplome" invisible="not update_existing"/>
+                            <field name="update_dossier_complet" invisible="not update_existing"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_importer" type="object" string="Importer" class="btn-primary"/>
+                    <button special="cancel" string="Annuler" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    
+    <record id="view_master_module_search" model="ir.ui.view">
+        <field name="name">master.module.search</field>
+        <field name="model">master.module</field>
+        <field name="arch" type="xml">
+            <search string="Modules">
+                <field name="nom_module"/>
+                <field name="code_module"/>
+                <field name="filiere_id"/>
+                <field name="annee_id"/>
+                <field name="semestre_id"/>
+                <field name="accreditation_id"/>
+                <field name="responsable_id"/>
+                <separator/>
+                <filter string="Master" name="cycle_master" domain="[('filiere_id.cycle','=','master')]"/>
+                <filter string="DCA" name="cycle_dca" domain="[('filiere_id.cycle','=','dca')]"/>
+                <filter string="DCESS" name="cycle_dcess" domain="[('filiere_id.cycle','=','dcess')]"/>
+                <separator/>
+                <filter string="Avec responsable" name="has_responsable" domain="[('responsable_id','!=',False)]"/>
+                <filter string="Sans responsable" name="no_responsable" domain="[('responsable_id','=',False)]"/>
+                <filter string="Sans enseignant" name="no_enseignant" domain="[('affectation_ids','=',False)]"/>
+                <filter string="Avec enseignant" name="has_enseignant" domain="[('affectation_ids','!=',False)]"/>
+                <separator/>
+                <filter string="Filière" name="group_by_filiere" context="{'group_by':'filiere_id'}"/>
+                <filter string="Année" name="group_by_annee" context="{'group_by':'annee_id'}"/>
+                <filter string="Semestre" name="group_by_semestre" context="{'group_by':'semestre_id'}"/>
+                <filter string="Responsable" name="group_by_responsable" context="{'group_by':'responsable_id'}"/>
+                <searchpanel>
+                    <field name="filiere_id" string="Filière" enable_counters="1"/>
+                    <field name="semestre_id" string="Semestre" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_master_module_list" model="ir.ui.view">
+        <field name="name">master.module.list</field>
+        <field name="model">master.module</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button name="%(action_import_modules)d" type="action" string="📥 Importer CSV" class="btn-primary"/>
+                </header>
+                <field name="code_module"/>
+                <field name="nom_module"/>
+                <field name="filiere_id"/>
+                <field name="annee_id"/>
+                <field name="semestre_id"/>
+                <field name="accreditation_id"/>
+                <field name="responsable_id" optional="show"/>
+                <field name="credits"/>
+                <field name="vh_global"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_module_list_dca" model="ir.ui.view">
+        <field name="name">master.module.list.dca</field>
+        <field name="model">master.module</field>
+        <field name="inherit_id" ref="view_master_module_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/header" position="replace">
+                <header>
+                    <button name="%(action_import_modules_dca)d" type="action" string="📥 Importer CSV" class="btn-primary"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_master_module_list_dcess" model="ir.ui.view">
+        <field name="name">master.module.list.dcess</field>
+        <field name="model">master.module</field>
+        <field name="inherit_id" ref="view_master_module_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/header" position="replace">
+                <header>
+                    <button name="%(action_import_modules_dcess)d" type="action" string="📥 Importer CSV" class="btn-primary"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_master_module_form" model="ir.ui.view">
+        <field name="name">master.module.form</field>
+        <field name="model">master.module</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nom_module" placeholder="Nom du module"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="code_module"/>
+                            <field name="nom_module_ar"/>
+                            <field name="filiere_id" domain="context.get('default_cycle') and [('cycle', '=', context.get('default_cycle'))] or []"/>
+                            <field name="semestre_id"/>
+                            <field name="accreditation_id"/>
+                            <field name="annee_id" readonly="1"/>
+                            <field name="nature_ids" widget="many2many_tags"/>
+                            <field name="element_module_ids" widget="many2many_tags"/>
+                            <field name="nb_enseignants" invisible="1"/>
+                        </group>
+                        <group string="Volumes horaires">
+                            <field name="credits"/>
+                            <field name="vh_cours"/>
+                            <field name="vh_td"/>
+                            <field name="vh_tp"/>
+                            <field name="vh_evaluation"/>
+                            <field name="vh_global"/>
+                        </group>
+                        <group string="Responsable" colspan="2">
+                            <field name="responsable_id" readonly="nb_enseignants == 1"/>
+                            <div class="alert alert-info" role="alert" invisible="nb_enseignants != 1">
+                                <i class="fa fa-info-circle me-2" title="Info"/>
+                                <span>L'unique enseignant est automatiquement désigné responsable du module.</span>
+                            </div>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Enseignants du module">
+                            <field name="affectation_ids" context="{'default_module_id': id}">
+                                <list>
+                                    <field name="enseignant_id"/>
+                                    <field name="element_module_id" domain="[('module_ids','in',[parent.id])]"/>
+                                    <field name="temps_regime" widget="badge" decoration-info="temps_regime == 'normal'" decoration-warning="temps_regime == 'amenage'" decoration-success="temps_regime == 'les_deux'"/>
+                                    <field name="document_accreditation_id"/>
+                                    <field name="volume_horaire_attribue"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_master_module" model="ir.actions.act_window">
+        <field name="name">Modules</field>
+        <field name="res_model">master.module</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+        <field name="search_view_id" ref="view_master_module_search"/>
+        <field name="domain">[("filiere_id.cycle", "=", "master")]</field>
+        <field name="context">{"default_cycle": "master"}</field>
+    </record>
+
+    <record id="action_dca_module" model="ir.actions.act_window">
+        <field name="name">Modules (DCA)</field>
+        <field name="res_model">master.module</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+        <field name="domain">[("filiere_id.cycle", "=", "dca")]</field>
+        <field name="context">{"default_cycle": "dca"}</field>
+        <field name="view_id" ref="view_master_module_list_dca"/>
+        <field name="search_view_id" ref="view_master_module_search"/>
+    </record>
+
+    <record id="action_dcess_module" model="ir.actions.act_window">
+        <field name="name">Modules (DCESS)</field>
+        <field name="res_model">master.module</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+        <field name="domain">[("filiere_id.cycle", "=", "dcess")]</field>
+        <field name="context">{"default_cycle": "dcess"}</field>
+        <field name="view_id" ref="view_master_module_list_dcess"/>
+        <field name="search_view_id" ref="view_master_module_search"/>
+    </record>
+
+    <record id="view_master_element_module_list" model="ir.ui.view"><field name="name">master.element.module.list</field><field name="model">master.element.module</field><field name="arch" type="xml"><list><field name="nom"/><field name="module_ids" widget="many2many_tags"/></list></field></record>
+    <record id="view_master_element_module_form" model="ir.ui.view"><field name="name">master.element.module.form</field><field name="model">master.element.module</field><field name="arch" type="xml"><form><sheet><group><field name="nom"/><field name="module_ids" widget="many2many_tags"/></group></sheet></form></field></record>
+    <record id="action_master_element_module" model="ir.actions.act_window"><field name="name">Éléments de module</field><field name="res_model">master.element.module</field><field name="view_mode">list,form</field></record>
+
+    <record id="view_master_affectation_search" model="ir.ui.view">
+        <field name="name">master.affectation.search</field>
+        <field name="model">master.affectation</field>
+        <field name="arch" type="xml">
+            <search string="Affectations">
+                <field name="module_id"/>
+                <field name="enseignant_id"/>
+                <field name="filiere_id"/>
+                <field name="annee_id"/>
+                <field name="element_module_id"/>
+                <separator/>
+                <filter string="Temps normal" name="regime_normal" domain="[('temps_regime','=','normal')]"/>
+                <filter string="Temps aménagé" name="regime_amenage" domain="[('temps_regime','=','amenage')]"/>
+                <filter string="Les deux" name="regime_les_deux" domain="[('temps_regime','=','les_deux')]"/>
+                <separator/>
+                <filter string="Avec document" name="has_doc" domain="[('document_ids','!=',False)]"/>
+                <filter string="Sans document" name="no_doc" domain="[('document_ids','=',False)]"/>
+                <separator/>
+                <filter string="Filière" name="group_by_filiere" context="{'group_by':'filiere_id'}"/>
+                <filter string="Enseignant" name="group_by_enseignant" context="{'group_by':'enseignant_id'}"/>
+                <filter string="Module" name="group_by_module" context="{'group_by':'module_id'}"/>
+                <filter string="Année" name="group_by_annee" context="{'group_by':'annee_id'}"/>
+                <filter string="Régime" name="group_by_regime" context="{'group_by':'temps_regime'}"/>
+                <searchpanel>
+                    <field name="enseignant_id" string="Enseignant" enable_counters="1"/>
+                    <field name="filiere_id" string="Filière" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_master_affectation_list" model="ir.ui.view"><field name="name">master.affectation.list</field><field name="model">master.affectation</field><field name="arch" type="xml"><list><field name="module_id"/><field name="enseignant_id"/><field name="element_module_id"/><field name="temps_regime" widget="badge" decoration-info="temps_regime == 'normal'" decoration-warning="temps_regime == 'amenage'" decoration-success="temps_regime == 'les_deux'"/><field name="filiere_id" optional="show"/><field name="document_accreditation_id"/><field name="volume_horaire_attribue"/></list></field></record>
+
+    <record id="view_master_affectation_pivot" model="ir.ui.view">
+        <field name="name">master.affectation.pivot</field>
+        <field name="model">master.affectation</field>
+        <field name="arch" type="xml">
+            <pivot string="Heures d'enseignement">
+                <field name="volume_horaire_attribue" type="measure"/>
+                <field name="enseignant_id" type="row"/>
+                <field name="module_id" type="row"/>
+                <field name="filiere_id" type="col"/>
+                <field name="annee_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_master_affectation_form" model="ir.ui.view">
+        <field name="name">master.affectation.form</field>
+        <field name="model">master.affectation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_nouvelle_passation" type="object" string="Nouvelle passation" class="oe_highlight"/>
+                    <button name="action_nouvelle_resignation" type="object" string="Demande de résignation"/>
+                    <button name="action_nouvelle_renonciation" type="object" string="Renonciation"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="module_id"/>
+                        <field name="enseignant_id"/>
+                        <field name="element_module_id" domain="[('module_ids','in',[module_id])]"/>
+                        <field name="temps_regime" widget="radio"/>
+                        <field name="document_accreditation_id"/>
+                        <field name="volume_horaire_attribue"/>
+                        <field name="filiere_id" readonly="1"/>
+                        <field name="annee_id" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Documents">
+                            <field name="document_ids" context="{'default_affectation_id': id}">
+                                <list>
+                                    <field name="nom_document"/>
+                                    <field name="type_document"/>
+                                    <field name="enseignant_to_id" optional="show"/>
+                                    <field name="date_creation"/>
+                                    <field name="actif"/>
+                                    <field name="fichier" widget="binary" filename="fichier_nom"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_master_affectation" model="ir.actions.act_window"><field name="name">Affectations</field><field name="res_model">master.affectation</field><field name="view_mode">list,form,kanban,pivot,graph</field><field name="search_view_id" ref="view_master_affectation_search"/></record>
+
+    <!-- ============================================
+         DOCUMENTS ENSEIGNANT
+         ============================================ -->
+    <record id="view_master_document_enseignant_list" model="ir.ui.view">
+        <field name="name">master.document.enseignant.list</field>
+        <field name="model">master.document.enseignant</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not actif">
+                <field name="nom_document"/>
+                <field name="type_document" widget="badge"/>
+                <field name="enseignant_id"/>
+                <field name="date_creation"/>
+                <field name="actif"/>
+            </list>
+        </field>
+    </record>
+    
+    <record id="view_master_document_enseignant_form" model="ir.ui.view">
+        <field name="name">master.document.enseignant.form</field>
+        <field name="model">master.document.enseignant</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nom_document" placeholder="Nom du document"/></h1>
+                    </div>
+                    <group>
+                        <group string="Informations">
+                            <field name="type_document"/>
+                            <field name="enseignant_id"/>
+                            <field name="date_creation"/>
+                            <field name="actif"/>
+                        </group>
+                        <group string="Fichier">
+                            <field name="fichier" widget="binary" filename="fichier_nom"/>
+                            <field name="fichier_nom"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                    <div class="mt-4" invisible="not fichier">
+                        <field name="fichier" widget="pdf_viewer" style="width:100%; height:600px; border:1px solid #dee2e6; border-radius:8px;"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <record id="action_master_document_enseignant" model="ir.actions.act_window">
+        <field name="name">Documents Enseignants</field>
+        <field name="res_model">master.document.enseignant</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_master_document_affectation_list" model="ir.ui.view">
+        <field name="name">master.document.affectation.list</field>
+        <field name="model">master.document.affectation</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not actif">
+                <field name="nom_document"/>
+                <field name="type_document" widget="badge"/>
+                <field name="affectation_id" optional="hide"/>
+                <field name="module_id"/>
+                <field name="filiere_id" optional="show"/>
+                <field name="departement_id" optional="show"/>
+                <field name="annee_id" optional="show"/>
+                <field name="enseignant_id"/>
+                <field name="enseignant_to_id"/>
+                <field name="element_module_id"/>
+                <field name="date_creation"/>
+                <field name="fichier" widget="binary" filename="fichier_nom" optional="show"/>
+                <field name="fichier_signe" widget="binary" filename="fichier_signe_nom" optional="show"/>
+                <field name="date_signature" optional="show"/>
+                <field name="langue_document" widget="badge" optional="show"/>
+                <field name="actif"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_document_affectation_pivot" model="ir.ui.view">
+        <field name="name">master.document.affectation.pivot</field>
+        <field name="model">master.document.affectation</field>
+        <field name="arch" type="xml">
+            <pivot string="Passations par module">
+                <field name="measure_count" type="measure"/>
+                <field name="annee_id" type="row"/>
+                <field name="filiere_id" type="row"/>
+                <field name="module_id" type="row"/>
+                <field name="enseignant_id" type="row"/>
+                <field name="enseignant_to_id" type="row"/>
+                <field name="date_creation" type="col" interval="month"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_master_document_affectation_graph" model="ir.ui.view">
+        <field name="name">master.document.affectation.graph</field>
+        <field name="model">master.document.affectation</field>
+        <field name="arch" type="xml">
+            <graph string="Passations par module" type="bar">
+                <field name="measure_count" type="measure"/>
+                <field name="annee_id" type="row"/>
+                <field name="filiere_id" type="row"/>
+                <field name="module_id" type="row"/>
+                <field name="date_creation" type="col" interval="month"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_master_document_affectation_form" model="ir.ui.view">
+        <field name="name">master.document.affectation.form</field>
+        <field name="model">master.document.affectation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_print_document" type="object" string="Imprimer modèle" class="oe_highlight"/>
+                    <button name="action_mark_signed" type="object" string="Marquer signé" invisible="not fichier_signe"/>
+                    <field name="actif" widget="boolean_toggle"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nom_document" placeholder="Nom du document"/></h1>
+                    </div>
+                    <group>
+                        <group string="Informations">
+                            <field name="type_document"/>
+                            <field name="affectation_id" domain="context.get('enseignant_passation_id') and [('enseignant_id', '=', context.get('enseignant_passation_id'))] or []"/>
+                            <field name="module_id" readonly="1"/>
+                            <field name="departement_id" readonly="1"/>
+                            <field name="enseignant_id" readonly="1"/>
+                            <field name="enseignant_to_id" invisible="type_document != 'passation'" domain="[('id', '!=', enseignant_id)]"/>
+                            <field name="element_module_id" readonly="1"/>
+                            <field name="langue_document" readonly="1"/>
+                            <field name="date_creation"/>
+                            <field name="date_signature"/>
+                            <field name="actif"/>
+                        </group>
+                        <group string="Fichier">
+                            <field name="fichier" widget="binary" filename="fichier_nom"/>
+                            <field name="fichier_nom"/>
+                            <field name="fichier_signe" widget="binary" filename="fichier_signe_nom"/>
+                            <field name="fichier_signe_nom"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                    <div class="mt-4" invisible="not fichier">
+                        <field name="fichier" widget="pdf_viewer" style="width:100%; height:600px; border:1px solid #dee2e6; border-radius:8px;"/>
+                    </div>
+                    <div class="mt-4" invisible="not fichier_signe">
+                        <field name="fichier_signe" widget="pdf_viewer" style="width:100%; height:600px; border:1px solid #dee2e6; border-radius:8px;"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================
+         AUTRES DOCUMENTS
+         ============================================ -->
+    <record id="view_master_autre_document_list" model="ir.ui.view">
+        <field name="name">master.autre.document.list</field>
+        <field name="model">master.autre.document</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not actif">
+                <field name="nom_document"/>
+                <field name="type_document" widget="badge"/>
+                <field name="reference"/>
+                <field name="date_creation"/>
+                <field name="cree_par"/>
+                <field name="actif"/>
+            </list>
+        </field>
+    </record>
+    
+    <record id="view_master_autre_document_form" model="ir.ui.view">
+        <field name="name">master.autre.document.form</field>
+        <field name="model">master.autre.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nom_document" placeholder="Nom du document"/></h1>
+                    </div>
+                    <group>
+                        <group string="Informations">
+                            <field name="type_document"/>
+                            <field name="reference"/>
+                            <field name="date_creation"/>
+                            <field name="actif"/>
+                        </group>
+                        <group string="Fichier">
+                            <field name="fichier" widget="binary" filename="fichier_nom"/>
+                            <field name="fichier_nom"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                        <field name="filiere_id"/>
+                        <field name="accreditation_id"/>
+                    </group>
+                    <group string="Métadonnées" invisible="1">
+                        <field name="cree_par" readonly="1"/>
+                        <field name="date_upload" readonly="1"/>
+                    </group>
+                    <div class="mt-4" invisible="not fichier">
+                        <field name="fichier" widget="pdf_viewer" style="width:100%; height:600px; border:1px solid #dee2e6; border-radius:8px;"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <record id="action_master_autre_document" model="ir.actions.act_window">
+        <field name="name">Autres Documents</field>
+        <field name="res_model">master.autre.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_res_company_form_inherit_report_logos" model="ir.ui.view">
+        <field name="name">res.company.form.inherit.report.logos</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='logo']" position="after">
+                <field name="report_logo_left" widget="image" options="{'size': [110, 70]}"/>
+                <field name="report_logo_right" widget="image" options="{'size': [110, 70]}"/>
+                <field name="diplome_background_master" widget="image" options="{'size': [220, 70]}"/>
+                <field name="diplome_background_dca" widget="image" options="{'size': [220, 70]}"/>
+                <field name="diplome_background_dcess" widget="image" options="{'size': [220, 70]}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================================
+         ACTIONS GROUPÉES (server actions pour changement d'état en masse)
+         ============================================ -->
+    <record id="action_batch_preselectionner" model="ir.actions.server">
+        <field name="name">Présélectionner</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="binding_model_id" ref="model_master_candidaliste"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_set_state_preselectionne()</field>
+    </record>
+
+    <record id="action_batch_selectionner" model="ir.actions.server">
+        <field name="name">Sélectionner</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="binding_model_id" ref="model_master_candidaliste"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_set_state_selectionne()</field>
+    </record>
+
+    <record id="action_batch_admettre" model="ir.actions.server">
+        <field name="name">Admettre</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="binding_model_id" ref="model_master_candidaliste"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_set_state_admis()</field>
+    </record>
+
+    <record id="action_batch_attente" model="ir.actions.server">
+        <field name="name">Liste d'attente</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="binding_model_id" ref="model_master_candidaliste"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_set_state_attente()</field>
+    </record>
+
+    <record id="action_batch_refuser" model="ir.actions.server">
+        <field name="name">Refuser (avec motif)</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="binding_model_id" ref="model_master_candidaliste"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_set_state_refuse()</field>
+    </record>
+
+    <record id="action_batch_valider_diplome" model="ir.actions.server">
+        <field name="name">Valider diplôme</field>
+        <field name="model_id" ref="model_master_candidaliste"/>
+        <field name="binding_model_id" ref="model_master_candidaliste"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_toggle_valide_diplome()</field>
+    </record>
+
+</odoo>

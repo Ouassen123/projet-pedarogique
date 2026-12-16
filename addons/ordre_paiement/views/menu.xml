@@ -1,0 +1,159 @@
+<odoo>
+
+    <!-- Root App -->
+    <!-- Application principale -->
+    <menuitem
+        id="menu_ordre_paiement_root"
+        name="Ordres de Paiement"
+        sequence="1"
+        
+    />
+
+    <!-- Main Access : Tableau de Bord KPIs -->
+    <menuitem
+        id="menu_ordre_paiement_main"
+        name="Tableau de Bord"
+        parent="menu_ordre_paiement_root"
+        action="action_ordre_paiement_dashboard"
+        sequence="1"
+    />
+
+    <!-- Ordres de Paiement -->
+    <menuitem
+        id="menu_ordre_paiement_list_view"
+        name="Ordres de Paiement"
+        parent="menu_ordre_paiement_root"
+        action="action_ordre_paiement"
+        sequence="2"
+    />
+
+    <!-- Avis d'achat -->
+    <menuitem
+        id="menu_avis_achat"
+        name="Avis d'achat"
+        parent="menu_ordre_paiement_root"
+        action="action_avis_achat"
+        sequence="2"
+    />
+
+    <!-- Dépenses Urgentes -->
+    <menuitem
+        id="menu_depense_urgence"
+        name="Dépenses Urgentes"
+        parent="menu_ordre_paiement_root"
+        action="action_depense_urgence"
+        sequence="3"
+    />
+
+    <!-- Conventions -->
+    <menuitem
+        id="menu_convention_engagement"
+        name="Conventions"
+        parent="menu_ordre_paiement_root"
+        action="action_convention_engagement"
+        sequence="4"
+    />
+
+    <!-- Marchés Publics -->
+    <menuitem
+        id="menu_marche_engagement"
+        name="Marchés Publics"
+        parent="menu_ordre_paiement_root"
+        action="action_marche_engagement"
+        sequence="5"
+    />
+
+    <!-- Tableau d'Engagement Consolidé -->
+    <menuitem
+        id="menu_tableau_engagement_consolide"
+        name="Tableau d'Engagement"
+        parent="menu_ordre_paiement_root"
+        action="action_tableau_engagement_consolide"
+        sequence="6"
+    />
+
+    <!-- Journal Financier Digitalisé -->
+    <menuitem
+        id="menu_journal_financier_ligne"
+        name="Journal Financier"
+        parent="menu_ordre_paiement_root"
+        action="action_journal_financier_ligne"
+        sequence="7"
+    />
+
+    <!-- Exporter Journal Financier -->
+    <menuitem
+        id="menu_journal_financier_export_wizard"
+        name="Exporter Journal Financier"
+        parent="menu_ordre_paiement_root"
+        action="action_journal_financier_export_wizard"
+        sequence="8"
+    />
+
+    <!-- Situation de Trésorerie -->
+    <menuitem
+        id="menu_situation_tresorerie"
+        name="Situation de Trésorerie"
+        parent="menu_ordre_paiement_root"
+        action="action_situation_tresorerie"
+        sequence="9"
+    />
+
+    <!-- État Récapitulatif des OP -->
+    <menuitem
+        id="menu_ordre_paiement_etat_report"
+        name="État Récapitulatif des OP"
+        parent="menu_ordre_paiement_root"
+        action="action_ordre_paiement_export_wizard"
+        sequence="10"
+    />
+
+    <!-- Configuration -->
+    <menuitem
+        id="menu_ordre_paiement_configuration"
+        name="Configuration"
+        parent="menu_ordre_paiement_root"
+        sequence="50"
+    />
+
+    <!-- Rubriques budgétaires -->
+    <menuitem
+        id="menu_budget_rubrique"
+        name="Rubriques Budgétaires"
+        parent="menu_ordre_paiement_configuration"
+        action="action_budget_rubrique"
+        sequence="1"
+    />
+
+    <!-- Import Excel -->
+    <menuitem
+        id="menu_budget_import_direct"
+        name="Importer Budget Excel"
+        parent="menu_ordre_paiement_configuration"
+        action="action_budget_import_wizard"
+        sequence="2"
+    />
+    <menuitem
+        id="menu_import_suivi_bc"
+        name="Importer Suivi BC"
+        parent="menu_ordre_paiement_configuration"
+        action="action_import_suivi_bc_wizard"
+        sequence="3"
+    />
+    <menuitem
+        id="menu_journal_financier_import_wizard"
+        name="Importer Journal Financier"
+        parent="menu_ordre_paiement_configuration"
+        action="action_journal_financier_import_wizard"
+        sequence="4"
+    />
+    <menuitem
+        id="menu_nature_depense"
+        name="Natures de dépense"
+        parent="menu_ordre_paiement_configuration"
+        action="action_nature_depense"
+        sequence="30"
+    />
+    
+
+</odoo>

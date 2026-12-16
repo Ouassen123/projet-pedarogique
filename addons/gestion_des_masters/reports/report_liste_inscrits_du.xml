@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="report_liste_inscrits_du_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: DejaVu Serif, 'Times New Roman', serif;">
+                    <div style="text-align:center; font-weight:700; color:#b00000;">
+                        <div>Liste des inscrits dans les différentes Formations Continues (DU) accréditées par l'université</div>
+                        <div>Session <t t-esc="o.annee_session"/></div>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                            <tr>
+                                <td style="width: 35%;"><strong>Intitulé du DU :</strong></td>
+                                <td><t t-esc="o.filiere_id.nom_filiere_fr"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Durée de la formation (en mois):</strong></td>
+                                <td><t t-esc="o.duree_formation_mois"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Frais d'inscription par diplôme:</strong></td>
+                                <td><t t-esc="o.frais_inscription_diplome"/> <t t-esc="o.currency_id.symbol"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Volume horaire de la formation :</strong></td>
+                                <td><t t-esc="o.volume_horaire"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total des inscrits:</strong></td>
+                                <td><t t-esc="o.total_inscrits"/></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 12px;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 11px;" border="1">
+                            <thead style="background: #e6b8b7;">
+                                <tr>
+                                    <th style="padding: 4px;">N°</th>
+                                    <th style="padding: 4px;">Nom</th>
+                                    <th style="padding: 4px;">Prénom</th>
+                                    <th style="padding: 4px;">Date de naissance</th>
+                                    <th style="padding: 4px;">CIN</th>
+                                    <th style="padding: 4px;">CNE</th>
+                                    <th style="padding: 4px;">Nationalité</th>
+                                    <th style="padding: 4px;">Genre</th>
+                                    <th style="padding: 4px;">Année d'obtention du Baccalauréat</th>
+                                    <th style="padding: 4px;">Diplôme d'accès</th>
+                                    <th style="padding: 4px;">Handicap</th>
+                                    <th style="padding: 4px;">Inscrits</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o.inscription_ids" t-as="l" t-foreach-index="idx">
+                                    <tr>
+                                        <td style="padding: 3px; text-align:center;"><t t-esc="idx + 1"/></td>
+                                        <td style="padding: 3px;"><t t-esc="l.nom"/></td>
+                                        <td style="padding: 3px;"><t t-esc="l.prenom"/></td>
+                                        <td style="padding: 3px; text-align:center;">
+                                            <span t-if="l.date_naissance" t-field="l.date_naissance"/>
+                                        </td>
+                                        <td style="padding: 3px; text-align:center;"><t t-esc="l.cin"/></td>
+                                        <td style="padding: 3px; text-align:center;"><t t-esc="l.cne"/></td>
+                                        <td style="padding: 3px; text-align:center;"><t t-esc="l.nationalite"/></td>
+                                        <td style="padding: 3px; text-align:center;"><t t-esc="l.genre"/></td>
+                                        <td style="padding: 3px; text-align:center;"><t t-esc="l.annee_obtention_bac"/></td>
+                                        <td style="padding: 3px;"><t t-esc="l.diplome_acces"/></td>
+                                        <td style="padding: 3px; text-align:center;"><t t-esc="l.handicap or 'NON'"/></td>
+                                        <td style="padding: 3px; text-align:center;">
+                                            <t t-if="l.type_inscription == 'nouveau'">Nouveau</t>
+                                            <t t-elif="l.type_inscription == 'reinscrit'">Réinscrit</t>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_liste_inscrits_du" model="ir.actions.report">
+        <field name="name">Liste des inscrits (DU)</field>
+        <field name="model">formation.du.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gestion_des_masters.report_liste_inscrits_du_template</field>
+        <field name="report_file">gestion_des_masters.report_liste_inscrits_du_template</field>
+        <field name="print_report_name">'Liste_inscrits_DU_' + (object.annee_session or '')</field>
+        <field name="binding_model_id" ref="gestion_des_masters.model_formation_du_session"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

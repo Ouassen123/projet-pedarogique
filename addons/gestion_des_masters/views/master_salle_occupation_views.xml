@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_master_salle_occupation_list" model="ir.ui.view">
+        <field name="name">master.salle.occupation.list</field>
+        <field name="model">master.salle.occupation</field>
+        <field name="arch" type="xml">
+            <list string="Occupations licence des salles">
+                <field name="jour_semaine"/>
+                <field name="heure_debut" widget="float_time"/>
+                <field name="heure_fin" widget="float_time"/>
+                <field name="programme"/>
+                <field name="groupe"/>
+                <field name="module"/>
+                <field name="professeur"/>
+                <field name="salle_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_master_salle_occupation_form" model="ir.ui.view">
+        <field name="name">master.salle.occupation.form</field>
+        <field name="model">master.salle.occupation</field>
+        <field name="arch" type="xml">
+            <form string="Occupation licence">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="programme"/>
+                            <field name="groupe"/>
+                            <field name="module"/>
+                            <field name="professeur"/>
+                        </group>
+                        <group>
+                            <field name="salle_id"/>
+                            <field name="jour_semaine"/>
+                            <field name="heure_debut" widget="float_time"/>
+                            <field name="heure_fin" widget="float_time"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_master_salle_occupation_search" model="ir.ui.view">
+        <field name="name">master.salle.occupation.search</field>
+        <field name="model">master.salle.occupation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="programme"/>
+                <field name="module"/>
+                <field name="professeur"/>
+                <field name="salle_id"/>
+                <filter name="grp_programme" string="Programme" context="{'group_by': 'programme'}"/>
+                <filter name="grp_salle" string="Salle" context="{'group_by': 'salle_id'}"/>
+                <filter name="grp_jour" string="Jour" context="{'group_by': 'jour_semaine'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_master_salle_occupation" model="ir.actions.act_window">
+        <field name="name">Occupations licence</field>
+        <field name="res_model">master.salle.occupation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucune occupation licence enregistrée.
+            </p>
+            <p>
+                Les occupations licence sont les cours hebdomadaires des licences
+                qui occupent les salles : elles bloquent ces créneaux pour le
+                planning des masters.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_master_salle_occupation"
+              name="Occupations licence des salles"
+              parent="menu_master_emploi_temps_root"
+              action="action_master_salle_occupation"
+              sequence="6"/>
+</odoo>

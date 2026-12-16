@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit_backup_manager" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.backup.manager</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="25"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Sauvegarde" data-string="Sauvegarde" name="backup_manager" logo="/web/static/img/logo.png">
+                    <block title="Sauvegarde manuelle">
+                        <setting id="backup_directory" string="Dossier de sauvegarde" help="Chemin du dossier sur le serveur ou le conteneur Docker. Le disque D doit être monté dans le conteneur pour être accessible.">
+                            <field name="backup_directory" placeholder="D:\\odoo_backups ou /mnt/d/odoo_backups"/>
+                        </setting>
+                        <div class="mt16">
+                            <button name="action_backup_now" type="object" string="Sauvegarder maintenant" class="btn-primary oe_highlight"/>
+                        </div>
+                    </block>
+
+                    <block title="Sauvegarde automatique">
+                        <setting id="auto_backup_enabled" string="Activer la sauvegarde automatique" help="Active le cron automatique qui génère une sauvegarde selon la fréquence choisie.">
+                            <field name="auto_backup_enabled"/>
+                        </setting>
+                        <setting id="auto_backup_frequency" string="Fréquence" help="Détermine quand le backup automatique peut être généré.">
+                            <field name="auto_backup_frequency"/>
+                        </setting>
+                        <setting id="backup_retention" string="Rétention" help="Nombre de sauvegardes ZIP à conserver avant suppression des plus anciennes.">
+                            <field name="backup_retention"/>
+                        </setting>
+                        <div class="text-muted" style="font-size: 12px; margin-top: 8px;">
+                            Le cron est exécuté chaque jour et applique la fréquence choisie : quotidien, dimanche, tous les 15 jours ou mensuel.
+                        </div>
+                    </block>
+
+                    <block title="Restauration">
+                        <div class="mt16">
+                            <button name="action_open_restore_wizard" type="object" string="Restaurer une sauvegarde" class="btn-secondary"/>
+                        </div>
+                        <div class="text-muted" style="font-size: 12px; margin-top: 8px;">
+                            La restauration remplace la base courante. Utilisez-la seulement après arrêt / maintenance du service.
+                        </div>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

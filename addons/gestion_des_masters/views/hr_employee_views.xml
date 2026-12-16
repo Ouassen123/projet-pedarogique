@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_hr_employee_form_inherit_faculty_teacher" model="ir.ui.view">
+        <field name="name">hr.employee.form.inherit.faculty.teacher</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//group[1]" position="inside">
+                <div class="alert alert-info mb-3" role="alert" invisible="not is_faculty_teacher">
+                    <strong>Professeur de la faculté</strong>
+                    <div>Ce contact est synchronisé depuis le module <span style="font-weight:600;">Gestion des Masters</span>.</div>
+                </div>
+                <group string="Informations Masters" invisible="not is_faculty_teacher">
+                    <field name="is_faculty_teacher" widget="boolean_toggle"/>
+                    <field name="master_enseignant_id" readonly="1"/>
+                    <field name="master_grade_id" readonly="1"/>
+                    <field name="master_specialite_id" readonly="1"/>
+                    <field name="master_departement_id" readonly="1"/>
+                    <field name="master_scale_id" readonly="1"/>
+                    <field name="master_step_id" readonly="1"/>
+                    <field name="master_recruitment_method_id" readonly="1"/>
+                    <field name="master_statut" readonly="1"/>
+                    <field name="master_cin" readonly="1"/>
+                    <field name="master_date_naissance" readonly="1"/>
+                    <field name="master_lieu_naissance" readonly="1"/>
+                    <field name="master_adresse" readonly="1"/>
+                    <field name="master_sexe" readonly="1"/>
+                    <field name="master_date_recrutement" readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_search_inherit_faculty_teacher" model="ir.ui.view">
+        <field name="name">hr.employee.search.inherit.faculty.teacher</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="Professeurs de la faculté" name="faculty_teachers" domain="[('is_faculty_teacher', '=', True)]"/>
+                <filter string="Administratifs" name="administrative_staff" domain="[('is_faculty_teacher', '=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_tree_faculty_teacher" model="ir.ui.view">
+        <field name="name">hr.employee.list.faculty.teacher</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <list string="Professeurs de la faculté" decoration-info="is_faculty_teacher">
+                <field name="name"/>
+                <field name="work_email"/>
+                <field name="work_phone"/>
+                <field name="master_grade_id"/>
+                <field name="master_departement_id"/>
+                <field name="master_specialite_id"/>
+                <field name="master_scale_id"/>
+                <field name="master_step_id"/>
+                <field name="master_recruitment_method_id"/>
+                <field name="master_cin"/>
+                <field name="is_faculty_teacher" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_hr_employee_faculty_teachers" model="ir.actions.act_window">
+        <field name="name">Professeurs de la faculté</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('is_faculty_teacher', '=', True)]</field>
+        <field name="context">{'search_default_faculty_teachers': 1}</field>
+    </record>
+
+    <record id="action_hr_employee_all_master" model="ir.actions.act_window">
+        <field name="name">Tous les employés</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form,kanban</field>
+    </record>
+
+    <record id="action_hr_employee_administrative_staff" model="ir.actions.act_window">
+        <field name="name">Administratifs</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('is_faculty_teacher', '=', False)]</field>
+        <field name="context">{'search_default_administrative_staff': 1}</field>
+    </record>
+</odoo>

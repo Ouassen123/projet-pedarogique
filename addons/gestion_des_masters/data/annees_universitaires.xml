@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="annee_universitaire_2025_2026" model="master.annee">
+        <field name="annee">2025-09-01</field>
+    </record>
+    <record id="annee_universitaire_2026_2027" model="master.annee">
+        <field name="annee">2026-09-01</field>
+    </record>
+</odoo>

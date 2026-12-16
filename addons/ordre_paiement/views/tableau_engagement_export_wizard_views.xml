@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- VUE FORMULAIRE DU WIZARD D'EXPORT -->
+    <record id="view_tableau_engagement_export_wizard_form" model="ir.ui.view">
+        <field name="name">tableau.engagement.export.wizard.form</field>
+        <field name="model">tableau.engagement.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Exporter le Tableau d'Engagement">
+                <field name="state" invisible="1"/>
+
+                <!-- Étape 1 : Choix du Format et des Critères -->
+                <sheet invisible="state != 'choose'">
+                    <div class="oe_title">
+                        <h2>Paramètres d'Exportation</h2>
+                        <p class="text-muted">
+                            Exportez les 16 colonnes officielles du Tableau d'Engagement sous format Excel (.xlsx) ou PDF imprimable.
+                        </p>
+                    </div>
+                    <group>
+                        <group string="Format de sortie">
+                            <field name="export_type" widget="radio"/>
+                            <field name="inclure_situation_financiere" invisible="export_type != 'excel'"/>
+                        </group>
+                        <group string="Filtres optionnels (Laisser vide pour tout exporter)">
+                            <field name="exercice_origine"/>
+                            <field name="mode_engagement"/>
+                            <field name="etat" string="État des OP"/>
+                            <field name="situation_financiere"/>
+                        </group>
+                    </group>
+                </sheet>
+
+                <!-- Étape 2 : Téléchargement du Fichier Généré -->
+                <sheet invisible="state != 'get'">
+                    <div class="oe_title text-center my-4">
+                        <h3 class="text-success">
+                            <i class="fa fa-check-circle"/> Votre fichier Excel a été généré avec succès !
+                        </h3>
+                        <p class="text-muted">
+                            Cliquez sur le lien ci-dessous pour télécharger le classeur des 16 colonnes officielles.
+                        </p>
+                    </div>
+                    <group>
+                        <field name="file_name" invisible="1"/>
+                        <field name="file_data" filename="file_name" widget="binary" string="Télécharger le fichier" readonly="1"/>
+                    </group>
+                </sheet>
+
+                <!-- Boutons du Pied de page -->
+                <footer>
+                    <button name="action_generate_export" string="Générer l'export" type="object" class="btn-primary" invisible="state != 'choose'"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel" invisible="state != 'choose'"/>
+                    <button string="Terminer" class="btn-primary" special="cancel" invisible="state != 'get'"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION POUR OUVRIR LE WIZARD D'EXPORT -->
+    <record id="action_tableau_engagement_export_wizard" model="ir.actions.act_window">
+        <field name="name">Exporter Tableau d'Engagement</field>
+        <field name="res_model">tableau.engagement.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_tableau_engagement_consolide"/>
+        <field name="binding_view_types">list</field>
+    </record>
+
+</odoo>

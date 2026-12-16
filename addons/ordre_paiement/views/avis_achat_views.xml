@@ -1,0 +1,121 @@
+<odoo>
+
+    <record id="view_avis_achat_list" model="ir.ui.view">
+        <field name="name">avis.achat.list</field>
+        <field name="model">avis.achat</field>
+        <field name="arch" type="xml">
+            <list string="Avis d'achat">
+                <field name="numero_avis"/>
+                <field name="date_avis"/>
+                <field name="etat_avis"/>
+                <field name="budget_abreviation"/>
+                <field name="fournisseur_id"/>
+                <field name="montant"/>
+                <field name="bc_numero"/>
+                <field name="op_numero"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_avis_achat_form" model="ir.ui.view">
+        <field name="name">avis.achat.form</field>
+        <field name="model">avis.achat</field>
+        <field name="arch" type="xml">
+            <form string="Avis d'achat">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="numero_avis" placeholder="Avis d'achat N°"/>
+                        </h1>
+                    </div>
+
+                    <group string="Informations générales" col="2">
+                        <field name="date_avis"/>
+                        <field name="etat_avis"/>
+                        <field name="motif_annulation"/>
+                        <field name="objet"/>
+                    </group>
+
+                    <group string="Compte / Financement" col="2">
+                        <field name="type_compte"/>
+                        <field name="compte_budget_code" readonly="1"/>
+                    </group>
+
+                    <group string="Classification budgétaire" col="2">
+                        <group>
+                            <field name="annee_budgetaire"/>
+                            <field name="budget_abreviation"/>
+                            <field name="categorie_depense"/>
+                            <field name="nature_depense_id"/>
+                            <field name="chapitre"/>
+                        </group>
+                        <group>
+                            <field name="article_code"/>
+                            <field name="paragraphe_code"/>
+                            <field name="rubrique_code"/>
+                            <field name="intitule_rubrique" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Devis / Concurrents">
+                            <field name="devis_ids">
+                                <list editable="bottom">
+                                    <field name="concurrent_numero"/>
+                                    <field name="date_envoi_invitation"/>
+                                    <field name="date_acceptation"/>
+                                    <field name="date_envoi_email_fiche"/>
+                                    <field name="motif_ecartement"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Dates et procédure">
+                            <group col="2">
+                                <field name="date_ouverture"/>
+                                <field name="date_reception_fiche_technique"/>
+                                <field name="date_lettre_confirmation"/>
+                                <field name="date_pv"/>
+                            </group>
+                        </page>
+
+                        <page string="BC / Fournisseur / Livraison">
+                            <group col="2">
+                                <field name="fournisseur_id"/>
+                                <field name="montant"/>
+                                <field name="bc_numero"/>
+                                <field name="date_bc"/>
+                                <field name="date_livraison"/>
+                                <field name="bl_numero"/>
+                                <field name="date_br"/>
+                                <field name="attestation_type"/>
+                                <field name="br_numero"/>
+                            </group>
+                        </page>
+
+                        <page string="Facture / Paiement">
+                            <group col="2">
+                                <field name="facture_numero"/>
+                                <field name="date_facture"/>
+                                <field name="date_reception_facture"/>
+                                <field name="op_numero"/>
+                                <field name="date_op"/>
+                                <field name="lv_numero"/>
+                                <field name="date_paiement"/>
+                                <field name="date_decaissement"/>
+                            </group>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_avis_achat" model="ir.actions.act_window">
+        <field name="name">Avis d'achat</field>
+        <field name="res_model">avis.achat</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

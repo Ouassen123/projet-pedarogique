@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="filiere_dca_finance_audit_controle" model="master.filiere">
+        <field name="cycle">dca</field>
+        <field name="nom_filiere_fr">Finance, Audit et Contrôle</field>
+    </record>
+
+    <record id="filiere_dca_gestion_fiscale" model="master.filiere">
+        <field name="cycle">dca</field>
+        <field name="nom_filiere_fr">Gestion Fiscale comptable et financière</field>
+        <field name="responsable_id" ref="master_enseignant_ridouane_ejbari"/>
+    </record>
+
+    <record id="filiere_dcess_audit_finance_cg" model="master.filiere">
+        <field name="cycle">dcess</field>
+        <field name="nom_filiere_fr">Audit, Finance et Contrôle de Gestion</field>
+    </record>
+
+    <record id="filiere_dcess_ia_ntic_decision_publique" model="master.filiere">
+        <field name="cycle">dcess</field>
+        <field name="nom_filiere_fr">Intelligence Artificielle et NTIC au service de la décision publique. Enjeux, Outils et Gouvernance</field>
+    </record>
+</odoo>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- SALLES -->
+        <record id="salle_1" model="master.salle">
+            <field name="nom">Salle 1</field>
+            <field name="code">S1</field>
+            <field name="capacite">40</field>
+            <field name="type_salle">cours</field>
+            <field name="active" eval="False"/>
+            <field name="equipement">En cours de maintenance</field>
+        </record>
+
+        <record id="salle_2" model="master.salle">
+            <field name="nom">Salle 2</field>
+            <field name="code">S2</field>
+            <field name="capacite">40</field>
+            <field name="type_salle">cours</field>
+            <field name="equipement">Datashow, Micro</field>
+        </record>
+
+        <record id="salle_4" model="master.salle">
+            <field name="nom">Salle 4</field>
+            <field name="code">S4</field>
+            <field name="capacite">40</field>
+            <field name="type_salle">cours</field>
+        </record>
+
+        <!-- AMPHITHÉÂTRES -->
+        <record id="amphi_1" model="master.salle">
+            <field name="nom">Amphi 1</field>
+            <field name="code">A1</field>
+            <field name="capacite">120</field>
+            <field name="type_salle">amphi</field>
+            <field name="equipement">Datashow, Micro</field>
+        </record>
+
+        <record id="amphi_2" model="master.salle">
+            <field name="nom">Amphi 2</field>
+            <field name="code">A2</field>
+            <field name="capacite">120</field>
+            <field name="type_salle">amphi</field>
+            <field name="equipement">Datashow, Micro</field>
+        </record>
+
+        <record id="amphi_3" model="master.salle">
+            <field name="nom">Amphi 3</field>
+            <field name="code">A3</field>
+            <field name="capacite">120</field>
+            <field name="type_salle">amphi</field>
+            <field name="equipement">Datashow, Micro</field>
+        </record>
+
+        <record id="amphi_4" model="master.salle">
+            <field name="nom">Amphi 4</field>
+            <field name="code">A4</field>
+            <field name="capacite">120</field>
+            <field name="type_salle">amphi</field>
+            <field name="equipement">Datashow, Micro</field>
+        </record>
+
+        <record id="amphi_5" model="master.salle">
+            <field name="nom">Amphi 5</field>
+            <field name="code">A5</field>
+            <field name="capacite">120</field>
+            <field name="type_salle">amphi</field>
+            <field name="equipement">Datashow, Micro</field>
+        </record>
+
+        <record id="amphi_6" model="master.salle">
+            <field name="nom">Amphi 6</field>
+            <field name="code">A6</field>
+            <field name="capacite">150</field>
+            <field name="type_salle">amphi</field>
+            <field name="equipement">Datashow, Micro</field>
+        </record>
+
+        <record id="amphi_7" model="master.salle">
+            <field name="nom">Amphi 7</field>
+            <field name="code">A7</field>
+            <field name="capacite">0</field>
+            <field name="type_salle">amphi</field>
+            <field name="active" eval="False"/>
+            <field name="equipement">En cours de fabrication</field>
+        </record>
+
+        <record id="amphi_8" model="master.salle">
+            <field name="nom">Amphi 8</field>
+            <field name="code">A8</field>
+            <field name="capacite">0</field>
+            <field name="type_salle">amphi</field>
+            <field name="active" eval="False"/>
+            <field name="equipement">En cours de fabrication</field>
+        </record>
+
+    </data>
+</odoo>
